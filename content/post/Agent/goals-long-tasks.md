@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Goal Setting", "Long-running Agents", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 3-2｜上一篇：[Planning](/post/agent/planning/)｜下一篇：推理技術（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 3-2｜上一篇：[Planning](/post/agent/planning/)｜下一篇：[推理技術](/post/agent/reasoning/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -296,7 +296,7 @@ OWASP Top 10 for Agentic Applications（2026 年版）把這類風險列為第�
 
 有了目標與決定，助手不再做出違反決定的建議，也知道現在該優先止血。但平台組回頭看建議的內容，發現另一個弱點：面對「限流、擴容、回滾 schema」這種要權衡的選擇時，助手的建議常常只是把三個選項列出來，各寫一句優缺點，沒有真正算過每個選項在這次事故裡的代價。
 
-值班工程師要的是：擴容要多久才生效？限流會擋掉多少訂單？回滾的鎖表時間在現在的流量下會影響多少人？這種需要一步一步推算、比較的問題，模型應該花多少力氣去想、用什麼方式想，是下一篇推理技術要談的事。
+值班工程師要的是：擴容要多久才生效？限流會擋掉多少訂單？回滾的鎖表時間在現在的流量下會影響多少人？這種需要一步一步推算、比較的問題，模型應該花多少力氣去想、用什麼方式想，是下一篇[推理技術](/post/agent/reasoning/)要談的事。
 
 ## 何時用／何時別用
 

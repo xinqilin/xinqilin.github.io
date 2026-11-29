@@ -32,7 +32,7 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 | 0 導讀 | Agent 是什麼、何時不要用 | 本篇 |
 | 1 基礎 | 一個會用工具的迴圈 | [工具使用](/post/agent/tool-use/)、[Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Context 與記憶](/post/agent/context-memory/)、[知識檢索 RAG](/post/agent/rag/) |
 | 2 Workflow | 流程寫死在程式裡 | [Prompt Chaining](/post/agent/prompt-chaining/)、[Routing](/post/agent/routing/)、[平行化](/post/agent/parallelization/)、[Reflection](/post/agent/reflection/) |
-| 3 自主決策 | 讓模型決定下一步 | [Planning](/post/agent/planning/)、[目標與優先順序](/post/agent/goals-long-tasks/)、推理技術、學習與探索 |
+| 3 自主決策 | 讓模型決定下一步 | [Planning](/post/agent/planning/)、[目標與優先順序](/post/agent/goals-long-tasks/)、[推理技術](/post/agent/reasoning/)、學習與探索 |
 | 4 多代理與協定 | 一個 agent 不夠時 | 多代理協作、MCP、A2A |
 | 5 上線 | 生產環境要面對的事 | 例外處理與復原、Human-in-the-loop、護欄與安全、評估與可觀測性、成本與資源 |
 | 6 實戰 | 把前面的模式組起來 | 拆解 coding agent、設計 on-call 事故助手 |
