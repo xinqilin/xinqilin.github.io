@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "MCP", "Model Context Protocol", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 4-2｜上一篇：[多代理協作](/post/agent/multi-agent/)｜下一篇：A2A（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 4-2｜上一篇：[多代理協作](/post/agent/multi-agent/)｜下一篇：[A2A](/post/agent/a2a/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -271,7 +271,7 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI04 Agentic Supply C
 
 MCP 讓工具有了標準的交付方式。但資安團隊提出的需求不是工具：他們有自己的調查 agent，有自己的模型、判斷流程與不能外流的資料，一次鑑識可能要跑好幾個小時。平台組的事故助手遇到可疑的登入異常時，需要的是「把這件事交給資安的 agent，之後能追蹤進度、拿到結果」，而不是呼叫資安的某個工具。
 
-工具是被呼叫、立刻回傳的函式；另一個 agent 是會自己判斷、需要時間、可能回頭要求更多資訊的對象。agent 和 agent 之間要怎麼溝通，是下一篇 A2A（Agent2Agent）要談的事。
+工具是被呼叫、立刻回傳的函式；另一個 agent 是會自己判斷、需要時間、可能回頭要求更多資訊的對象。agent 和 agent 之間要怎麼溝通，是下一篇 [A2A](/post/agent/a2a/)（Agent2Agent）要談的事。
 
 ## 何時用／何時別用
 
