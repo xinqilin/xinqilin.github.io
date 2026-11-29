@@ -103,7 +103,7 @@ Gou 等人的 CRITIC 正是針對這一點：讓模型像人一樣使用外部�
 
 兩個延伸：
 
-- **把反思留下來**：Shinn 等人的 Reflexion 讓 agent 在任務失敗後用文字反思失敗的原因，存進情節記憶，下一次嘗試時參考，在 HumanEval 程式題上達到 91% 的 pass@1，超過當時 GPT-4 的 80%。這是跨任務的學習，留到 Part 3 學習與探索再談；寫進記憶前要記得 [Part 1-3](/post/agent/context-memory/) 的記憶污染
+- **把反思留下來**：Shinn 等人的 Reflexion 讓 agent 在任務失敗後用文字反思失敗的原因，存進情節記憶，下一次嘗試時參考，在 HumanEval 程式題上達到 91% 的 pass@1，超過當時 GPT-4 的 80%。這是跨任務的學習，留到 Part 3 [學習與探索](/post/agent/learning-exploration/)再談；寫進記憶前要記得 [Part 1-3](/post/agent/context-memory/) 的記憶污染
 - **審查和生成用不同的模型**：審查者用更強的模型，或至少是不同的模型，可以降低兩邊犯同一種錯的機會
 
 ## Java 落地

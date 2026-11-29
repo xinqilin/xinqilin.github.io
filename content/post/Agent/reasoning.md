@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Reasoning", "Chain-of-Thought", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 3-3｜上一篇：[目標、優先順序與長任務](/post/agent/goals-long-tasks/)｜下一篇：學習與探索（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 3-3｜上一篇：[目標、優先順序與長任務](/post/agent/goals-long-tasks/)｜下一篇：[學習與探索](/post/agent/learning-exploration/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -231,7 +231,7 @@ Claude 的文件建議在自己的評估資料上比較不同的 effort，品質
 
 計算工具與答案結構上線後，權衡建議的品質穩定多了。但平台組在月底檢討時發現另一件事：有些錯誤是跨事故重複的。助手已經第三次在資料庫瓶頸的事故裡把擴容列為第一建議，雖然每次都被計算工具擋了下來，但它每一次都要重新繞一圈；某個服務的告警門檻設得太敏感，每次都要值班工程師在頻道裡解釋一次「這個服務的 5xx 在凌晨批次時本來就會有」。
 
-每一次事故學到的東西，都沒有留到下一次。agent 能不能從過去的經驗學習、在安全的範圍內嘗試新的做法，是下一篇學習與探索的主題，也是 Part 3 的最後一篇。
+每一次事故學到的東西，都沒有留到下一次。agent 能不能從過去的經驗學習、在安全的範圍內嘗試新的做法，是下一篇[學習與探索](/post/agent/learning-exploration/)的主題，也是 Part 3 的最後一篇。
 
 ## 何時用／何時別用
 
