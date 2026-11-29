@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Multi-Agent", "Orchestrator-Workers", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 4-1｜上一篇：[學習與探索](/post/agent/learning-exploration/)｜下一篇：MCP（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 4-1｜上一篇：[學習與探索](/post/agent/learning-exploration/)｜下一篇：[MCP](/post/agent/mcp/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -293,7 +293,7 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI03 Identity and Pri
 
 多代理的架構穩定下來後，DBA 團隊開始抱怨另一件事：`DbDiagnosticsTools` 是 DBA 寫的，卻放在平台組的程式庫裡，每改一個工具都要等平台組部署。DBA 自己也想在 IDE 的 AI 助手裡用同一組診斷工具；資安團隊的調查 agent 也想要。幾個月內，同一組資料庫診斷工具出現了三份實作，行為還不太一樣。
 
-工具能不能由擁有它的團隊維護一份，讓不同的 agent、不同的應用程式都用同一種方式接上？這是下一篇 MCP（Model Context Protocol）要談的事。
+工具能不能由擁有它的團隊維護一份，讓不同的 agent、不同的應用程式都用同一種方式接上？這是下一篇 [MCP](/post/agent/mcp/)（Model Context Protocol）要談的事。
 
 ## 何時用／何時別用
 
