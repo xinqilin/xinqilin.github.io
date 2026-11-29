@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Routing", "Workflow", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 2-2｜上一篇：[Prompt Chaining](/post/agent/prompt-chaining/)｜下一篇：平行化（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 2-2｜上一篇：[Prompt Chaining](/post/agent/prompt-chaining/)｜下一篇：[平行化](/post/agent/parallelization/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -267,7 +267,7 @@ class CertificateFlow implements TriageFlow {
 
 資料庫流程要查連線池、慢查詢、鎖等待、最近的 schema 變更，四個查詢一個接一個，每個五到十秒，摘要要等四十秒才出來。可是這四個查詢彼此之間沒有依賴，誰也不需要等誰的結果。
 
-讓沒有依賴的步驟同時進行，是下一篇平行化的主題。
+讓沒有依賴的步驟同時進行，是下一篇[平行化](/post/agent/parallelization/)的主題。
 
 ## 何時用／何時別用
 
