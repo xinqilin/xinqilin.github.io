@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import ListPage from '../../../components/ListPage.astro';
 import PostCard from '../../../components/PostCard.astro';
-import { getSections, getSeries, SERIES_CATEGORY } from '../../../lib/site';
+import { getSections, getSeries, seriesOf } from '../../../lib/site';
 
 export async function getStaticPaths() {
   return (await getSections()).map((s) => ({ params: { category: s.id }, props: s }));
@@ -10,7 +10,8 @@ export async function getStaticPaths() {
 
 const { name, posts, section } = Astro.props as Awaited<ReturnType<typeof getSections>>[number];
 const Body = section ? (await render(section)).Content : undefined;
-const parts = name === SERIES_CATEGORY ? await getSeries() : [];
+const series = seriesOf(name);
+const parts = series ? await getSeries(series) : [];
 const inSeries = new Set(parts.flatMap((p) => p.posts));
 const rest = parts.length ? posts.filter((p) => !inSeries.has(p)) : posts;
 ---

@@ -3,12 +3,11 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import ProfileCard from '../components/ProfileCard.astro';
-import { getPosts, getSeries, groupByCategory, postPath, sectionPath } from '../lib/site';
+import { getPosts, getSeries, groupByCategory, postPath, sectionPath, SERIES } from '../lib/site';
 
 const posts = await getPosts();
 const recent = posts.slice(0, 6);
-const series = await getSeries();
-const seriesTotal = series.reduce((n, part) => n + part.posts.length, 0);
+const seriesBlocks = await Promise.all(SERIES.map(async (s) => ({ ...s, parts: await getSeries(s) })));
 const sections = new Map((await getCollection('section')).map((s) => [s.id, s.data.description ?? '']));
 const categories = [...groupByCategory(posts)].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
 ---
@@ -21,20 +20,24 @@ const categories = [...groupByCategory(posts)].sort((a, b) => b[1].length - a[1]
         <div class="cards cols">{recent.map((post) => <PostCard post={post} />)}</div>
       </section>
 
-      <section class="block">
-        <h2>System Design 系列 <small>{series.length} 個部分 · {seriesTotal} 篇</small></h2>
-        <div class="tiles">
-          {
-            series.map((part) => (
-              <a class="tile" href={part.posts[0] ? postPath(part.posts[0]) : sectionPath('SystemDesign')}>
-                <small>{part.label.split(' ').slice(0, 2).join(' ').toUpperCase()}</small>
-                <b>{part.label.split(' ').slice(2).join(' ')}</b>
-                <p>{part.posts.length} 篇</p>
-              </a>
-            ))
-          }
-        </div>
-      </section>
+      {
+        seriesBlocks.map((s) => (
+          <section class="block">
+            <h2>{s.title} <small>{s.parts.length} 個部分 · {s.parts.reduce((n, part) => n + part.posts.length, 0)} 篇</small></h2>
+            <div class="tiles">
+              {
+                s.parts.map((part) => (
+                  <a class="tile" href={postPath(part.posts[0])}>
+                    <small>{part.label.split(' ').slice(0, 2).join(' ').toUpperCase()}</small>
+                    <b>{part.label.split(' ').slice(2).join(' ')}</b>
+                    <p>{part.posts.length} 篇</p>
+                  </a>
+                ))
+              }
+            </div>
+          </section>
+        ))
+      }
 
       <section class="block">
         <h2>分類 <a href="/categories/">All categories &rarr;</a></h2>

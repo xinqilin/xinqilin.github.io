@@ -10,8 +10,19 @@ export const SITE = {
   author: 'Bill Lin',
 };
 
-export const SERIES_CATEGORY = 'SystemDesign';
-const SERIES_MAP_ID = 'systemdesign/system-design-thinking';
+export interface Series {
+  category: string;
+  /** Post id of the series map (Part 0), whose table lists every part. */
+  mapId: string;
+  title: string;
+}
+
+export const SERIES: Series[] = [
+  { category: 'SystemDesign', mapId: 'systemdesign/system-design-thinking', title: 'System Design 系列' },
+  { category: 'Agent', mapId: 'agent/what-is-an-agent', title: 'Agent 系列' },
+];
+
+export const seriesOf = (category: string) => SERIES.find((s) => s.category === category);
 
 let cache: Post[] | undefined;
 
@@ -95,20 +106,26 @@ export interface SeriesPart {
   posts: Post[];
 }
 
-/** System Design parts, parsed from the series map table in system-design-thinking.md. */
-export async function getSeries(): Promise<SeriesPart[]> {
-  const map = await getEntry('post', SERIES_MAP_ID);
-  if (!map) throw new Error(`series map ${SERIES_MAP_ID} not found`);
+/**
+ * Parts of a series, parsed from the table in its series map. Only linked posts count, so a
+ * planned post written as plain text stays out until it is published; parts with no published
+ * post are left out.
+ */
+export async function getSeries(series: Series): Promise<SeriesPart[]> {
+  const map = await getEntry('post', series.mapId);
+  if (!map) throw new Error(`series map ${series.mapId} not found`);
+  const dir = series.category.toLowerCase();
+  const link = new RegExp(`\\]\\(/post/${dir}/([a-z0-9-]+)/\\)`, 'g');
   const byId = new Map((await getPosts()).map((p) => [p.id, p]));
   const parts: SeriesPart[] = [];
   for (const line of (map.body ?? '').split('\n')) {
     const row = line.match(/^\|\s*(\d+)\s+(.+?)\s*\|[^|]*\|(.*)\|\s*$/);
     if (!row) continue;
     const ids = row[3].trim() === '本篇'
-      ? [SERIES_MAP_ID]
-      : [...row[3].matchAll(/\]\(\/post\/systemdesign\/([a-z0-9-]+)\/\)/g)].map((m) => `systemdesign/${m[1]}`);
+      ? [series.mapId]
+      : [...row[3].matchAll(link)].map((m) => `${dir}/${m[1]}`);
     const posts = ids.map((id) => byId.get(id)).filter((p): p is Post => Boolean(p));
-    parts.push({ label: `Part ${row[1]} ${row[2]}`, posts });
+    if (posts.length) parts.push({ label: `Part ${row[1]} ${row[2]}`, posts });
   }
   return parts;
 }
@@ -119,13 +136,14 @@ export interface SideGroup {
   open: boolean;
 }
 
-/** Left column of the article page: the series for System Design, otherwise the same category. */
+/** Left column of the article page: the series the post belongs to, otherwise the same category. */
 export async function sidebarFor(post: Post): Promise<{ title: string; groups: SideGroup[]; order: Post[] }> {
-  if (categoryOf(post) === SERIES_CATEGORY) {
-    const parts = await getSeries();
+  const series = seriesOf(categoryOf(post));
+  if (series) {
+    const parts = await getSeries(series);
     if (parts.some((part) => part.posts.includes(post))) {
       return {
-        title: 'System Design 系列',
+        title: series.title,
         groups: parts.map((part) => ({ ...part, open: part.posts.includes(post) })),
         order: parts.flatMap((part) => part.posts),
       };
