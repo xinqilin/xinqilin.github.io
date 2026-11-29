@@ -381,7 +381,7 @@ ToolExecutionExceptionProcessor toolExecutionExceptionProcessor() {
 - **重新評估的時機**：
   - 模型總是連續呼叫好幾個工具才湊出一個答案：考慮合併成一個
   - 某個工具從來沒被呼叫，或常被用錯：改寫描述，或拿掉
-  - 工具清單長到十幾個、開始互相重疊：整理、分組，或考慮拆成多個 agent（Part 4）
+  - 工具清單長到十幾個、開始互相重疊：整理、分組，或考慮拆成多個 agent（Part 4 [多代理協作](/post/agent/multi-agent/)）
 
 工具做好了，但 `call()` 裡那個迴圈怎麼跑、什麼時候停，對平台組來說還是黑盒子。Part 0 第一週那個查了二十幾次還停不下來的迴圈，下一篇 [Agent 迴圈與 ReAct](/post/agent/agent-loop/) 會自己動手寫一次。
 

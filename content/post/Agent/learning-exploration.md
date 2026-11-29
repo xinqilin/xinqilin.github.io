@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Learning", "Exploration", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 3-4｜上一篇：[推理技術](/post/agent/reasoning/)｜下一篇：多代理協作（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 3-4｜上一篇：[推理技術](/post/agent/reasoning/)｜下一篇：[多代理協作](/post/agent/multi-agent/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -269,7 +269,7 @@ Part 3 結束時，事故助手已經能分流告警、平行查詢、審查結�
 
 問題開始出現：事故進行到一半，助手呼叫了寫檢討報告的工具；DBA 團隊想讓助手用他們自己的資料庫診斷流程，但那需要更高的資料庫權限，平台組不想把這些權限交給一個什麼都做的 agent；資安團隊也有自己的調查流程。
 
-一個 agent 做不完的事，能不能交給幾個各有專長的 agent 分工？分工之後，誰來協調、怎麼交接、權限怎麼切？這是 Part 4 的第一篇多代理協作要談的事。
+一個 agent 做不完的事，能不能交給幾個各有專長的 agent 分工？分工之後，誰來協調、怎麼交接、權限怎麼切？這是 Part 4 的第一篇[多代理協作](/post/agent/multi-agent/)要談的事。
 
 ## 何時用／何時別用
 
