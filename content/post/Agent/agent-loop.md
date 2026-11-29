@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "ReAct", "Agent Loop", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 1-2｜上一篇：[工具使用](/post/agent/tool-use/)｜下一篇：Context 與記憶（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 1-2｜上一篇：[工具使用](/post/agent/tool-use/)｜下一篇：[Context 與記憶](/post/agent/context-memory/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -307,7 +307,7 @@ class IncidentInvestigator {
 
 整理一個月的 log 時，平台組注意到一個現象：同一次調查裡，越後面的輪次，模型回應得越慢。第 8 輪送出的 prompt token 是第 1 輪的六倍：每一輪都把前面所有的工具結果再送一次，歷史越長，模型要讀的越多。token 預算擋得住成本，擋不住這個趨勢。
 
-要處理它，得決定哪些歷史值得留下、哪些可以摘要或丟掉，以及跨越多次調查時，哪些東西該記住。這是下一篇要談的 context 與記憶。
+要處理它，得決定哪些歷史值得留下、哪些可以摘要或丟掉，以及跨越多次調查時，哪些東西該記住。這是下一篇要談的 [context 與記憶](/post/agent/context-memory/)。
 
 ## 何時用／何時別用
 
