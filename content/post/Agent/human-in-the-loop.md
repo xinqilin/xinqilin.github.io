@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Human-in-the-loop", "Tool Confirmation", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 5-2｜上一篇：[例外處理與復原](/post/agent/exception-recovery/)｜下一篇：護欄與安全（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 5-2｜上一篇：[例外處理與復原](/post/agent/exception-recovery/)｜下一篇：[護欄與安全](/post/agent/guardrails/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -325,7 +325,7 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI09 Human-Agent Trus
 
 到這裡，會改變正式環境的動作都有人把關了。但平台組整理這一年的資安事件，發現大多數其實不是動作：注入的指令改變了分流、記憶被污染、敏感資訊出現在頻道、錯誤的理由說服了人。每一篇都加了一些防護，散落在不同的地方，沒有人能完整說出事故助手到底有哪些防線、哪些是靠 prompt、哪些是靠程式。
 
-把這些防護整理成一套有層次的設計，是下一篇護欄與安全要談的事。
+把這些防護整理成一套有層次的設計，是下一篇[護欄與安全](/post/agent/guardrails/)要談的事。
 
 ## 何時用／何時別用
 

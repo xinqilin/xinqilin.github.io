@@ -34,7 +34,7 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 | 2 Workflow | 流程寫死在程式裡 | [Prompt Chaining](/post/agent/prompt-chaining/)、[Routing](/post/agent/routing/)、[平行化](/post/agent/parallelization/)、[Reflection](/post/agent/reflection/) |
 | 3 自主決策 | 讓模型決定下一步 | [Planning](/post/agent/planning/)、[目標與優先順序](/post/agent/goals-long-tasks/)、[推理技術](/post/agent/reasoning/)、[學習與探索](/post/agent/learning-exploration/) |
 | 4 多代理與協定 | 一個 agent 不夠時 | [多代理協作](/post/agent/multi-agent/)、[MCP](/post/agent/mcp/)、[A2A](/post/agent/a2a/) |
-| 5 上線 | 生產環境要面對的事 | [例外處理與復原](/post/agent/exception-recovery/)、[Human-in-the-loop](/post/agent/human-in-the-loop/)、護欄與安全、評估與可觀測性、成本與資源 |
+| 5 上線 | 生產環境要面對的事 | [例外處理與復原](/post/agent/exception-recovery/)、[Human-in-the-loop](/post/agent/human-in-the-loop/)、[護欄與安全](/post/agent/guardrails/)、評估與可觀測性、成本與資源 |
 | 6 實戰 | 把前面的模式組起來 | 拆解 coding agent、設計 on-call 事故助手 |
 
 沒有連結的篇章還在撰寫中。幾個閱讀前要知道的約定：
@@ -168,7 +168,7 @@ agent 版本的原型做出來之後，平台組的第一個感受是：它變�
 - **成本**：步數變多，token 就跟著變多。Anthropic 在介紹多代理研究系統的文章裡提到，根據他們的資料，agent 通常比一般對話多用約 4 倍的 token，多代理系統約 15 倍。所以他們也說，多代理只適合價值高到付得起這些成本的任務
 - **錯誤累積**：有一次，原型在第二步把 UTC 時間當成台灣時間，往前找部署紀錄時整整差了八小時，後面每一步都建立在這個錯誤上，最後寫出一份很有說服力、但完全錯誤的報告。假設每一步做對的機率是 95%，而且各步互相獨立（實際上不獨立，這只是示意），走 10 步全部做對的機率約 60%（0.95¹⁰），走 20 步只剩約 36%。workflow 的步數固定，可以逐步驗證；agent 的步數不固定，錯誤會沿著迴圈傳下去
 - **可預測性**：同一個告警跑兩次，agent 可能先查不同的工具。這對除錯和稽核都是成本，評估方法也要跟著改（Part 5 評估與可觀測性）
-- **權限面積**：交給 agent 的每一個工具，都是它可以自己決定使用的權限。工具越多，被誤用或被操弄的範圍越大（Part 5 護欄與安全）
+- **權限面積**：交給 agent 的每一個工具，都是它可以自己決定使用的權限。工具越多，被誤用或被操弄的範圍越大（Part 5 [護欄與安全](/post/agent/guardrails/)）
 
 換到的是**彈性**：只要工具清單裡有查連線池的工具，第三週那種事故，agent 有機會自己想到去查。注意這個前提：agent 的彈性只在你給它的工具範圍內，工具清單裡沒有的資料，它一樣看不到。這份彈性值不值得上面的代價，要看任務本身。
 
@@ -319,7 +319,7 @@ spring.ai.tools.limits.on-limit-exceeded=RETURN_ERROR_RESPONSE
 
 - **工具回傳的內容是不可信的輸入**：log、告警訊息、工單內容都可能被外部影響。透過這些資料夾帶指令的間接 prompt injection，屬於 OWASP Top 10 for LLM Applications 2025 的第一名（LLM01:2025 Prompt Injection）
 - **權限過大才是損害的來源**：模型能做什麼，取決於你給了它哪些工具、這些工具帶著什麼權限。OWASP 把這類風險列為 LLM06:2025 Excessive Agency，建議只給必要的工具、限縮下游權限，高影響的操作要人核准
-- **防禦不能只靠 prompt**：system prompt 裡的「你不能執行任何變更」擋不住這行 log；真正擋住的是工具與權限的設計，詳見 Part 5 護欄與安全
+- **防禦不能只靠 prompt**：system prompt 裡的「你不能執行任何變更」擋不住這行 log；真正擋住的是工具與權限的設計，詳見 Part 5 [護欄與安全](/post/agent/guardrails/)
 
 ### 月底：有些路其實是固定的
 
