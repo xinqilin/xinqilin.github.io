@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Planning", "Plan-and-Execute", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 3-1｜上一篇：[Reflection](/post/agent/reflection/)｜下一篇：目標、優先順序與長任務（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 3-1｜上一篇：[Reflection](/post/agent/reflection/)｜下一篇：[目標、優先順序與長任務](/post/agent/goals-long-tasks/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -266,7 +266,7 @@ OWASP Top 10 for LLM Applications 2025 把這類風險列為 LLM06:2025 Excessiv
 
 計畫上線後，通用 agent 的調查變得有條理多了。但一次訂單服務的長事故裡，值班工程師和助手之間出現了一種新的拉扯：助手的計畫是把根因查清楚，值班工程師要的卻是先讓訂單恢復，根因之後再說；而恢復的做法（重啟）又會像 [Part 2-3](/post/agent/parallelization/) 開頭那樣清掉現場。事故持續了三個小時，中途換了一班值班工程師，新的人不知道哪些事情已經決定過了。
 
-止血、保留現場、找根因、通知受影響的團隊，這些目標會互相衝突，事故越長，越需要明確的優先順序與交接。這是下一篇目標、優先順序與長任務要談的事。
+止血、保留現場、找根因、通知受影響的團隊，這些目標會互相衝突，事故越長，越需要明確的優先順序與交接。這是下一篇[目標、優先順序與長任務](/post/agent/goals-long-tasks/)要談的事。
 
 ## 何時用／何時別用
 
