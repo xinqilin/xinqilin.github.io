@@ -30,7 +30,7 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 | Part | 主題 | 文章 |
 |---|---|---|
 | 0 導讀 | Agent 是什麼、何時不要用 | 本篇 |
-| 1 基礎 | 一個會用工具的迴圈 | [工具使用](/post/agent/tool-use/)、[Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Context 與記憶](/post/agent/context-memory/)、知識檢索 RAG |
+| 1 基礎 | 一個會用工具的迴圈 | [工具使用](/post/agent/tool-use/)、[Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Context 與記憶](/post/agent/context-memory/)、[知識檢索 RAG](/post/agent/rag/) |
 | 2 Workflow | 流程寫死在程式裡 | Prompt Chaining、Routing、平行化、Reflection |
 | 3 自主決策 | 讓模型決定下一步 | Planning、目標與優先順序、推理技術、學習與探索 |
 | 4 多代理與協定 | 一個 agent 不夠時 | 多代理協作、MCP、A2A |
@@ -108,7 +108,7 @@ A -> T: 執行回滾，持續觀察 [ok]
 
 不論 workflow 還是 agent，用的都是同一個積木：**一個接上檢索、工具與記憶的 LLM**（Anthropic 稱為 augmented LLM）。對事故助手來說：
 
-- **檢索**：從 runbook、過去的事故紀錄找出相關段落（Part 1 RAG）
+- **檢索**：從 runbook、過去的事故紀錄找出相關段落（[Part 1 RAG](/post/agent/rag/)）
 - **工具**：查指標、查部署紀錄、開工單（[Part 1 工具使用](/post/agent/tool-use/)）
 - **記憶**：記得這次事故已經查過什麼、上次類似事故怎麼解（[Part 1 Context 與記憶](/post/agent/context-memory/)）
 
