@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 0（導讀）
+> **Agent 系列** Part 0（導讀）｜下一篇：[工具使用](/post/agent/tool-use/)
 
 ## 系列地圖
 
@@ -30,7 +30,7 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 | Part | 主題 | 文章 |
 |---|---|---|
 | 0 導讀 | Agent 是什麼、何時不要用 | 本篇 |
-| 1 基礎 | 一個會用工具的迴圈 | 工具使用、Agent 迴圈與 ReAct、Context 與記憶、知識檢索 RAG |
+| 1 基礎 | 一個會用工具的迴圈 | [工具使用](/post/agent/tool-use/)、Agent 迴圈與 ReAct、Context 與記憶、知識檢索 RAG |
 | 2 Workflow | 流程寫死在程式裡 | Prompt Chaining、Routing、平行化、Reflection |
 | 3 自主決策 | 讓模型決定下一步 | Planning、目標與優先順序、推理技術、學習與探索 |
 | 4 多代理與協定 | 一個 agent 不夠時 | 多代理協作、MCP、A2A |
@@ -109,7 +109,7 @@ A -> T: 執行回滾，持續觀察 [ok]
 不論 workflow 還是 agent，用的都是同一個積木：**一個接上檢索、工具與記憶的 LLM**（Anthropic 稱為 augmented LLM）。對事故助手來說：
 
 - **檢索**：從 runbook、過去的事故紀錄找出相關段落（Part 1 RAG）
-- **工具**：查指標、查部署紀錄、開工單（Part 1 工具使用）
+- **工具**：查指標、查部署紀錄、開工單（[Part 1 工具使用](/post/agent/tool-use/)）
 - **記憶**：記得這次事故已經查過什麼、上次類似事故怎麼解（Part 1 Context 與記憶）
 
 平台組的第一版其實已經用到其中一部分：程式先查好資料，再交給模型。差別在於，誰來決定怎麼使用這些能力。
@@ -277,7 +277,7 @@ String advice = chatClient.prompt()
 幾個細節：
 
 - **工具裡也要設限**：`errorRateSeries` 自己把 `minutes` 截在 180 以內，不依賴模型守規矩
-- **時間格式寫進描述**：`deploysSince` 的參數描述要求帶時區。這行是錯誤累積那次事故之後才加的，工具描述寫得越清楚，模型越不容易傳錯參數（Part 1 工具使用）
+- **時間格式寫進描述**：`deploysSince` 的參數描述要求帶時區。這行是錯誤累積那次事故之後才加的，工具描述寫得越清楚，模型越不容易傳錯參數（[Part 1 工具使用](/post/agent/tool-use/)）
 - **沒有回滾工具**：助手拿不到執行回滾的工具，只能提出建議。system prompt 裡那句「你不能執行任何變更」只是請求，真正擋住變更的是這一點；後面的踩坑會看到為什麼
 - **停止條件**：Spring AI 2.1 預設限制每一回合中，同一個工具最多呼叫 40 次、全部工具合計最多 150 次，超過時預設拋出 `ToolCallLimitExceededException`。這個上限夠不夠用，平台組上線第一週就知道了
 
