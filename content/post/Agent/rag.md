@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "RAG", "Hybrid Search", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 1-4｜上一篇：[Context 與記憶](/post/agent/context-memory/)｜下一篇：Prompt Chaining（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 1-4｜上一篇：[Context 與記憶](/post/agent/context-memory/)｜下一篇：[Prompt Chaining](/post/agent/prompt-chaining/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -311,7 +311,7 @@ OWASP Top 10 for LLM Applications 2025 把這類問題列在 LLM08:2025 Vector a
 
 他們決定讓助手在事故結束後，根據[上一篇](/post/agent/context-memory/)的事故時間線，依固定格式起草報告，再由值班工程師修改。第一版用一個很長的 prompt，一次要求它讀時間線、整理根因、寫處置、列後續行動。結果漏章節、把猜測寫成根因、時間點前後矛盾，每一份都要大改。
 
-把一個大 prompt 拆成幾個小步驟、每一步檢查過再往下，是下一篇 Prompt Chaining 的主題，也是 Part 2 workflow 模式的開始。
+把一個大 prompt 拆成幾個小步驟、每一步檢查過再往下，是下一篇 [Prompt Chaining](/post/agent/prompt-chaining/) 的主題，也是 Part 2 workflow 模式的開始。
 
 ## 何時用／何時別用
 
