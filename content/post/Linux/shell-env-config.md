@@ -65,6 +65,8 @@ remove
 
 ``curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.35.2/install.sh | bash``
 
+現在改用 fnm，安裝與從 nvm 搬過去的步驟見 [fnm 安裝與設定，以及從 nvm 搬過來](/post/linux/fnm/)。
+
 ### CheatSheet
 
 ### Fig
