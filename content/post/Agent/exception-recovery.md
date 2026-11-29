@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Error Handling", "Resilience", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 5-1｜上一篇：[A2A](/post/agent/a2a/)｜下一篇：Human-in-the-loop（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 5-1｜上一篇：[A2A](/post/agent/a2a/)｜下一篇：[Human-in-the-loop](/post/agent/human-in-the-loop/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -274,7 +274,7 @@ String recordFinding(@ToolParam(description = "發現的內容，包含時間與
 
 這些修正之後，助手在故障時會說清楚自己的狀態，恢復後也不再重複。平台組開始討論下一步：半夜的低風險事故，例如某個無狀態服務的 pod 卡住，能不能讓助手自己重啟，而不是叫醒值班工程師？
 
-到目前為止，助手的所有動作都是唯讀的。第一個會改變正式環境的動作，需要人核准；而等人核准可能要好幾分鐘，期間程序可能重啟、事故可能變化、核准的人可能看不懂要核准什麼。這是下一篇 Human-in-the-loop 要談的事。
+到目前為止，助手的所有動作都是唯讀的。第一個會改變正式環境的動作，需要人核准；而等人核准可能要好幾分鐘，期間程序可能重啟、事故可能變化、核准的人可能看不懂要核准什麼。這是下一篇 [Human-in-the-loop](/post/agent/human-in-the-loop/) 要談的事。
 
 ## 何時用／何時別用
 

@@ -367,7 +367,7 @@ ToolExecutionExceptionProcessor toolExecutionExceptionProcessor() {
 
 - **例外訊息會原封不動送給模型**：等於送到模型供應商，也可能出現在輸出裡。只回傳你寫給模型看的訊息，其他細節留在自己的 log。OWASP 把這類風險列為 LLM02:2025 Sensitive Information Disclosure
 - **模型給的參數是不可信的輸入**：模型的輸出可能被注入的內容影響，Part 0 那行 log 就是例子。參數要像使用者輸入一樣驗證：服務名稱比對白名單、數值設上下限，絕對不要拼進 SQL 或查詢語法。OWASP LLM05:2025 Improper Output Handling 建議把模型當成一般使用者看待、採取零信任，資料庫操作一律用參數化查詢。原型的 `queryMetrics` 讓模型自己寫查詢語法，拿掉它也順便收掉了這個風險
-- **寫入類的工具先不給**：助手到現在仍然沒有任何會改變正式環境的工具。真的需要時要人核准，Part 5 Human-in-the-loop 再談
+- **寫入類的工具先不給**：助手到現在仍然沒有任何會改變正式環境的工具。真的需要時要人核准，Part 5 [Human-in-the-loop](/post/agent/human-in-the-loop/) 再談
 
 ## 何時用／何時別用
 

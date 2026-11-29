@@ -258,7 +258,7 @@ class PlannedInvestigator {
 OWASP Top 10 for LLM Applications 2025 把這類風險列為 LLM06:2025 Excessive Agency：功能、權限或自主性超出需要。平台組的處理：
 
 - **用程式檢查計畫**：每一步要用的工具必須在唯讀清單裡，否則整步刪除並記錄；這個檢查在計畫產生時和每次修改時都做
-- **動作只能是建議**：需要變更的步驟，只能出現在結論的「建議處置」裡，由人核准後交給另一條有審核的流程執行（Part 5 Human-in-the-loop）
+- **動作只能是建議**：需要變更的步驟，只能出現在結論的「建議處置」裡，由人核准後交給另一條有審核的流程執行（Part 5 [Human-in-the-loop](/post/agent/human-in-the-loop/)）
 - **計畫的輸入只放可信欄位**：和 [Routing](/post/agent/routing/) 一樣，告警裡可能含有使用者輸入的欄位不進規劃的 prompt
 - **計畫公開**：貼在事故頻道的計畫，本身就是一道人工的檢查
 

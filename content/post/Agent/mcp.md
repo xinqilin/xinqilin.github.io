@@ -246,7 +246,7 @@ DBA 為了自己的 IDE 助手，在同一個 MCP server 上加了 `kill_query`�
 - **server 端依授權回傳工具**：`kill_query` 需要 `db.admin` scope，平台組的 token 沒有；2026-07-28 版的規範明確允許 `tools/list` 依請求的授權而不同
 - **清單改變要有人知道**：`listen: true` 只讓 client 丟掉舊的清單、改用新的；平台組另外每小時取一次工具清單，和上一次的名稱與描述比對，有變動就告警，由人確認
 
-MCP 規範也建議，為了安全，應該讓人有拒絕工具呼叫的能力，對敏感的操作先請使用者確認。這一點 Part 5 的 Human-in-the-loop 會再談。
+MCP 規範也建議，為了安全，應該讓人有拒絕工具呼叫的能力，對敏感的操作先請使用者確認。這一點 Part 5 的 [Human-in-the-loop](/post/agent/human-in-the-loop/) 會再談。
 
 ### 資安相關：工具描述裡藏了指令
 
