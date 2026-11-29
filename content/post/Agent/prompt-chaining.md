@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Prompt Chaining", "Workflow", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 2-1｜上一篇：[知識檢索 RAG](/post/agent/rag/)｜下一篇：Routing（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 2-1｜上一篇：[知識檢索 RAG](/post/agent/rag/)｜下一篇：[Routing](/post/agent/routing/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -282,7 +282,7 @@ final class RootCauseChecks {
 
 問題很快就出現了。憑證到期的告警不需要查部署，卻一樣跑了查部署那一步；為了讓資料庫類告警的摘要更準而加進 prompt 的規則，讓流量暴增類告警的摘要變差了。Anthropic 在描述下一個模式時提到的正是這件事：沒有分流的話，針對一種輸入做的最佳化，可能會傷害其他輸入的表現。
 
-不同種類的告警需要不同的鏈。先判斷種類、再交給對應的流程，是下一篇 Routing 的主題。
+不同種類的告警需要不同的鏈。先判斷種類、再交給對應的流程，是下一篇 [Routing](/post/agent/routing/) 的主題。
 
 ## 何時用／何時別用
 
@@ -293,7 +293,7 @@ final class RootCauseChecks {
 - **重新評估的時機**：
   - 某個關卡的通過率很低：先檢查關卡與範本，再懷疑模型
   - 換了更強的模型：試試看把兩步合併回一步，少一次呼叫
-  - 鏈開始長出很多條件分支：考慮拆成多條鏈，用 Routing 分流
+  - 鏈開始長出很多條件分支：考慮拆成多條鏈，用 [Routing](/post/agent/routing/) 分流
 
 ## 參考資料
 
