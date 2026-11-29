@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Reflection", "Evaluator-Optimizer", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 2-4｜上一篇：[平行化](/post/agent/parallelization/)｜下一篇：Planning（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 2-4｜上一篇：[平行化](/post/agent/parallelization/)｜下一篇：[Planning](/post/agent/planning/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -235,7 +235,7 @@ Conclusion revise(Conclusion previous, List<Issue> blocking) {
 
 審查上線後，平台組讀了幾十份審查紀錄，發現一個規律：在交給通用 agent 處理的那些告警上（[Part 2-2](/post/agent/routing/) 被分到 `OTHER` 的那些），審查者最常提出的阻擋性問題不是結論錯了，而是「調查順序有問題」：先查了 log 才發現要看的是另一個服務，查了三個不相干的指標才想到看部署。
 
-workflow 的流程是平台組寫好的，順序合理；agent 的順序卻是走一步看一步。他們想要的是：在動手之前，先讓 agent 想清楚要查什麼、按什麼順序查、查到什麼就可以停。這是 Part 3 的第一篇 Planning 要談的事，也是這個系列開始把更多決定權交給模型的地方。
+workflow 的流程是平台組寫好的，順序合理；agent 的順序卻是走一步看一步。他們想要的是：在動手之前，先讓 agent 想清楚要查什麼、按什麼順序查、查到什麼就可以停。這是 Part 3 的第一篇 [Planning](/post/agent/planning/) 要談的事，也是這個系列開始把更多決定權交給模型的地方。
 
 ## 何時用／何時別用
 
