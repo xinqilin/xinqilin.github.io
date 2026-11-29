@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Parallelization", "Workflow", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 2-3｜上一篇：[Routing](/post/agent/routing/)｜下一篇：Reflection（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 2-3｜上一篇：[Routing](/post/agent/routing/)｜下一篇：[Reflection](/post/agent/reflection/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -260,7 +260,7 @@ LLM 呼叫也有一樣的問題。投票讓一則告警變成三次呼叫，告�
 
 投票能降低隨機的錯誤，但對**共同的盲點**無能為力：三個呼叫都沒有懷疑證據本身夠不夠。他們需要的不是更多票，而是有人回頭檢查這份結論：證據的範圍夠嗎？有沒有反例沒查？結論有沒有超出證據？
 
-讓模型檢查並修正自己（或另一個模型）的輸出，是下一篇 Reflection 的主題，也是 Part 2 workflow 模式的最後一篇。
+讓模型檢查並修正自己（或另一個模型）的輸出，是下一篇 [Reflection](/post/agent/reflection/) 的主題，也是 Part 2 workflow 模式的最後一篇。
 
 ## 何時用／何時別用
 
