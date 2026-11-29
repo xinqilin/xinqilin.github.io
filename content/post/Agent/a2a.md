@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "A2A", "Agent2Agent", "Spring", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 4-3｜上一篇：[MCP](/post/agent/mcp/)｜下一篇：例外處理與復原（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 4-3｜上一篇：[MCP](/post/agent/mcp/)｜下一篇：[例外處理與復原](/post/agent/exception-recovery/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -327,7 +327,7 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI04 Agentic Supply C
 
 到這裡，事故助手的身邊已經有專家 agent、DBA 的 MCP server、資安的 A2A agent，還有模型供應商的 API。月底的檢討裡，平台組列了一張清單：模型 API 回傳過載錯誤 14 次、MCP server 冷卻排除 6 次、A2A 任務失敗 3 次、工具逾時 40 多次。最嚴重的一次，是模型供應商在某天凌晨大範圍故障，事故助手在事故進行到一半時停止回應，時間線寫了一半，重新啟動後又把幾則訊息重複發了一次。
 
-每一個零件都可能失敗，而 agent 的失敗不只是「拋出例外」：它可能卡住、可能重做、可能在不完整的資訊下給出看似合理的答案。這是 Part 5 的第一篇例外處理與復原要談的事。
+每一個零件都可能失敗，而 agent 的失敗不只是「拋出例外」：它可能卡住、可能重做、可能在不完整的資訊下給出看似合理的答案。這是 Part 5 的第一篇[例外處理與復原](/post/agent/exception-recovery/)要談的事。
 
 ## 何時用／何時別用
 
