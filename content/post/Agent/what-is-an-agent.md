@@ -30,7 +30,7 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 | Part | 主題 | 文章 |
 |---|---|---|
 | 0 導讀 | Agent 是什麼、何時不要用 | 本篇 |
-| 1 基礎 | 一個會用工具的迴圈 | [工具使用](/post/agent/tool-use/)、Agent 迴圈與 ReAct、Context 與記憶、知識檢索 RAG |
+| 1 基礎 | 一個會用工具的迴圈 | [工具使用](/post/agent/tool-use/)、[Agent 迴圈與 ReAct](/post/agent/agent-loop/)、Context 與記憶、知識檢索 RAG |
 | 2 Workflow | 流程寫死在程式裡 | Prompt Chaining、Routing、平行化、Reflection |
 | 3 自主決策 | 讓模型決定下一步 | Planning、目標與優先順序、推理技術、學習與探索 |
 | 4 多代理與協定 | 一個 agent 不夠時 | 多代理協作、MCP、A2A |
@@ -289,7 +289,7 @@ agent 版本上線後的第一個月，平台組踩到的坑幾乎都不在模�
 
 有一個服務的錯誤率本來就會週期性跳動。告警響起後，助手查了 30 分鐘的錯誤率，覺得看不出趨勢，改查 60 分鐘、120 分鐘、180 分鐘，中間穿插查部署紀錄，一共呼叫了二十幾次工具，四分鐘後才給出「無法判斷」的結論。框架的預設上限（單一工具 40 次、合計 150 次）一次都沒有觸發。
 
-排查時他們才發現，自己不清楚 `call()` 裡面到底跑了幾輪、每輪送了什麼給模型。Anthropic 建議先直接使用 LLM API，因為很多模式只要幾行程式碼就能做出來；如果用框架，要搞清楚它底下做了什麼。本系列用 Spring AI，但每一篇都會說明框架替你做了哪些事，Part 1 也會自己寫一次這個迴圈。
+排查時他們才發現，自己不清楚 `call()` 裡面到底跑了幾輪、每輪送了什麼給模型。Anthropic 建議先直接使用 LLM API，因為很多模式只要幾行程式碼就能做出來；如果用框架，要搞清楚它底下做了什麼。本系列用 Spring AI，但每一篇都會說明框架替你做了哪些事，[Part 1 也會自己寫一次這個迴圈](/post/agent/agent-loop/)。
 
 修法是把上限調到符合這個任務的範圍，並且在超過時讓模型知道，而不是直接中斷：
 
@@ -300,7 +300,7 @@ spring.ai.tools.limits.max-total-tool-calls=12
 spring.ai.tools.limits.on-limit-exceeded=RETURN_ERROR_RESPONSE
 ```
 
-設成 `RETURN_ERROR_RESPONSE` 時，超過上限的那次呼叫不會執行，框架改成回一個錯誤結果給模型，告訴它已經達到上限，對話繼續，模型可以用手上已有的資料收尾。框架的預設上限是防止失控的保險，不是你的預算；時間上限則要另外處理（Part 1 Agent 迴圈）。
+設成 `RETURN_ERROR_RESPONSE` 時，超過上限的那次呼叫不會執行，框架改成回一個錯誤結果給模型，告訴它已經達到上限，對話繼續，模型可以用手上已有的資料收尾。框架的預設上限是防止失控的保險，不是你的預算；時間上限則要另外處理（[Part 1 Agent 迴圈](/post/agent/agent-loop/)）。
 
 ### 第二週：答案對了，路徑錯了
 

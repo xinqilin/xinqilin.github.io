@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Tool Calling", "LLM", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 1-1｜上一篇：[Agent 是什麼](/post/agent/what-is-an-agent/)｜下一篇：Agent 迴圈與 ReAct（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 1-1｜上一篇：[Agent 是什麼](/post/agent/what-is-an-agent/)｜下一篇：[Agent 迴圈與 ReAct](/post/agent/agent-loop/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -383,7 +383,7 @@ ToolExecutionExceptionProcessor toolExecutionExceptionProcessor() {
   - 某個工具從來沒被呼叫，或常被用錯：改寫描述，或拿掉
   - 工具清單長到十幾個、開始互相重疊：整理、分組，或考慮拆成多個 agent（Part 4）
 
-工具做好了，但 `call()` 裡那個迴圈怎麼跑、什麼時候停，對平台組來說還是黑盒子。Part 0 第一週那個查了二十幾次還停不下來的迴圈，下一篇 Agent 迴圈與 ReAct 會自己動手寫一次。
+工具做好了，但 `call()` 裡那個迴圈怎麼跑、什麼時候停，對平台組來說還是黑盒子。Part 0 第一週那個查了二十幾次還停不下來的迴圈，下一篇 [Agent 迴圈與 ReAct](/post/agent/agent-loop/) 會自己動手寫一次。
 
 ## 參考資料
 
