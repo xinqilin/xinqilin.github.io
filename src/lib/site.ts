@@ -83,6 +83,9 @@ export function readingMinutes(body = '') {
 /** Rough plain text for the search index. */
 export function plainText(body = '') {
   return body
+    // The series nav line (prev / next) and the "read first" line name other posts; indexing them makes searches hit the neighbours.
+    .replace(/^> \*\*[^*\n]*系列\*\* Part [^\n]*$/gm, '')
+    .replace(/^> 建議先讀：[^\n]*$/gm, '')
     // A diagram keeps its title, step labels and narration; its layout syntax is not prose.
     .replace(/^```diagram\n([\s\S]*?)^```$/gm, (_, src: string) =>
       src
@@ -149,10 +152,8 @@ export async function sidebarFor(post: Post): Promise<{ title: string; groups: S
       };
     }
   }
-  // Oldest first, so the sidebar order and prev/next agree.
-  const same = (await getPosts())
-    .filter((p) => categoryOf(p) === categoryOf(post))
-    .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf() || a.data.title.localeCompare(b.data.title, 'zh-Hant'));
+  // Newest first, the same order as the category page.
+  const same = (await getPosts()).filter((p) => categoryOf(p) === categoryOf(post));
   return { title: categoryOf(post), groups: [{ label: categoryOf(post), posts: same, open: true }], order: same };
 }
 

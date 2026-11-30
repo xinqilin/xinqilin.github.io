@@ -11,10 +11,12 @@ interface Props {
   type?: 'website' | 'article';
   nav?: Nav;
   mermaid?: boolean;
+  /** Path of the preferred URL when the same page is served at more than one. */
+  canonical?: string;
 }
 const { title, description = SITE.description, type = 'website', nav, mermaid = false } = Astro.props;
 const fullTitle = title ? `${title} - ${SITE.title}` : SITE.title;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(Astro.props.canonical ?? Astro.url.pathname, Astro.site);
 
 // Pinned to the same major version the Hugo site used, so existing diagrams render the same.
 const MERMAID_JS = `

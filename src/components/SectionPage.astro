@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import ListPage from './ListPage.astro';
+import PostCard from './PostCard.astro';
+import { getSections, getSeries, sectionPath, seriesOf, type Nav } from '../lib/site';
+
+interface Props {
+  section: Awaited<ReturnType<typeof getSections>>[number];
+  nav: Nav;
+}
+const { section: { name, posts, section }, nav } = Astro.props;
+const Body = section ? (await render(section)).Content : undefined;
+const series = seriesOf(name);
+const parts = series ? await getSeries(series) : [];
+const inSeries = new Set(parts.flatMap((p) => p.posts));
+const rest = parts.length ? posts.filter((p) => !inSeries.has(p)) : posts;
+---
+<ListPage title={section?.data.title ?? name} description={section?.data.description} kicker={`${posts.length} 篇`} posts={rest} nav={nav} canonical={sectionPath(name)}>
+  {Body && <div class="prose"><Body /></div>}
+  {
+    parts.map((part) => (
+      <section class="block">
+        <h2>{part.label} <small>{part.posts.length} 篇</small></h2>
+        <div class="cards">{part.posts.map((post) => <PostCard post={post} />)}</div>
+      </section>
+    ))
+  }
+</ListPage>

@@ -9,10 +9,11 @@ interface Props {
   kicker?: string;
   posts?: Post[];
   nav?: Nav;
+  canonical?: string;
 }
-const { title, description, kicker, posts = [], nav } = Astro.props;
+const { title, description, kicker, posts = [], nav, canonical } = Astro.props;
 ---
-<Base title={title} description={description} nav={nav}>
+<Base title={title} description={description} nav={nav} canonical={canonical}>
   <main class="page">
     <header class="page-head">
       {kicker && <div class="kicker">{kicker}</div>}

@@ -1,13 +1,13 @@
 ---
-import ListPage from '../../../components/ListPage.astro';
-import { getPosts, groupByCategory, type Post } from '../../../lib/site';
+import SectionPage from '../../../components/SectionPage.astro';
+import { getSections } from '../../../lib/site';
 
+// Same page as /post/<category>/ (series grouped by part); this URL stays for existing links.
 export async function getStaticPaths() {
-  return [...groupByCategory(await getPosts())].map(([name, posts]) => ({
-    params: { category: name.toLowerCase() },
-    props: { name, posts },
-  }));
+  return (await getSections())
+    .filter((s) => s.posts.length > 0)
+    .map((s) => ({ params: { category: s.id }, props: s }));
 }
-const { name, posts } = Astro.props as { name: string; posts: Post[] };
+const section = Astro.props as Awaited<ReturnType<typeof getSections>>[number];
 ---
-<ListPage title={name} kicker="Category" description={`${posts.length} 篇文章`} posts={posts} nav="categories" />
+<SectionPage section={section} nav="categories" />

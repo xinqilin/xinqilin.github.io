@@ -6,6 +6,7 @@ export const GET: APIRoute = async () => {
   const index = (await getPosts()).map((p) => ({
     title: p.data.title,
     tags: p.data.tags,
+    description: p.data.description,
     content: plainText(p.body),
     permalink: postPath(p),
   }));

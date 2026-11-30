@@ -20,7 +20,8 @@ const toc = headings.filter((h) => h.depth === 2);
 const side = await sidebarFor(post);
 const flat = side.groups.length === 1;
 const current = side.groups.find((g) => g.open);
-const at = side.order.indexOf(post);
+// Only a series has a reading order; a category's posts are listed by date, so no prev/next there.
+const at = flat ? -1 : side.order.indexOf(post);
 const prev = at > 0 ? side.order[at - 1] : undefined;
 const next = at >= 0 && at < side.order.length - 1 ? side.order[at + 1] : undefined;
 const hasMermaid = (post.body ?? '').includes('```mermaid');
@@ -70,7 +71,7 @@ const hasMermaid = (post.body ?? '').includes('```mermaid');
         {
           current && (
             <details class="inline-side">
-              <summary>{flat ? side.title : `${side.title} · ${current.label}`}（第 {current.posts.indexOf(post) + 1} 篇，共 {current.posts.length} 篇）</summary>
+              <summary>{flat ? `${side.title} 分類的文章（共 ${current.posts.length} 篇）` : `${side.title} · ${current.label}（第 ${current.posts.indexOf(post) + 1} 篇，共 ${current.posts.length} 篇）`}</summary>
               <ol>
                 {current.posts.map((p) => <li><a href={postPath(p)} aria-current={p === post ? 'page' : undefined}>{p.data.title}</a></li>)}
               </ol>
