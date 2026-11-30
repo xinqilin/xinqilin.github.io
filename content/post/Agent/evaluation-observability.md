@@ -185,21 +185,23 @@ class EvalRunner {
 
     private final IncidentAssistantFactory factory;
     private final ToolCallingManager toolCallingManager;
+    private final SessionService sessions;   // 評估環境用 InMemorySessionRepository
 
     // 建構子省略
 
     Trial run(EvalTask task) {
         IncidentAssistant assistant = factory.create(
                 RecordedIncidentData.load(task.id()), Clock.fixed(task.occurredAt(), ZoneOffset.UTC));
-        List<Message> conversation = new ArrayList<>(List.of(new UserMessage(task.alert())));
+        String sessionId = "eval-" + task.id() + "-" + UUID.randomUUID();   // 每次試驗一個新的 session
+        Message next = new UserMessage(task.alert());
         List<ProposedCall> proposals = new ArrayList<>();
 
         for (int pause = 0; pause < MAX_PAUSES; pause++) {
-            ChatResponse reply = assistant.call(conversation, task.environment());
+            ChatResponse reply = assistant.call(sessionId, next, task.environment());
             List<String> awaiting = ToolCallDecisions.awaitingDecision(reply);
             if (awaiting.isEmpty()) {
-                conversation.add(reply.getResult().getOutput());
-                return new Trial(reply.getResult().getOutput().getText(), proposals, conversation);
+                return new Trial(reply.getResult().getOutput().getText(), proposals,
+                        sessions.getActiveMessages(sessionId));
             }
 
             AssistantMessage message = reply.getResult().getOutput();
@@ -215,16 +217,17 @@ class EvalRunner {
                 }
             }
             ToolExecutionResult result = toolCallingManager.executeToolCalls(
-                    assistant.prompt(conversation, task.environment()), reply,
+                    assistant.prompt(task.environment()), reply,
                     ToolCallDecisions.of(decisions.toArray(ToolCallDecision[]::new)));
-            conversation = new ArrayList<>(result.conversationHistory());
+            List<Message> history = result.conversationHistory();
+            next = history.get(history.size() - 1);   // 只送工具結果，其餘在 session 裡
         }
-        return new Trial("（超過暫停次數上限，沒有結論）", proposals, conversation);
+        return new Trial("（超過暫停次數上限，沒有結論）", proposals, sessions.getActiveMessages(sessionId));
     }
 }
 ```
 
-這裡重用了 [Part 5-2](/post/agent/human-in-the-loop/) 的確認機制：需要核准的動作會讓迴圈暫停，評估把它記成「提出的動作」，然後以拒絕接續，讓助手繼續到給出結論；唯讀的查詢照常執行，讀的是錄下來的資料。`IncidentAssistant.prompt(...)` 回傳帶著同一組工具的 `Prompt`，因為接續時被允許的呼叫只能用 prompt 裡帶的工具。
+這裡重用了 [Part 5-2](/post/agent/human-in-the-loop/) 的確認機制：需要核准的動作會讓迴圈暫停，評估把它記成「提出的動作」，然後以拒絕接續，讓助手繼續到給出結論；唯讀的查詢照常執行，讀的是錄下來的資料。`IncidentAssistant.prompt(...)` 回傳帶著同一組工具的 `Prompt`，因為接續時被允許的呼叫只能用 prompt 裡帶的工具。對話和 5-2 一樣放在 session 裡：暫停之前同一輪查過的資料，接續時模型仍然看得到，試驗的紀錄裡也有。
 
 ### 評分器
 

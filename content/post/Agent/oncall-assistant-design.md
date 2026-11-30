@@ -158,7 +158,7 @@ class IncidentAssistantFactory {
 }
 ```
 
-這就是 [Part 5-4](/post/agent/evaluation-observability/) 評估裡用到的 `IncidentAssistantFactory`。第一階段只有這些：一個 `ChatClient`、一組唯讀的工具、[Part 5-2](/post/agent/human-in-the-loop/) 的確認機制（現在還沒有需要核准的工具，但機制先放好）、依角色記錄 token。正式環境傳入真實的資料來源與 `Clock.systemUTC()`，評估傳入錄下來的資料與固定的時鐘，其他完全相同。
+這和 [Part 5-4](/post/agent/evaluation-observability/) 評估用的 `IncidentAssistantFactory` 是同一個形狀。平台組那份多了 [Part 5-2](/post/agent/human-in-the-loop/) 的 `RemediationTools`，評估才看得到助手提出的動作；也多了 [Part 1-3](/post/agent/context-memory/) 的 session，因為有了會暫停的工具，同一輪裡暫停前的查詢要靠迴圈內的 session 保存。第一階段只有這些：一個 `ChatClient`、一組唯讀的工具、[Part 5-2](/post/agent/human-in-the-loop/) 的確認機制（現在還沒有需要核准的工具，但機制先放好）、依角色記錄 token。正式環境傳入真實的資料來源與 `Clock.systemUTC()`，評估傳入錄下來的資料與固定的時鐘，其他完全相同。
 
 ### 第一天的強制規則寫成測試
 

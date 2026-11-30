@@ -178,11 +178,13 @@ class TokenLedger {
     // 建構子省略
 
     void record(Role role, ChatResponse response) {
-        var usage = (com.anthropic.models.messages.Usage) response.getMetadata().getUsage().getNativeUsage();
-        count(role, "input", usage.inputTokens());
-        count(role, "output", usage.outputTokens());
-        count(role, "cache_read", usage.cacheReadInputTokens().orElse(0L));
-        count(role, "cache_write", usage.cacheCreationInputTokens().orElse(0L));
+        Usage usage = response.getMetadata().getUsage();   // 工具迴圈裡每一次模型呼叫的總和
+        long cacheRead = Objects.requireNonNullElse(usage.getCacheReadInputTokens(), 0L);
+        long cacheWrite = Objects.requireNonNullElse(usage.getCacheWriteInputTokens(), 0L);
+        count(role, "input", usage.getPromptTokens() - cacheRead - cacheWrite);   // promptTokens 已含快取的部分
+        count(role, "output", usage.getCompletionTokens());
+        count(role, "cache_read", cacheRead);
+        count(role, "cache_write", cacheWrite);
     }
 
     private void count(Role role, String kind, long tokens) {
@@ -191,7 +193,7 @@ class TokenLedger {
 }
 ```
 
-快取讀取與寫入的 token 數，要從 Anthropic SDK 原生的 `Usage` 取得，這是 Spring AI 文件示範的做法。四種 token 的價格不同，所以分開記，金額在儀表板上用定價換算。`cache_read` 長期是零，就代表快取沒有生效（踩坑會遇到）。
+快取讀取與寫入的 token 數，用 Spring AI 2.0 加進 `Usage` 的 `getCacheReadInputTokens()` 與 `getCacheWriteInputTokens()` 取得。不要轉型 `getNativeUsage()`：`ChatClient` 的工具迴圈跑過不只一次模型呼叫時，`Usage` 是各次的總和，原生的物件沒辦法合併，這時會是 `null`；協調者和專家幾乎每一輪都會用工具。另外，2.0.3 起 Anthropic 的 `getPromptTokens()` 已經包含快取讀寫的 token，所以記 `input` 時要扣掉，不然會重複計算。四種 token 的價格不同，所以分開記，金額在儀表板上用定價換算。`cache_read` 長期是零，就代表快取沒有生效（踩坑會遇到）。
 
 ### 委派時附上已經查過的證據
 
@@ -330,7 +332,9 @@ void onAlert(Alert alert) {
 
 - Claude Docs — Prompt caching（tools → system → messages 的階層與失效規則、價格倍數、5 分鐘存活並在使用時重新計時、最小長度、平行請求、快取的 usage 欄位、撰文時的定價）：<https://platform.claude.com/docs/en/build-with-claude/prompt-caching>
 - Claude Docs — Batch processing（成本降低 50%、大多數一小時內完成、24 小時期限）：<https://platform.claude.com/docs/en/build-with-claude/batch-processing>
-- Spring AI Reference — Anthropic Prompt Caching（`AnthropicCacheOptions`、五種 `AnthropicCacheStrategy`、`cacheToolResults`、原生 `Usage` 的快取欄位）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/integrations/models/anthropic/prompt-caching.adoc>
+- Spring AI Reference — Anthropic Prompt Caching（`AnthropicCacheOptions`、五種 `AnthropicCacheStrategy`、`cacheToolResults`）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/integrations/models/anthropic/prompt-caching.adoc>
+- Spring AI Reference — Response Metadata（工具迴圈的 usage 是各次呼叫的總和、此時 `getNativeUsage()` 為 `null`、統一的快取欄位）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/chatclient/response-metadata.adoc>
+- Spring AI — Upgrading to 2.0（`ToolCallingAdvisor` 累計 usage；2.0.3 起 Anthropic 的 `getPromptTokens()` 包含快取 token）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/upgrading/spring-ai-2-0.adoc>
 - Lingjiao Chen, Matei Zaharia, James Zou, "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance", arXiv:2305.05176：<https://arxiv.org/abs/2305.05176>
 - OWASP Top 10 for LLM Applications 2025 — LLM10: Unbounded Consumption（Denial of Wallet、速率限制、資源分配、監控）：<https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/>
 - 延伸閱讀：Antonio Gulli、Mauro Sauco，《Agentic Design Patterns》第 16 章〈Resource-Aware Optimization〉，繁體中文版整理：<https://github.com/poychang/Agentic-Design-Patterns/tree/main/zh-TW>

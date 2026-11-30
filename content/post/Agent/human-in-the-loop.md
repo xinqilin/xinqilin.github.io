@@ -92,7 +92,7 @@ Spring AI 2.1 的工具確認機制，把這件事做在執行工具的元件 `T
 - **決定必須指向回覆裡實際存在的呼叫**
 - **被允許的呼叫，只能用 prompt 裡帶的工具執行**，不會再依名稱去尋找工具
 
-還有一條對系統設計影響最大：**迴圈本身不保留任何東西**。暫停的回覆交還給呼叫端之後，要由應用程式自己保存對話，接續時再送回去。核准可能要等好幾分鐘，期間程序可能重啟，所以這份狀態要存在資料庫裡，而不是記憶體裡。[上一篇](/post/agent/exception-recovery/)提到「等待外部事件時需要可恢復的工作流程」，指的就是這裡。
+還有一條對系統設計影響最大：**迴圈本身不保留任何東西**。暫停的回覆交還給呼叫端，接續時要把對話送回去。而且暫停的回覆只帶著最後一輪：同一輪裡，模型在提出重啟之前先查過的 pod 狀態與錯誤率，這些工具呼叫和結果都留在迴圈裡。應用程式如果自己保存對話，接續時模型就看不到這些資料。文件的建議是把記憶放在迴圈內，每一輪發生時就存下來；[Part 1-3](/post/agent/context-memory/) 的 session 正是這樣運作，所以對話交給 session 保存，應用程式只保存暫停的回覆和等待決定的呼叫。核准可能要等好幾分鐘，期間程序可能重啟，所以這兩份狀態都要存在資料庫裡（session 用 `JdbcSessionRepository`），而不是記憶體裡。[上一篇](/post/agent/exception-recovery/)提到「等待外部事件時需要可恢復的工作流程」，指的就是這裡。
 
 ### 執行前再檢查一次
 
@@ -155,28 +155,37 @@ ToolCallingManager toolCallingManager() {
 }
 
 @Bean
-ChatClient incidentChatClient(ChatClient.Builder builder, ToolCallingManager toolCallingManager) {
-    return builder
-            .defaultAdvisors(ToolCallingAdvisor.builder().toolCallingManager(toolCallingManager).build())
+ChatClient incidentChatClient(ChatModel chatModel, SessionService sessionService,
+                              IncidentTools incidentTools, ToolCallingManager toolCallingManager) {
+    return ChatClient.builder(chatModel)
+            .defaultTools(incidentTools)
+            .defaultAdvisors(ToolCallingAdvisor.builder()
+                    .toolCallingManager(toolCallingManager)
+                    .disableInternalConversationHistory()   // 每一輪的歷史交給迴圈內的 session
+                    .build())
+            .defaultAdvisors(SessionAdvisors.builder(sessionService).build())   // compaction 設定同 Part 1-3，這裡省略
             .build();
 }
 ```
 
 `fromToolMetadata()` 是預設的政策：標記了 `requiresConfirmation` 的工具需要確認。不是自己寫的工具（例如 MCP 的工具），可以用 `ToolCallConfirmationPolicy.forTools(...)` 依名稱指定；政策也是一個函式介面，可以依參數決定。接續時要用同一個 manager。
 
-### 暫停：存下對話，送出核准卡片
+這是 [Part 1-3](/post/agent/context-memory/) 的 `incidentChatClient` 加上確認機制。為了指定 manager，這裡自己註冊 `ToolCallingAdvisor`；自己註冊時要呼叫 `disableInternalConversationHistory()`，把每一輪的歷史交給迴圈內的 session（用 `ChatClient` 自動註冊的 advisor 時，這一步會自動完成）。
+
+### 暫停：存下暫停的回覆，送出核准卡片
 
 ```java
-ChatResponse reply = chatClient.prompt()
-        .messages(conversation)
-        .tools(incidentTools, remediationTools)
+ChatResponse reply = incidentChatClient.prompt()
+        .user(question)
+        .tools(remediationTools)                            // IncidentTools 已經是預設工具
+        .advisors(SessionAdvisors.session(incident.id()))
         .toolContext(Map.of("incidentId", incident.id(), "environment", incident.environment()))
         .call()
         .chatResponse();   // 一定要拿 ChatResponse：content() 看不出迴圈暫停了
 
 List<String> awaiting = ToolCallDecisions.awaitingDecision(reply);
 if (!awaiting.isEmpty()) {
-    PendingApproval pending = approvals.open(incident, conversation, reply, awaiting);  // 寫入資料庫
+    PendingApproval pending = approvals.open(incident, reply, awaiting);   // 寫入資料庫；對話已經在 session 裡
     channel.post(incident.id(), approvalCards.render(pending));
     return;
 }
@@ -267,7 +276,7 @@ class ApprovalResumer {
                         : ToolCallDecision.allow(key))
                 .toArray(ToolCallDecision[]::new);
 
-        Prompt prompt = new Prompt(pending.conversation(), ToolCallingChatOptions.builder()
+        Prompt prompt = new Prompt(List.of(), ToolCallingChatOptions.builder()
                 .toolCallbacks(ToolCallbacks.from(incidentTools, remediationTools))
                 .toolContext(pending.toolContext())
                 .build());
@@ -275,14 +284,16 @@ class ApprovalResumer {
                 prompt, pending.reply(), ToolCallDecisions.of(decisions));
         approvals.close(approvalId, approver, decisions);
 
-        runner.continueWith(pending.incident(), result.conversationHistory());
+        List<Message> history = result.conversationHistory();
+        runner.continueWith(pending.incident(), history.get(history.size() - 1));   // 只送工具結果，其餘在 session 裡
     }
 }
 ```
 
 幾個細節：
 
-- **接續走同一條路**：`ConversationRunner.continueWith` 就是前面「暫停」那段程式：帶著同樣的工具與 context 呼叫模型，模型如果又提出需要核准的動作，就再暫停一次
+- **接續走同一條路**：`ConversationRunner.continueWith` 就是前面「暫停」那段程式，只是送出的不是使用者的訊息，而是工具結果（`.messages(toolResults)` 取代 `.user(question)`）。session 已經有使用者的訊息、前面幾輪的查詢與暫停的回覆，補上工具結果後順序完整。模型如果又提出需要核准的動作，就再暫停一次
+- **等待核准時，同一個事故的新訊息先排隊**：session 收到新的使用者訊息時，會把暫停中、還沒有結果的呼叫補上「沒有記錄到結果」，之後就不能再接續這次核准（工具結果會變成第二個回答）。所以有核准在等待時，頻道裡的新訊息排在後面，核准、拒絕或到期之後才處理；到期時由程式以拒絕接續。代價是等待期間不能追問助手，所以卡片的有效時間不能設得太長。同一個 session 一次只能有一個呼叫，[上一篇](/post/agent/exception-recovery/)的依序處理已經保證了這一點
 - **沒有標記的呼叫也要有決定**：同一則回覆裡如果還有唯讀的查詢，一併允許
 - **被拒絕時模型會收到原因**：`deny(key, message)` 讓模型知道為什麼沒有執行，可以改提別的做法或回頭問人
 - **`/approve` 與 `/deny` 是程式處理的指令**：只有事故指揮官能用，身分由聊天平台驗證，和 [Part 3-2](/post/agent/goals-long-tasks/) 的指令一樣
@@ -300,7 +311,7 @@ class ApprovalResumer {
 
 第一版把暫停的回覆存在記憶體裡。某次值班工程師在核准卡片發出八分鐘後按下核准，那段時間剛好有一次部署，事故助手的程序重啟了。核准指令找不到對應的暫停狀態，只回了一句「找不到這個核准」。
 
-Spring AI 的文件說得很清楚：迴圈不保留任何東西，接續要由應用程式把對話與暫停的回覆送回去。現在的 `PendingApprovals` 把對話、暫停的回覆、工具的 context、等待決定的呼叫一起存進資料庫。文件也提醒，呼叫的鍵在缺少 ID 時是依位置編號的，所以接續時要用**原樣保存**的回覆，工具呼叫的順序不能變。
+Spring AI 的文件說得很清楚：迴圈不保留任何東西，接續要由應用程式把對話與暫停的回覆送回去。現在對話由 session 存在資料庫裡，`PendingApprovals` 則把暫停的回覆、工具的 context、等待決定的呼叫一起存進資料庫。文件也提醒，呼叫的鍵在缺少 ID 時是依位置編號的，所以接續時要用**原樣保存**的回覆，工具呼叫的順序不能變。
 
 ### 一個晚上核准了三十七次
 
@@ -343,7 +354,9 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI09 Human-Agent Trus
 
 ## 參考資料
 
-- Spring AI Reference — Tool Call Confirmation（`requiresConfirmation`、`ToolCallConfirmationPolicy`、`ToolCallDecisions`、`executeToolCalls`、接續的規則）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/tools/confirmation.adoc>
+- Spring AI Reference — Tool Call Confirmation（`requiresConfirmation`、`ToolCallConfirmationPolicy`、`ToolCallDecisions`、`executeToolCalls`、接續的規則、一輪裡有多次工具呼叫時記憶要放在迴圈內）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/tools/confirmation.adoc>
+- Spring AI Reference — Session Memory 與 ChatClient（`SessionAdvisors`、Tool-call integrity：新訊息會補上暫停中呼叫的結果、一個 session 一次一個呼叫）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/memory/session/chat-client.adoc>
+- Spring AI Reference — JDBC Session Repository：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/integrations/stores/session-jdbc.adoc>
 - MCP Specification 2026-07-28 — Tools, User Interaction Model（人能拒絕工具呼叫、敏感操作先確認）：<https://modelcontextprotocol.io/specification/2026-07-28/server/tools>
 - OWASP, ASI09: Human-Agent Trust Exploitation（OWASP Top 10 for Agentic Applications 2026）：<https://genai.owasp.org/agentic-applications-2026/asi09-human-agent-trust-exploitation/>
 - OWASP, ASI03: Identity and Privilege Abuse（TOCTOU）：<https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/>

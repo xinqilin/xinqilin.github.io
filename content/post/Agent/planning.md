@@ -221,7 +221,10 @@ class PlannedInvestigator {
                 .filter(t -> step.tools().contains(t.getToolDefinition().name()))
                 .toArray(ToolCallback[]::new);
         return chatClient.prompt()
-                .system("只回答這個問題，用工具查證，回答寫出查到的數字與時間：" + step.question())
+                .system("只回答使用者問的這一個問題，用工具查證，回答寫出查到的數字與時間。")
+                .user(u -> u.text("<alert>\n{alert}\n</alert>\n問題：{question}")
+                        .param("alert", alert.trustedFields())
+                        .param("question", step.question()))
                 .tools(tools)
                 .toolContext(Map.of("environment", alert.environment()))
                 .call()
