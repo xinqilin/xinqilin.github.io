@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Guardrails", "Prompt Injection", "Security", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 5-3｜上一篇：[Human-in-the-loop](/post/agent/human-in-the-loop/)｜下一篇：評估與可觀測性（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 5-3｜上一篇：[Human-in-the-loop](/post/agent/human-in-the-loop/)｜下一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -268,7 +268,7 @@ class VendorStatusTools {
 
 演練之後的修正，平台組都做了，也寫了測試。但資安團隊問了一個問題：注入檢查的漏擋率是多少？誤擋率是多少？上個月調整 effort 之後，助手結論的正確率有沒有變？沒有人答得出來。
 
-這一年來，每一次調整（prompt、模型、effort、工具、教訓）都改變了助手的行為，平台組卻只能靠值班工程師的抱怨來察覺。怎麼有系統地量測一個 agent 的品質與安全、怎麼在正式環境裡看見它在做什麼，是下一篇評估與可觀測性要談的事。
+這一年來，每一次調整（prompt、模型、effort、工具、教訓）都改變了助手的行為，平台組卻只能靠值班工程師的抱怨來察覺。怎麼有系統地量測一個 agent 的品質與安全、怎麼在正式環境裡看見它在做什麼，是下一篇[評估與可觀測性](/post/agent/evaluation-observability/)要談的事。
 
 ## 何時用／何時別用
 
