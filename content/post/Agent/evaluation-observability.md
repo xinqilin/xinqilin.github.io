@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Evaluation", "Observability", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 5-4｜上一篇：[護欄與安全](/post/agent/guardrails/)｜下一篇：成本與資源（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 5-4｜上一篇：[護欄與安全](/post/agent/guardrails/)｜下一篇：[成本與資源](/post/agent/cost-resources/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -415,7 +415,7 @@ Anthropic 的文章兩種情況都提過：試驗之間共用的狀態會讓表�
 
 trace 和指標上線一個月後，平台組第一次能回答「助手到底花了多少錢」。答案不太好看：每一次改動都要跑 40 個任務各三次，一個月跑了十幾次；正式環境裡，每次事故的 token 有一半以上花在專家代理重複讀同樣的 log，而且從分類告警到撰寫結論，每一次呼叫都用同一個最大的模型。財務部門問，這個月的帳單為什麼是三個月前的兩倍。
 
-怎麼在不犧牲結論品質的前提下，控制 agent 的成本與資源，是下一篇成本與資源要談的事。
+怎麼在不犧牲結論品質的前提下，控制 agent 的成本與資源，是下一篇[成本與資源](/post/agent/cost-resources/)要談的事。
 
 ## 何時用／何時別用
 
