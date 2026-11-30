@@ -3,9 +3,9 @@ title: "Timeout、Retry、Backoff 與 Jitter：重試怎麼救系統，又怎麼
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 6：設定逾時與逾時預算，判斷哪些錯誤可以重試，用指數退避、jitter 與重試預算避免重試風暴，並用 Spring Framework 7 的 @Retryable 落地"
+description: "System Design 系列 Part 6-2：設定逾時與逾時預算，判斷哪些錯誤可以重試，用指數退避、jitter 與重試預算避免重試風暴，並用 Spring Framework 7 的 @Retryable 落地"
 categories: ["SystemDesign"]
-tags: ["System Design", "Timeout", "Retry", "Backoff", "Spring", "Security"]
+tags: ["System Design", "Timeout", "Retry", "Backoff", "Spring", "Security", "On-call"]
 ---
 
 > **System Design 系列** Part 6-2｜上一篇：[備援、故障轉移與災難復原](/post/systemdesign/redundancy-failover-dr/)｜下一篇：[Circuit Breaker 與 Bulkhead](/post/systemdesign/circuit-breaker-bulkhead/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)

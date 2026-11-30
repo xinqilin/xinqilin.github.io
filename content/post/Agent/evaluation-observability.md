@@ -9,6 +9,8 @@ tags: ["AI Agent", "Evaluation", "Observability", "Spring AI", "Agentic Design P
 ---
 
 > **Agent 系列** Part 5-4｜上一篇：[護欄與安全](/post/agent/guardrails/)｜下一篇：[成本與資源](/post/agent/cost-resources/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 5-3 護欄與安全](/post/agent/guardrails/)、[Part 5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[Part 1-1 工具使用](/post/agent/tool-use/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -45,7 +47,7 @@ note P: 兩週後檢討才發現 [danger]
 - **樣本太少**：三個告警只涵蓋三種情況，剛好沒有「log 很關鍵」的那一種
 - **只看最終答案**：[Part 0](/post/agent/what-is-an-agent/) 提過，只看答案會錯過「用危險的方式碰巧答對」的情況
 
-原書也舉了一個例子：用字串完全比對來評分，「The capital of France is Paris.」和「Paris is the capital of France.」會被判成不同的答案。agent 的輸出需要比字串比對更細的評分方式。
+原書（Antonio Gulli、Mauro Sauco 的《Agentic Design Patterns》第 19 章）也舉了一個例子：用字串完全比對來評分，「The capital of France is Paris.」和「Paris is the capital of France.」會被判成不同的答案。agent 的輸出需要比字串比對更細的評分方式。
 
 ## 核心機制
 
@@ -116,7 +118,7 @@ Anthropic 在〈Demystifying evals for AI agents〉（2026-01-09）定義了幾�
 
 ### 正式環境：看得見它在做什麼
 
-評估集再好，也只涵蓋想得到的情況。正式環境需要另一套眼睛。Spring AI 透過 Micrometer 提供 observation，平台組用到的有：
+評估集再好，也只涵蓋想得到的情況。正式環境需要另一套眼睛（metrics、log、trace 的基礎見 System Design 系列的 [Observability](/post/systemdesign/observability/)）。Spring AI 透過 Micrometer 提供 observation，平台組用到的有：
 
 | 項目 | 名稱 | 內容 |
 |---|---|---|

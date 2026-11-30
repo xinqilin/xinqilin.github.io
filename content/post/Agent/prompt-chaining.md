@@ -9,6 +9,8 @@ tags: ["AI Agent", "Prompt Chaining", "Workflow", "Spring AI", "Agentic Design P
 ---
 
 > **Agent 系列** Part 2-1｜上一篇：[知識檢索 RAG](/post/agent/rag/)｜下一篇：[Routing](/post/agent/routing/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 0 Agent 是什麼](/post/agent/what-is-an-agent/)、[Part 1-4 知識檢索 RAG](/post/agent/rag/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

@@ -1,21 +1,21 @@
 ---
-title: "分散式 ID 生成系統：Snowflake 算法與企業級實現"
+title: "分散式 ID 生成系統：Snowflake 演算法與實作"
 author: Bill.Lin
 date: 2022-09-13T23:05:38+08:00
 draft: false
 tags: ["Snowflake", "分散式系統", "ID生成", "Spring Boot", "微服務", "高併發", "架構設計"]
-description: "深入探討 Twitter Snowflake 分散式 ID 生成算法，包含多種實現方式、Spring Boot 整合、企業級應用場景與最佳實踐"
+description: "深入探討 Twitter Snowflake 分散式 ID 生成演算法，包含多種實現方式、Spring Boot 整合、企業級應用場景與最佳實踐"
 categories: ["Architecture"]
 aliases:
   - /post/Architecture/SnowFlake-DistributionKey/
 
 ---
 
-# 分散式 ID 生成系統：Snowflake 算法與企業級實現
+> 概念與選型（UUIDv7、Snowflake、號段模式怎麼選）見 System Design 系列的 [Part 4-4 分散式 ID](/post/systemdesign/distributed-id/)；本篇是 Snowflake 的實作細節。
 
 ## 概述
 
-在分散式系統中，生成全域唯一 ID 是一個關鍵挑戰。不同於單體應用可以依賴資料庫的自增主鍵，分散式系統需要考慮多節點併發、高可用性、效能、順序性等多重需求。Twitter 開源的 Snowflake 算法為這個問題提供了優雅的解決方案。
+在分散式系統中，生成全域唯一 ID 是一個關鍵挑戰。不同於單體應用可以依賴資料庫的自增主鍵，分散式系統需要考慮多節點併發、高可用性、效能、順序性等多重需求。Twitter 開源的 Snowflake 演算法為這個問題提供了優雅的解決方案。
 
 ## 分散式 ID 的核心挑戰
 
@@ -80,11 +80,11 @@ public interface IdGeneratorRepository extends JpaRepository<DatabaseIdGenerator
 4. **遞增性**：保證生成的 ID 具有時間順序性
 5. **可擴展性**：支援水平擴展，節點數量可動態調整
 
-## Snowflake 算法深度解析
+## Snowflake 演算法深度解析
 
-### 算法核心思想
+### 演算法核心思想
 
-Snowflake 算法使用 64 位長整型來生成 ID，結構如下：
+Snowflake 演算法使用 64 位長整型來生成 ID，結構如下：
 
 ```
 +----------+-------+----------+----------+
@@ -1657,7 +1657,7 @@ public class SnowflakeDistributedLock {
 
 ## 其他分散式 ID 解決方案
 
-### 美團 Leaf 算法
+### 美團 Leaf 演算法
 
 ```java
 /**
@@ -1877,7 +1877,7 @@ public class CachedUidGenerator implements IdGenerator {
     }
     
     private long generateUidDirectly() {
-        // 直接生成 UID，類似 Snowflake 算法
+        // 直接生成 UID，類似 Snowflake 演算法
         long timestamp = System.currentTimeMillis();
         return ((timestamp - config.getEpoch()) << config.getTimestampBits())
                 | (config.getWorkerId() << config.getWorkerIdBits())
@@ -2762,7 +2762,7 @@ public class SnowflakeAlertingService {
 
 ## 總結
 
-Snowflake 算法是分散式系統中生成唯一 ID 的經典解決方案，具有以下優勢：
+Snowflake 演算法是分散式系統中生成唯一 ID 的經典解決方案，具有以下優勢：
 
 ### 核心優勢
 1. **全域唯一性**：64 位結構保證 ID 的全域唯一性

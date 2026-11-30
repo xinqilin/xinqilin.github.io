@@ -1,5 +1,5 @@
 ---
-title: "Dig 命令完整指南：DNS 查詢與網路診斷的強大工具"
+title: "dig — DNS 查詢與網路診斷"
 author: Bill.Lin
 date: 2021-01-08T21:39:14+08:00
 draft: false
@@ -864,7 +864,7 @@ dig domain.com TXT               # 文本記錄
 dig @8.8.8.8 domain.com          # 指定 DNS 伺服器
 dig -x 8.8.8.8                   # 反向查詢
 dig domain.com +dnssec           # DNSSEC 驗證
-dig domain.com +norecurse        # 非遞歸查詢
+dig domain.com +norecurse        # 非遞迴查詢
 ```
 
 dig 是網路管理和 DNS 診斷的核心工具，掌握其使用技巧能夠大幅提升網路問題診斷和域名管理的效率。記住：理解 DNS 系統的工作原理是有效使用 dig 的基礎。

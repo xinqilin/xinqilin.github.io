@@ -9,6 +9,8 @@ tags: ["AI Agent", "Error Handling", "Resilience", "Spring AI", "Agentic Design 
 ---
 
 > **Agent 系列** Part 5-1｜上一篇：[A2A](/post/agent/a2a/)｜下一篇：[Human-in-the-loop](/post/agent/human-in-the-loop/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 4-3 A2A](/post/agent/a2a/)、[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -72,7 +74,7 @@ Claude API 的錯誤文件把幾個細節說得很清楚：
 
 Google《Site Reliability Engineering》談連鎖故障時，對重試有幾條很具體的建議：
 
-- **一律用隨機化的指數退避**：重試沒有隨機分散，一個小擾動就會讓重試在同一時間湧上
+- **一律用隨機化的指數退避**：重試沒有隨機分散，一個小擾動就會讓重試在同一時間湧上（逾時、重試與 jitter 的完整說明見 System Design 系列的 [Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)）
 - **限制每個請求的重試次數**，並考慮整個程序的**重試預算**，例如每分鐘最多重試 60 次，超過就直接失敗
 - **不要在多層重試**：每一層都重試，最上層的一個請求，到最底層會變成各層嘗試次數的乘積。書中的例子是三層各重試 3 次（4 次嘗試），一個使用者動作在資料庫上變成 64 次嘗試
 

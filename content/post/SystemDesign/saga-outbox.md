@@ -3,7 +3,7 @@ title: "Saga 與 Outbox：沒有分散式交易時，跨服務的流程怎麼保
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 7：用 Saga 取代跨服務的分散式交易，比較協同式與編排式，說明補償、樞紐交易、缺少隔離造成的異常與逾時，並用 Outbox 確保每一步可靠送出"
+description: "System Design 系列 Part 7-3：用 Saga 取代跨服務的分散式交易，比較協同式與編排式，說明補償、樞紐交易、缺少隔離造成的異常與逾時，並用 Outbox 確保每一步可靠送出"
 categories: ["SystemDesign"]
 tags: ["System Design", "Saga", "Outbox", "Distributed Transaction", "Spring", "Security"]
 ---

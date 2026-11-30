@@ -3,7 +3,7 @@ title: "Batch 與 Stream：月結報表與即時熱門榜，兩種處理資料�
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 7：比較批次與串流處理，說明可重啟的分塊批次、事件時間、視窗與遲到資料、Lambda 與 Kappa 架構，並用 Spring Batch 與 Kafka Streams 落地"
+description: "System Design 系列 Part 7-4：比較批次與串流處理，說明可重啟的分塊批次、事件時間、視窗與遲到資料、Lambda 與 Kappa 架構，並用 Spring Batch 與 Kafka Streams 落地"
 categories: ["SystemDesign"]
 tags: ["System Design", "Batch Processing", "Stream Processing", "Spring Batch", "Kafka Streams", "Security"]
 ---

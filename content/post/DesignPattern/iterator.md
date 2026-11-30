@@ -1,5 +1,5 @@
 ---
-title: "Iterator — 迭代器模式"
+title: "Iterator — 迭代器模式：逐一存取集合元素"
 author: Bill.Lin
 date: 2018-08-07T22:38:21+08:00
 draft: false

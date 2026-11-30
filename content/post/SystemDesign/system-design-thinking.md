@@ -26,16 +26,23 @@ tags: ["System Design", "Architecture", "Trade-off", "HLD", "LLD", "ADR"]
 | Part | 主題 | 文章 |
 |---|---|---|
 | 0 導讀 | 系統設計怎麼想 | 本篇 |
-| 1 量測基礎 | 先學會量、會估，才知道瓶頸在哪 | [一個 HTTP Request 的旅程](/post/systemdesign/request-lifecycle/)、[Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)、[Napkin Math 容量估算](/post/systemdesign/napkin-math/) |
-| 2 單機到多機 | 一台不夠時的第一步 | [垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)、[Load Balancing 深入](/post/systemdesign/load-balancing/)、[Cache 深入](/post/systemdesign/caching/)、[CDN 與 HTTP 快取](/post/systemdesign/cdn/) |
-| 3 儲存基礎 | 資料怎麼存、怎麼找 | [SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)、[Index 與 B+Tree](/post/systemdesign/index-btree/)、[B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)、[交易與隔離等級](/post/systemdesign/transaction-isolation/)、[檔案與物件儲存](/post/systemdesign/object-storage/)、[Bloom Filter 與 HyperLogLog](/post/systemdesign/bloom-filter-hyperloglog/)、[全文搜尋與倒排索引](/post/systemdesign/full-text-search/)、[Geohash 與地理索引](/post/systemdesign/geohash/) |
-| 4 分散式資料 | 一台資料庫裝不下、扛不住之後 | [Replication 與 Replication Lag](/post/systemdesign/replication-lag/)、[Sharding](/post/systemdesign/sharding/)、[Consistent Hashing](/post/systemdesign/consistent-hashing/)、[分散式 ID](/post/systemdesign/distributed-id/)、[CAP 與 PACELC](/post/systemdesign/cap-pacelc/)、[共識與 Raft](/post/systemdesign/consensus-raft/)、[分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/) |
-| 5 服務通訊 | 服務之間怎麼說話 | [REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)、[Message Queue](/post/systemdesign/message-queue/)、[Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)、[冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)、[即時更新](/post/systemdesign/realtime-updates/) |
-| 6 可靠性 | 壞掉時怎麼辦 | [備援、故障轉移與 DR](/post/systemdesign/redundancy-failover-dr/)、[Timeout/Retry/Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)、[Circuit Breaker 與 Bulkhead](/post/systemdesign/circuit-breaker-bulkhead/)、[Rate Limiting](/post/systemdesign/rate-limiting/)、[Observability](/post/systemdesign/observability/) |
-| 7 架構演進 | 系統和團隊一起長大 | [單體 vs 微服務](/post/systemdesign/monolith-vs-microservices/)、[Service Discovery](/post/systemdesign/service-discovery/)、[Saga 與 Outbox](/post/systemdesign/saga-outbox/)、[Batch 與 Stream](/post/systemdesign/batch-vs-stream/) |
-| 8 安全 | 從系統設計角度看安全 | [身分驗證：Session、Token 與 OAuth 2.0／OIDC](/post/systemdesign/authentication-session-token-oidc/)、[授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)、[BOLA 穿過 BFF 之後：微服務的身分傳遞](/post/systemdesign/identity-propagation/)、[傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)、[濫用防護](/post/systemdesign/abuse-prevention/) |
-| 9 實戰題 | 把前面的元件組起來 | [URL Shortener](/post/systemdesign/url-shortener/)、[News Feed](/post/systemdesign/news-feed/)、[聊天系統](/post/systemdesign/chat-system/)、[秒殺搶票](/post/systemdesign/flash-sale-ticketing/)、[通知系統](/post/systemdesign/notification-system/)、[排行榜](/post/systemdesign/leaderboard/)、[分散式排程](/post/systemdesign/distributed-scheduler/) |
-| 10 交付 | 安全地把變更送上線 | [大規模系統的測試](/post/systemdesign/testing-at-scale/)、[CI/CD 與部署策略](/post/systemdesign/cicd-deployment/) |
+| 1 量測基礎 | 先學會量、會估，才知道瓶頸在哪 | [1-1 一個 HTTP Request 的旅程](/post/systemdesign/request-lifecycle/)、[1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)、[1-3 Napkin Math 容量估算](/post/systemdesign/napkin-math/) |
+| 2 單機到多機 | 一台不夠時的第一步 | [2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)、[2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)、[2-3 Cache 深入](/post/systemdesign/caching/)、[2-4 CDN 與 HTTP 快取](/post/systemdesign/cdn/) |
+| 3 儲存基礎 | 資料怎麼存、怎麼找 | [3-1 SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)、[3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)、[3-3 B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)、[3-4 交易與隔離等級](/post/systemdesign/transaction-isolation/)、[3-5 檔案與物件儲存](/post/systemdesign/object-storage/)、[3-6 Bloom Filter 與 HyperLogLog](/post/systemdesign/bloom-filter-hyperloglog/)、[3-7 全文搜尋與倒排索引](/post/systemdesign/full-text-search/)、[3-8 Geohash 與地理索引](/post/systemdesign/geohash/) |
+| 4 分散式資料 | 一台資料庫裝不下、扛不住之後 | [4-1 Replication 與 Replication Lag](/post/systemdesign/replication-lag/)、[4-2 Sharding](/post/systemdesign/sharding/)、[4-3 Consistent Hashing](/post/systemdesign/consistent-hashing/)、[4-4 分散式 ID](/post/systemdesign/distributed-id/)、[4-5 CAP 與 PACELC](/post/systemdesign/cap-pacelc/)、[4-6 共識與 Raft](/post/systemdesign/consensus-raft/)、[4-7 分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/) |
+| 5 服務通訊 | 服務之間怎麼說話 | [5-1 REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)、[5-2 Message Queue](/post/systemdesign/message-queue/)、[5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)、[5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)、[5-5 即時更新](/post/systemdesign/realtime-updates/) |
+| 6 可靠性 | 壞掉時怎麼辦 | [6-1 備援、故障轉移與 DR](/post/systemdesign/redundancy-failover-dr/)、[6-2 Timeout/Retry/Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)、[6-3 Circuit Breaker 與 Bulkhead](/post/systemdesign/circuit-breaker-bulkhead/)、[6-4 Rate Limiting](/post/systemdesign/rate-limiting/)、[6-5 Observability](/post/systemdesign/observability/) |
+| 7 架構演進 | 系統和團隊一起長大 | [7-1 單體 vs 微服務](/post/systemdesign/monolith-vs-microservices/)、[7-2 Service Discovery](/post/systemdesign/service-discovery/)、[7-3 Saga 與 Outbox](/post/systemdesign/saga-outbox/)、[7-4 Batch 與 Stream](/post/systemdesign/batch-vs-stream/) |
+| 8 安全 | 從系統設計角度看安全 | [8-1 身分驗證：Session、Token 與 OAuth 2.0／OIDC](/post/systemdesign/authentication-session-token-oidc/)、[8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)、[8-3 BOLA 穿過 BFF 之後：微服務的身分傳遞](/post/systemdesign/identity-propagation/)、[8-4 傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)、[8-5 濫用防護](/post/systemdesign/abuse-prevention/) |
+| 9 實戰題 | 把前面的元件組起來 | [9-1 URL Shortener](/post/systemdesign/url-shortener/)、[9-2 News Feed](/post/systemdesign/news-feed/)、[9-3 聊天系統](/post/systemdesign/chat-system/)、[9-4 秒殺搶票](/post/systemdesign/flash-sale-ticketing/)、[9-5 通知系統](/post/systemdesign/notification-system/)、[9-6 排行榜](/post/systemdesign/leaderboard/)、[9-7 分散式排程](/post/systemdesign/distributed-scheduler/) |
+| 10 交付 | 安全地把變更送上線 | [10-1 大規模系統的測試](/post/systemdesign/testing-at-scale/)、[10-2 CI/CD 與部署策略](/post/systemdesign/cicd-deployment/) |
+
+怎麼讀這個系列：
+
+- **預備知識**：寫過 Spring Boot 的 Web API、用過 MySQL；Redis、訊息佇列這類元件不需要先會
+- **新手路線**：Part 0 → Part 1 → Part 2 → Part 3 的前四篇（到 3-4 交易與隔離等級）→ 6-2 Timeout/Retry 與 6-3 Circuit Breaker → Part 9 任選一題，9-1 URL Shortener 最適合入門。Bloom Filter、全文搜尋、Geohash 這類專門的題目，等需要時再讀
+- **長度**：51 篇，每篇約 8 到 23 分鐘。本篇後半的威脅建模，讀完 Part 8 再回來看也可以
+- **相關系列**：[Agent 系列](/post/agent/what-is-an-agent/)用 on-call 事故助手的情境，談 LLM agent 怎麼面對這裡的逾時、重試與可觀測性；JPA 與連線池的實作在 [Database 分類](/post/database/)
 
 ## 情境與問題
 
@@ -130,12 +137,12 @@ HLD 畫出資料流之後，順著每一條資料流跨過的**信任邊界**（
 
 | 威脅 | 要問的問題 | 報名系統的例子 | 對策（系列中的位置） |
 |---|---|---|---|
-| Spoofing 冒充 | 誰能假裝成別人？ | 盜用帳號替別人報名 | 身分驗證（[Part 8](/post/systemdesign/authentication-session-token-oidc/)） |
-| Tampering 竄改 | 誰能改掉傳輸中或儲存的資料？ | 把請求裡的 memberId 改成別人的，幫他取消報名 | 身分只從驗證過的 token 取，不信任請求參數（[Part 8](/post/systemdesign/authorization-owasp-api-top10/)） |
-| Repudiation 否認 | 事後能證明誰做了什麼嗎？ | 使用者堅稱自己沒有取消 | 稽核紀錄（[Part 6](/post/systemdesign/observability/)） |
-| Information disclosure 洩漏 | 誰能看到不該看的資料？ | 用遞增的報名編號，逐一查出別人的報名資料 | 物件層授權（[Part 8](/post/systemdesign/authorization-owasp-api-top10/)） |
-| Denial of service 阻斷 | 誰能讓服務對別人不可用？ | 機器人在開放瞬間搶光名額 | 限流、驗證碼（[Part 6](/post/systemdesign/rate-limiting/)、[Part 8](/post/systemdesign/abuse-prevention/)） |
-| Elevation of privilege 提權 | 誰能做超出權限的事？ | 一般會員呼叫管理員的「匯出名單」API | 功能層授權（[Part 8](/post/systemdesign/authorization-owasp-api-top10/)） |
+| Spoofing 冒充 | 誰能假裝成別人？ | 盜用帳號替別人報名 | 身分驗證（[Part 8-1 身分驗證](/post/systemdesign/authentication-session-token-oidc/)） |
+| Tampering 竄改 | 誰能改掉傳輸中或儲存的資料？ | 把請求裡的 memberId 改成別人的，幫他取消報名 | 身分只從驗證過的 token 取，不信任請求參數（[Part 8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)） |
+| Repudiation 否認 | 事後能證明誰做了什麼嗎？ | 使用者堅稱自己沒有取消 | 稽核紀錄（[Part 6-5 Observability](/post/systemdesign/observability/)） |
+| Information disclosure 洩漏 | 誰能看到不該看的資料？ | 用遞增的報名編號，逐一查出別人的報名資料 | 物件層授權（[Part 8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)） |
+| Denial of service 阻斷 | 誰能讓服務對別人不可用？ | 機器人在開放瞬間搶光名額 | 限流、驗證碼（[Part 6-4 Rate Limiting](/post/systemdesign/rate-limiting/)、[Part 8-5 濫用防護](/post/systemdesign/abuse-prevention/)） |
+| Elevation of privilege 提權 | 誰能做超出權限的事？ | 一般會員呼叫管理員的「匯出名單」API | 功能層授權（[Part 8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)） |
 
 不需要一開始就寫成完整報告。目的是在架構還容易改的時候，把「誰可以碰什麼資料」列成需求，而不是上線後才補。
 

@@ -3,7 +3,7 @@ title: "Service Discovery：服務怎麼找到彼此，以及實例消失時會�
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 7：比較 client-side、server-side、DNS 與 service mesh 服務發現，說明註冊、健康檢查、過期資料與 Kubernetes 的下線時序，以及註冊表被冒用的風險"
+description: "System Design 系列 Part 7-2：比較 client-side、server-side、DNS 與 service mesh 服務發現，說明註冊、健康檢查、過期資料與 Kubernetes 的下線時序與註冊表被冒用的風險"
 categories: ["SystemDesign"]
 tags: ["System Design", "Service Discovery", "Kubernetes", "Spring Cloud", "Service Mesh", "Security"]
 ---

@@ -30,18 +30,26 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 | Part | 主題 | 文章 |
 |---|---|---|
 | 0 導讀 | Agent 是什麼、何時不要用 | 本篇 |
-| 1 基礎 | 一個會用工具的迴圈 | [工具使用](/post/agent/tool-use/)、[Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Context 與記憶](/post/agent/context-memory/)、[知識檢索 RAG](/post/agent/rag/) |
-| 2 Workflow | 流程寫死在程式裡 | [Prompt Chaining](/post/agent/prompt-chaining/)、[Routing](/post/agent/routing/)、[平行化](/post/agent/parallelization/)、[Reflection](/post/agent/reflection/) |
-| 3 自主決策 | 讓模型決定下一步 | [Planning](/post/agent/planning/)、[目標與優先順序](/post/agent/goals-long-tasks/)、[推理技術](/post/agent/reasoning/)、[學習與探索](/post/agent/learning-exploration/) |
-| 4 多代理與協定 | 一個 agent 不夠時 | [多代理協作](/post/agent/multi-agent/)、[MCP](/post/agent/mcp/)、[A2A](/post/agent/a2a/) |
-| 5 上線 | 生產環境要面對的事 | [例外處理與復原](/post/agent/exception-recovery/)、[Human-in-the-loop](/post/agent/human-in-the-loop/)、[護欄與安全](/post/agent/guardrails/)、[評估與可觀測性](/post/agent/evaluation-observability/)、[成本與資源](/post/agent/cost-resources/) |
-| 6 實戰 | 把前面的模式組起來 | [拆解 coding agent](/post/agent/coding-agent/)、[設計 on-call 事故助手](/post/agent/oncall-assistant-design/) |
+| 1 基礎 | 一個會用工具的迴圈 | [1-1 工具使用](/post/agent/tool-use/)、[1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[1-3 Context 與記憶](/post/agent/context-memory/)、[1-4 知識檢索 RAG](/post/agent/rag/) |
+| 2 Workflow | 流程寫死在程式裡 | [2-1 Prompt Chaining](/post/agent/prompt-chaining/)、[2-2 Routing](/post/agent/routing/)、[2-3 平行化](/post/agent/parallelization/)、[2-4 Reflection](/post/agent/reflection/) |
+| 3 自主決策 | 讓模型決定下一步 | [3-1 Planning](/post/agent/planning/)、[3-2 目標與優先順序](/post/agent/goals-long-tasks/)、[3-3 推理技術](/post/agent/reasoning/)、[3-4 學習與探索](/post/agent/learning-exploration/) |
+| 4 多代理與協定 | 一個 agent 不夠時 | [4-1 多代理協作](/post/agent/multi-agent/)、[4-2 MCP](/post/agent/mcp/)、[4-3 A2A](/post/agent/a2a/) |
+| 5 上線 | 生產環境要面對的事 | [5-1 例外處理與復原](/post/agent/exception-recovery/)、[5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[5-3 護欄與安全](/post/agent/guardrails/)、[5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[5-5 成本與資源](/post/agent/cost-resources/) |
+| 6 實戰 | 把前面的模式組起來 | [6-1 拆解 coding agent](/post/agent/coding-agent/)、[6-2 設計 on-call 事故助手](/post/agent/oncall-assistant-design/) |
 
 幾個閱讀前要知道的約定：
 
 - **範例程式**依 Spring AI 2.1（2026-11-20 GA，建構在 Spring Boot 4.2 上）的官方文件撰寫，沒有實際執行。框架改版很快，API 以你使用版本的文件為準
 - **規格會標版本**：MCP 以 2026-07-28 版為準，A2A 以 1.0 版為準
 - **故事是虛構的，數字有出處**：平台組的情節與其中的錯誤率、時間都是虛構的示意；文中的效能、成本數字則引用自論文或官方文章，會註明出處
+- **原書**：文中的「原書」指 Antonio Gulli、Mauro Sauco 的《Agentic Design Patterns》，每篇讀過對應章節，例子與段落都是原創；Spring AI 文件的連結指向 GitHub 上的 main 分支，之後的版本可能改動，內容以 2.1 版為準
+
+怎麼讀這個系列：
+
+- **預備知識**：會寫 Java 與 Spring Boot（DI、設定檔、`RestClient`）。用過 LLM 的 API 會更容易上手，但不是必要
+- **順序**：照 Part 順序讀，故事最完整，全系列 23 篇、每篇約 11 到 18 分鐘。只想看某一篇時，先讀那篇開頭「建議先讀」列的文章；Part 5 的程式大量沿用 Part 1 與 Part 4-1 的類別
+- **時間不夠時**：先讀 Part 0、1-1、1-2、2-2、5-2、5-3，對 agent 能做什麼、要怎麼管住它就有完整的輪廓
+- **相關系列**：事故助手處理的那些問題（逾時與重試、Circuit Breaker、可觀測性）在 [System Design 系列](/post/systemdesign/system-design-thinking/)的 Part 6 有完整說明；連線池見 [HikariCP 連線池調校](/post/database/hikaricp-tuning/)
 
 ## 情境與問題
 

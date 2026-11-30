@@ -9,6 +9,8 @@ tags: ["AI Agent", "Reasoning", "Chain-of-Thought", "Spring AI", "Agentic Design
 ---
 
 > **Agent 系列** Part 3-3｜上一篇：[目標、優先順序與長任務](/post/agent/goals-long-tasks/)｜下一篇：[學習與探索](/post/agent/learning-exploration/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 3-2 目標、優先順序與長任務](/post/agent/goals-long-tasks/)、[Part 2-2 Routing](/post/agent/routing/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -205,7 +207,7 @@ class ChannelAssistant {
 
 ### 想得更久，用的還是錯的數字
 
-把 effort 調高之後的第一個權衡問題，助手確實想了很久，思考裡把擴容的連線數算得清清楚楚，結論是「擴到 18 台，連線數 180，遠低於上限」。它用的連線池大小是 10，那是 HikariCP 的預設值；order 實際設定的是 30。
+把 effort 調高之後的第一個權衡問題，助手確實想了很久，思考裡把擴容的連線數算得清清楚楚，結論是「擴到 18 台，連線數 180，遠低於上限」。它用的連線池大小是 10，那是 [HikariCP](/post/database/hikaricp-tuning/) 的預設值；order 實際設定的是 30。
 
 推理再仔細，輸入錯了，結論就錯。這是 `CapacityTools` 出現的原因：連線池大小、pod 數、資料庫上限都由工具從實際的設定讀出來，乘法也由程式做。PAL 的那句話在這裡很具體：拆解問題交給模型，算數交給程式。
 

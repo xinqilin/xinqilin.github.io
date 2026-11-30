@@ -3,7 +3,7 @@ title: "實戰題：秒殺搶票，五十萬人搶一萬個名額時，每一層
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 9：把系列導讀的報名系統放大到秒殺等級，用 CDN、虛擬等候室、Redis 預扣與非同步落庫逐層削減流量，並以資料庫作為不超賣的最後防線，附威脅模型"
+description: "System Design 系列 Part 9-4：把系列導讀的報名系統放大到秒殺等級，用 CDN、虛擬等候室、Redis 預扣與非同步落庫逐層削減流量，並以資料庫作為不超賣的最後防線，附威脅模型"
 categories: ["SystemDesign"]
 tags: ["System Design", "Flash Sale", "Redis", "Waiting Room", "Inventory", "Security"]
 ---

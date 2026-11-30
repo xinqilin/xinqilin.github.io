@@ -10,6 +10,8 @@ aliases:
   - /post/backend/jpa-n-plus-1/
 ---
 
+> 適用版本：Spring Boot 3 以上（Hibernate 6 以上）。分頁的完整寫法見 [Spring Data JPA Pageable 分頁查詢](/post/database/jpa-pagination/)。
+
 ## 什麼是 N+1 問題
 
 載入 1 筆 `Order` 後，Hibernate 額外發出 N 條 SQL 去撈每筆 `Order` 的 `OrderItem`：
@@ -95,7 +97,7 @@ Session Metrics {
 
 加入 `datasource-proxy`，攔截所有 SQL 並計數，適合在測試環境斷言 SQL 數量：
 
-```java
+```groovy
 // build.gradle
 testImplementation 'net.ttddyy:datasource-proxy:1.9'
 ```
@@ -154,7 +156,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findWithItemsByUserId(@Param("uid") Long uid);
 
     // 多層關聯
-    @Query("SELECT DISTINCT o FROM Order o " +
+    @Query("SELECT o FROM Order o " +
            "JOIN FETCH o.items i " +
            "JOIN FETCH i.product " +
            "WHERE o.userId = :uid")
@@ -162,7 +164,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 }
 ```
 
-注意 `DISTINCT`：當 Order 有多個 OrderItem 時，JOIN 會產生重複的 Order 行，`DISTINCT` 讓 Hibernate 在 Java 層去重（SQL 層也會加上 DISTINCT）。
+注意 `DISTINCT`：當 Order 有多個 OrderItem 時，JOIN 會讓同一筆 Order 出現好幾次。Hibernate 5 要加 `DISTINCT` 才會在 Java 層去重；Hibernate 6 起，`JOIN FETCH` 造成的重複一律在記憶體中自動去除，官方文件明確說不應再為此使用 `DISTINCT`。這時它唯一的效果是讓 SQL 加上 `DISTINCT`，資料庫多做一次去重，所以上面的查詢都沒有加。
 
 **限制**：無法與 `Pageable` 分頁並用，因為分頁是在記憶體中做而非資料庫層（見下方陷阱）。
 
@@ -231,6 +233,8 @@ Slice<Order> findByUserId(Long userId, Pageable pageable);
 - 需要總頁數（pagination UI）→ 用 `Page`
 - 無限滾動 / 只需「是否有更多」→ 用 `Slice`，省掉 COUNT 查詢
 
+分頁的完整寫法（Specification、分頁 DTO、OFFSET 深分頁的效能問題與 Keyset 分頁）見 [Spring Data JPA Pageable 分頁查詢](/post/database/jpa-pagination/)；Keyset 分頁為什麼快，見 System Design 系列的 [Index 與 B+Tree](/post/systemdesign/index-btree/)。
+
 ---
 
 ## 陷阱：EntityGraph + Pageable = 記憶體分頁
@@ -251,7 +255,7 @@ HHH90003004: firstResult/maxResults specified with collection fetch; applying in
 Page<Long> findIdsByUserId(@Param("uid") Long uid, Pageable pageable);
 
 // 2. 用 ID 做 JOIN FETCH
-@Query("SELECT DISTINCT o FROM Order o JOIN FETCH o.items WHERE o.id IN :ids")
+@Query("SELECT o FROM Order o JOIN FETCH o.items WHERE o.id IN :ids")
 List<Order> findWithItemsByIds(@Param("ids") List<Long> ids);
 
 // Service 層組合
@@ -282,7 +286,7 @@ Page<Order> findWithItemsByUserId(@Param("uid") Long uid, Pageable pageable);
 │   └── 無集合關聯 → 正常 Page
 └── 否
     ├── 關聯層數 <= 2 → JOIN FETCH / @EntityGraph
-    ├── 關聯層數 > 2 → 多個 JOIN FETCH + DISTINCT
+    ├── 關聯層數 > 2 → 多個 JOIN FETCH
     └── 不想改 JPQL → @BatchSize
 ```
 
@@ -298,3 +302,10 @@ Page<Order> findWithItemsByUserId(@Param("uid") Long uid, Pageable pageable);
 | 兩步查詢 | 2 | 安全 | 低 | 大資料分頁 + JOIN FETCH |
 
 N+1 問題不是一刀切，選解法前先確認：有沒有分頁、資料量、關聯深度。
+
+延伸閱讀：一次載入大量關聯資料的交易要開多久、隔離等級怎麼選，見 System Design 系列的 [交易與隔離等級](/post/systemdesign/transaction-isolation/)。
+
+## 參考資料
+
+- Hibernate ORM — A Guide to Hibernate Query Language, Duplicate removal（Hibernate 6 起 `join fetch` 的重複結果自動去除，不應再用 `distinct`）：<https://github.com/hibernate/hibernate-orm/blob/main/documentation/src/main/asciidoc/querylanguage/index.adoc>
+- Spring Data JPA Reference Documentation（`@EntityGraph`、`Page` 與 `Slice`）：<https://docs.spring.io/spring-data/jpa/reference/>

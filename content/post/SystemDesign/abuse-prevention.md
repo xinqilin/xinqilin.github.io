@@ -3,12 +3,12 @@ title: "濫用防護：對付會調整策略的對手，讓黃牛、撞庫與假
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 8：面對黃牛、撞庫、假帳號與簡訊灌量這類會調整策略的對手，說明多維度限流、依風險加強驗證、抽籤等流程設計，以及偵測與應變的循環"
+description: "System Design 系列 Part 8-5：面對黃牛、撞庫、假帳號與簡訊灌量這類會調整策略的對手，說明多維度限流、依風險加強驗證、抽籤等流程設計，以及偵測與應變的循環"
 categories: ["SystemDesign"]
 tags: ["System Design", "Bot Protection", "Fraud Prevention", "Rate Limiting", "OWASP", "Security"]
 ---
 
-> **System Design 系列** Part 8-5｜上一篇：[傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)｜下一篇：[URL Shortener](/post/systemdesign/url-shortener/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+> **System Design 系列** Part 8-5｜上一篇：[傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)｜下一篇：[URL Shortener 短網址服務](/post/systemdesign/url-shortener/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 
 ## 情境與問題
 

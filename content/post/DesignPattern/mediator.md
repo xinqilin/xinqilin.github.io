@@ -1,5 +1,5 @@
 ---
-title: "Mediator — 以中介者解耦多方互動"
+title: "Mediator — 中介者模式：以中介者解耦多方互動"
 author: Bill.Lin
 date: 2018-08-07T22:36:43+08:00
 draft: false

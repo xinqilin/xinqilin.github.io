@@ -3,7 +3,7 @@ title: "CI/CD 與部署策略：新舊版本會同時在線上，變更要為此
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 10：說明建置一次、逐環境推進的 pipeline，比較滾動、藍綠、金絲雀部署，以 expand–contract 處理新舊版本共存的資料表變更，並以自動分析、功能開關與供應鏈防護讓部署可以回退"
+description: "System Design 系列 Part 10-2：說明建置一次、逐環境推進的 pipeline，比較滾動、藍綠、金絲雀部署，以 expand–contract 處理新舊版本共存的資料表變更，以自動分析、功能開關與供應鏈防護讓部署可回退"
 categories: ["SystemDesign"]
 tags: ["System Design", "CI/CD", "Canary", "Feature Flag", "Supply Chain", "Security"]
 ---

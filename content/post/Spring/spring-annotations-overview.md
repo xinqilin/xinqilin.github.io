@@ -577,10 +577,10 @@ public class OrderService {
         orderEventRepository.save(orderEvent);
     }
     
-    // 指定隔離級別
+    // 指定隔離等級
     @Transactional(isolation = Isolation.SERIALIZABLE)
     public void processHighValueOrder(Order order) {
-        // 序列化隔離級別，避免併發問題
+        // SERIALIZABLE 最嚴格也最貴：鎖等待與死結變多，衝突的交易會失敗，呼叫端要準備重試
         processOrder(order);
     }
     
@@ -603,6 +603,8 @@ public class OrderService {
     }
 }
 ```
+
+隔離等級怎麼選、`SERIALIZABLE` 在 MySQL 與 PostgreSQL 各要付出什麼代價，見 System Design 系列的 [交易與隔離等級](/post/systemdesign/transaction-isolation/)。
 
 ## 排程和非同步處理
 

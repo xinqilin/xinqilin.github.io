@@ -3,7 +3,7 @@ title: "檔案與物件儲存：Block、File、Object 的取捨，multipart 直�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 3：比較 block、file、object 三種儲存，拆解物件儲存的擴展方式與 multipart 直傳，處理資料庫與檔案之間沒有交易的一致性問題，並整理上傳檔案的安全檢查"
+description: "System Design 系列 Part 3-5：比較 block、file、object 三種儲存，拆解物件儲存的擴展方式與 multipart 直傳，處理資料庫與檔案之間沒有交易的一致性問題，並整理上傳檔案的安全檢查"
 categories: ["SystemDesign"]
 tags: ["System Design", "Object Storage", "S3", "Multipart Upload", "AWS SDK", "File Upload", "Security"]
 ---

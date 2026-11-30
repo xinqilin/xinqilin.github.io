@@ -3,9 +3,9 @@ title: "Observability：metrics、log、trace 與 SLO，從「好像變慢了」
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 6：用 metrics、log 與 trace 找出系統哪裡出問題，說明基數爆炸、取樣、SLO 與燃燒率告警，以及稽核紀錄與遙測資料的資安風險"
+description: "System Design 系列 Part 6-5：用 metrics、log 與 trace 找出系統哪裡出問題，說明基數爆炸、取樣、SLO 與燃燒率告警，以及稽核紀錄與遙測資料的資安風險"
 categories: ["SystemDesign"]
-tags: ["System Design", "Observability", "OpenTelemetry", "Micrometer", "SLO", "Security"]
+tags: ["System Design", "Observability", "OpenTelemetry", "Micrometer", "SLO", "Security", "On-call"]
 ---
 
 > **System Design 系列** Part 6-5｜上一篇：[Rate Limiting](/post/systemdesign/rate-limiting/)｜下一篇：[單體 vs 微服務](/post/systemdesign/monolith-vs-microservices/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)

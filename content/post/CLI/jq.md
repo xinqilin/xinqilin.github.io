@@ -241,9 +241,10 @@ aws secretsmanager get-secret-value --secret-id my-secret | \
 kubectl get pods -o json | \
   jq '.items[] | {name: .metadata.name, status: .status.phase}'
 
-# 找出 Crash 的 pod
+# 找出有容器卡在 CrashLoopBackOff 的 pod
+# CrashLoopBackOff 是容器等待狀態的 reason，不是 pod 的 phase（phase 只有 Pending、Running、Succeeded、Failed、Unknown）
 kubectl get pods -o json | \
-  jq '[.items[] | select(.status.phase == "CrashLoopBackOff") | .metadata.name]'
+  jq '[.items[] | select(any(.status.containerStatuses[]?; .state.waiting.reason == "CrashLoopBackOff")) | .metadata.name]'
 ```
 
 ### Helm / 部署腳本
@@ -276,16 +277,20 @@ docker build -t "my-app:${VERSION}" .
 ### 數值精度
 
 ```bash
-# jq 使用 IEEE 754 double，大整數會失去精度
+# jq 1.7 起，沒有經過運算的數字照原樣輸出
 echo '{"id": 9007199254740993}' | jq '.id'
+# 輸出：9007199254740993
+
+# 一做運算就轉成 IEEE 754 double，超過 2^53 的整數會失去精度
+echo '{"id": 9007199254740993}' | jq '.id + 0'
 # 輸出：9007199254740992  ← 精度丟失！
 
-# 解法：用字串處理大整數
+# 最穩的做法：產生端把大整數輸出成字串
 echo '{"id": "9007199254740993"}' | jq '.id'
-# 輸出："9007199254740993"  ← 正確
+# 輸出："9007199254740993"
 ```
 
-`2^53 = 9007199254740992`，超過此值的整數用 jq 處理會失去精度，Twitter ID、雪花算法 ID 等大整數要特別注意。
+`2^53 = 9007199254740992`。jq 1.6 以前所有數字一律轉成 double，連 `.id` 這樣原封不動的輸出都會失去精度；1.7 起保留原本的數字字面值，但任何算術運算仍然以 double 計算。Twitter ID、Snowflake ID 這類大整數，在 jq 裡只做選取與比較，不要拿來運算。
 
 ### 輸出含引號
 
@@ -312,3 +317,9 @@ echo '"hello"' | jq 'length'    # 5
 echo 'null' | jq '. + 1'        # 1（null + 數字 = 數字）
 echo 'null' | jq '. + "str"'    # "str"
 ```
+
+## 參考資料
+
+- jq Manual（數字以 IEEE 754 double 運算，未經運算的字面值照原樣輸出）：<https://jqlang.org/manual/>
+- jq 1.7 NEWS — Language changes（改用十進位字面值保留精度，算術運算仍可能截斷）：<https://github.com/jqlang/jq/blob/jq-1.7.1/NEWS.md>
+- Kubernetes Docs — Pod Lifecycle（pod phase 的五個值；CrashLoopBackOff 是 kubectl 顯示的狀態，不是 phase）：<https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/>

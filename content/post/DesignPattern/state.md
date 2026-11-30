@@ -1,5 +1,5 @@
 ---
-title: "State — 讓物件隨狀態改變行為"
+title: "State — 狀態模式：讓物件隨狀態改變行為"
 author: Bill.Lin
 date: 2018-08-07T22:37:58+08:00
 draft: false

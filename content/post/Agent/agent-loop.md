@@ -9,6 +9,8 @@ tags: ["AI Agent", "ReAct", "Agent Loop", "Spring AI", "Agentic Design Patterns"
 ---
 
 > **Agent 系列** Part 1-2｜上一篇：[工具使用](/post/agent/tool-use/)｜下一篇：[Context 與記憶](/post/agent/context-memory/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 1-1 工具使用](/post/agent/tool-use/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

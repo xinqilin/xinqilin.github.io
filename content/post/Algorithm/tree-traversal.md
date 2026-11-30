@@ -3,7 +3,7 @@ title: "二元樹遍歷（Binary Tree Traversal）完整指南"
 author: Bill.Lin
 date: 2021-11-21T20:11:03+08:00
 draft: false
-tags: ["Algorithm", "Tree", "遞歸", "Java"]
+tags: ["Algorithm", "Tree", "遞歸", "Recursion", "Java"]
 description: "二元樹前序、中序、後序遍歷的順序與實作，延伸到層序遍歷（BFS）與 O(1) 空間的 Morris 遍歷，並示範如何用前序加中序、中序加後序的遍歷結果重建二元樹。"
 categories: ["Algorithm"]
 aliases:
@@ -45,7 +45,7 @@ aliases:
 
 中序遍歷在二元搜尋樹中特別有用，因為它會按**升序**訪問所有節點。
 
-#### 遞歸實作
+#### 遞迴實作
 
 ```java
 public void inorderTraversal(TreeNode root) {
@@ -88,7 +88,7 @@ public List<Integer> inorderTraversal(TreeNode root) {
 
 前序遍歷適用於**複製樹結構**或**建立表達式樹**等場景。
 
-#### 遞歸實作
+#### 遞迴實作
 
 ```java
 public void preorderTraversal(TreeNode root) {
@@ -132,7 +132,7 @@ public List<Integer> preorderTraversal(TreeNode root) {
 
 後序遍歷適用於**計算樹的大小**、**刪除節點**或**計算表達式值**等場景。
 
-#### 遞歸實作
+#### 遞迴實作
 
 ```java
 public void postorderTraversal(TreeNode root) {
@@ -209,7 +209,7 @@ public class Solution {
             }
         }
         
-        // 遞歸建構左右子樹
+        // 遞迴建構左右子樹
         // 注意：先建構右子樹，因為後序遍歷是左-右-根
         root.right = helper(postorder, postIndex - 1, 
                            inorder, rootIndex + 1, inEnd);
@@ -249,7 +249,7 @@ public class Solution {
             }
         }
         
-        // 遞歸建構左右子樹
+        // 遞迴建構左右子樹
         root.left = helper(preorder, inorder, preStart + 1, 
                           inStart, rootIndex - 1);
         root.right = helper(preorder, inorder, preStart + rootIndex - inStart + 1, 
@@ -262,7 +262,7 @@ public class Solution {
 
 ## 時間與空間複雜度
 
-| 遍歷方式 | 時間複雜度 | 空間複雜度（遞歸） | 空間複雜度（迭代） |
+| 遍歷方式 | 時間複雜度 | 空間複雜度（遞迴） | 空間複雜度（迭代） |
 |---------|-----------|-------------------|-------------------|
 | 前序遍歷 | O(n) | O(h) | O(h) |
 | 中序遍歷 | O(n) | O(h) | O(h) |

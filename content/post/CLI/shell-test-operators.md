@@ -1,5 +1,5 @@
 ---
-title: "Shell 檔案與字串表達式詳解"
+title: "test 與 [[ ]] — Shell 的檔案與字串判斷"
 author: "Bill.Lin"
 date: 2022-10-01T21:25:56+08:00
 draft: false

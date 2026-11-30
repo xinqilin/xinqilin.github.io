@@ -9,6 +9,8 @@ tags: ["AI Agent", "Reflection", "Evaluator-Optimizer", "Spring AI", "Agentic De
 ---
 
 > **Agent 系列** Part 2-4｜上一篇：[平行化](/post/agent/parallelization/)｜下一篇：[Planning](/post/agent/planning/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 2-3 平行化](/post/agent/parallelization/)、[Part 1-1 工具使用](/post/agent/tool-use/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

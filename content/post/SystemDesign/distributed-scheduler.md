@@ -3,7 +3,7 @@ title: "實戰題：設計分散式排程，一百萬個延遲任務要在對的
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 9：設計付款期限、講座提醒與延後通知這類延遲任務的排程，用 SKIP LOCKED 讓多台機器分批取得任務，說明租約與取得識別、重試、集中到期的抖動、週期性工作的錯過策略與威脅模型"
+description: "System Design 系列 Part 9-7：設計付款期限、講座提醒與延後通知這類延遲任務的排程，用 SKIP LOCKED 讓多台機器分批取得任務，說明租約與取得識別、重試、集中到期的抖動、週期性工作的錯過策略與威脅模型"
 categories: ["SystemDesign"]
 tags: ["System Design", "Scheduler", "Delayed Task", "MySQL", "SKIP LOCKED", "Security"]
 ---

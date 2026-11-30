@@ -1,6 +1,6 @@
 ---
 title: "DesignPattern"
-description: "GoF 23 種設計模式完整解析：Creational、Structural、Behavioral，含 Java 實作與 Spring 真實案例"
+description: "GoF 的 23 種設計模式，共 22 篇（Abstract Factory 併在 Factory Method 一篇比較）：依建立型、結構型、行為型整理，含 Java 實作與 Spring 中的實例"
 ---
 
 ## 設計模式分類
@@ -25,7 +25,7 @@ description: "GoF 23 種設計模式完整解析：Creational、Structural、Beh
 | [Flyweight](flyweight/) | 共享大量細粒度物件 | 大量相似物件（文字編輯器字元、遊戲粒子） |
 | [Proxy](proxy/) | 為物件提供代理以控制存取 | Spring AOP（JDK Proxy / CGLIB）、Lazy Loading |
 
-### Behavioral（行為型，10 種）
+### Behavioral（行為型，11 種）
 | Pattern | 一句話 | 何時用 |
 |---|---|---|
 | [Chain of Responsibility](chain-of-responsibility/) | 讓多個物件有機會處理請求 | 過濾鏈、Spring Security Filter |

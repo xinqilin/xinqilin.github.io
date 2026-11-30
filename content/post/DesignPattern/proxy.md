@@ -1,5 +1,5 @@
 ---
-title: "Proxy — 控制物件存取的代理層"
+title: "Proxy — 代理模式：控制物件存取的代理層"
 author: Bill.Lin
 date: 2018-08-07T12:15:41+08:00
 draft: false

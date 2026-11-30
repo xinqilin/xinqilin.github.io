@@ -3,7 +3,7 @@ title: "授權模型與 OWASP API Top 10：通過登入之後，還能做什麼"
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 8：區分功能、物件與屬性三層授權，比較 RBAC、ABAC 與 ReBAC，說明授權檢查放在哪一層、BOLA 與 SSRF 的防禦，並對照 OWASP API Security Top 10"
+description: "System Design 系列 Part 8-2：區分功能、物件與屬性三層授權，比較 RBAC、ABAC 與 ReBAC，說明授權檢查放在哪一層、BOLA 與 SSRF 的防禦，並對照 OWASP API Security Top 10"
 categories: ["SystemDesign"]
 tags: ["System Design", "Authorization", "OWASP", "BOLA", "SSRF", "Spring Security", "Security"]
 ---

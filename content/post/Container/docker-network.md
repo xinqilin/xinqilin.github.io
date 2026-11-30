@@ -106,24 +106,23 @@ ping tomcat_2
 
 ### 容器模式的限制與自訂網路的優勢
 
-您原先的範例中，嘗試讓兩個 Tomcat 容器共享網路，但由於埠衝突而失敗：
+下面的例子想讓兩個 Tomcat 容器共用同一個網路，結果起不來：
 
 ```bash
-# 坑 （下面起不起來因兩台 tomcat 都用 8080 映射出去）
-# 借用 tomcat_1 網路
+# 坑：tomcat_2 借用 tomcat_1 的網路
 docker run -d -p 8080:8080 --name tomcat_1 tomcat
-docker run -d -p 8081:8080 --network container:tomcat_1 --name tomcat_2 tomcat # 會失敗，因為 tomcat_2 試圖使用 tomcat_1 的 8080 埠
+docker run -d -p 8081:8080 --network container:tomcat_1 --name tomcat_2 tomcat  # 被拒絕：container 模式不能用 -p
+docker run -d --network container:tomcat_1 --name tomcat_2 tomcat               # 能啟動，但 8080 已被 tomcat_1 佔用，Tomcat 綁不到這個埠
 ```
 
-這是因為在 `container` 模式下，兩個容器共享同一個網路命名空間，包括埠空間。如果 `tomcat_1` 已經佔用了 8080 埠，那麼 `tomcat_2` 就無法再使用這個埠。
+`container` 模式下，兩個容器共用同一個網路命名空間：同一個 IP、同一組埠。所以 `-p`、`--hostname`、`--dns` 這類設定網路的參數都不能用；`tomcat_1` 已經佔用 8080，`tomcat_2` 裡的 Tomcat 也要綁 8080，就會失敗。
 
 相比之下，使用自訂網路則沒有這個問題。每個容器在自訂網路中仍然擁有自己的獨立網路堆疊和埠空間，只是它們可以透過網路名稱互相發現和通訊。這使得自訂網路成為多容器應用程式之間通訊的更優雅和健壯的解決方案。
 
-透過理解和善用 Docker 網路模式，您可以更有效地設計和管理您的容器化應用程式。
 
 ## 跨平台注意事項
 
-### --network host 在 macOS / Windows 無效
+### `--network host` 在 macOS / Windows 的限制
 
 `--network host` 讓容器直接使用宿主機的網路 namespace，跳過 Docker 虛擬網路：
 
@@ -133,12 +132,12 @@ docker run --network host nginx
 
 **限制**：
 - **Linux**：完全支援，容器直接使用主機網路介面
-- **macOS / Windows**：**無效**！Docker Desktop 在 Linux VM 中運行，`--network host` 讓容器共用的是 Linux VM 的網路，而非 macOS/Windows 主機的網路。等同於 `bridge` 模式。
+- **macOS / Windows**：Docker Desktop 在 Linux VM 中執行，預設情況下 `--network host` 共用的是那台 VM 的網路，不是 macOS / Windows 主機的網路。Docker Desktop 4.34 起可以在 Settings → Resources → Network 勾選 **Enable host networking** 讓它對應到主機，但有幾個限制：只支援 TCP 與 UDP、容器內的程式不能綁定主機的 IP、只支援 Linux 容器，而且不能和 Enhanced Container Isolation 同時使用
 
 ### DNS Round-Robin 的限制
 
 Docker 的嵌入式 DNS 對同名服務做 round-robin，但有幾個限制：
-- DNS 快取可能讓 round-robin 失效（client 端 JVM 的 DNS 快取預設為永久）
+- client 端的 DNS 快取會讓 round-robin 不平均：JVM 依安全屬性 `networkaddress.cache.ttl` 快取查詢結果，OpenJDK 的 `java.security` 註明預設快取 30 秒（以前只有啟用 Security Manager 時才是永久快取，JDK 24 起已無法啟用 Security Manager）
 - 不等同於負載均衡（沒有健康檢查、不考慮節點負載）
 - 生產環境建議搭配 HAProxy、Nginx 或 Traefik 做 L7 負載均衡
 
@@ -157,7 +156,14 @@ services:
 | 模式 | 用途 | 限制 |
 |------|------|------|
 | `bridge`（預設）| 容器互通，對外需 port mapping | 效能略有開銷 |
-| `host` | 容器共用 host 網路 | Linux-only；Windows/macOS 實際是 VM 網路 |
+| `host` | 容器共用 host 網路 | Linux 完整支援；Docker Desktop 4.34 起要手動開啟，且只支援 TCP / UDP |
 | `none` | 完全隔離 | 需手動設定所有網路 |
 | `overlay` | Swarm 跨節點通訊 | 需要 Swarm mode |
 | `macvlan` | 容器取得獨立 MAC/IP | 需要 promiscuous mode，雲端常不支援 |
+
+## 參考資料
+
+- Docker Docs — Networking overview, Container networks（`container:` 模式不支援 `--publish`、`--hostname`、`--dns` 等參數）：<https://docs.docker.com/engine/network/>
+- Docker Docs — Host network driver（Docker Desktop 4.34 起支援，需要在 Settings 開啟，以及它的限制）：<https://docs.docker.com/engine/network/drivers/host/>
+- JEP 486: Permanently Disable the Security Manager（JDK 24）：<https://openjdk.org/jeps/486>
+- OpenJDK `conf/security/java.security` 中 `networkaddress.cache.ttl` 的說明（預設快取 30 秒）

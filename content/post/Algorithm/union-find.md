@@ -3,7 +3,7 @@ title: "並查集（Union-Find）演算法完整指南"
 author: Bill.Lin
 date: 2022-09-26T22:15:44+08:00
 draft: false
-tags: ["Algorithm", "UnionFind", "DisjointSet", "Graph", "Java"]
+tags: ["Algorithm", "UnionFind", "Union Find", "DisjointSet", "Graph", "Java"]
 description: "並查集（Union-Find）處理不相交集合的合併與查詢。本文從基本實作出發，加上路徑壓縮、按秩或按大小合併等優化，並套用到朋友圈、島嶼數量、冗餘連接、帳戶合併與 Kruskal 最小生成樹。"
 categories: ["Algorithm"]
 aliases:
@@ -13,7 +13,7 @@ aliases:
 
 ## 概述
 
-並查集（Union-Find）又稱為不相交集合（Disjoint Set），是一種用來處理不相交集合的合併和查詢問題的數據結構。它支援兩種主要操作：
+並查集（Union-Find）又稱為不相交集合（Disjoint Set），是一種用來處理不相交集合的合併和查詢問題的資料結構。它支援兩種主要操作：
 
 1. **Find**：查找元素所屬的集合（返回集合的代表元素）
 2. **Union**：合併兩個不同的集合
@@ -125,7 +125,7 @@ public class UnionFind {
 ```java
 public int find(int x) {
     if (parent[x] != x) {
-        parent[x] = find(parent[x]);  // 遞歸壓縮路徑
+        parent[x] = find(parent[x]);  // 遞迴壓縮路徑
     }
     return parent[x];
 }
@@ -370,7 +370,7 @@ class Solution {
 }
 ```
 
-### 4. 冗余連接（LeetCode 684）
+### 4. 冗餘連接（LeetCode 684）
 
 **問題描述**：在無向圖中找到一條邊，移除它後圖將變成樹。如果有多個答案，返回最後出現在給定二維陣列中的邊。
 
@@ -380,7 +380,7 @@ class Solution {
         UnionFind uf = new UnionFind(edges.length + 1);
         
         for (int[] edge : edges) {
-            // 如果兩個節點已經連通，這條邊就是冗余的
+            // 如果兩個節點已經連通，這條邊就是冗餘的
             if (!uf.union(edge[0], edge[1])) {
                 return edge;
             }
@@ -391,9 +391,11 @@ class Solution {
 }
 ```
 
-### 5. 賬戶合併（LeetCode 721）
+### 5. 帳戶合併（LeetCode 721）
 
-**問題描述**：給定一個賬戶列表，每個元素 `accounts[i]` 是一個字串列表，其中第一個元素是名字，其餘元素是 emails。合併屬於同一人的賬戶。
+完整解法與 DFS 的替代做法見 [帳戶合併（Accounts Merge）](/post/algorithm/graph-account-merge/)。
+
+**問題描述**：給定一個帳戶列表，每個元素 `accounts[i]` 是一個字串列表，其中第一個元素是名字，其餘元素是 emails。合併屬於同一人的帳戶。
 
 ```java
 class Solution {
@@ -416,7 +418,7 @@ class Solution {
         
         UnionFind uf = new UnionFind(emailCount);
         
-        // 合併同一賬戶下的所有 email
+        // 合併同一帳戶下的所有 email
         for (List<String> account : accounts) {
             String firstEmail = account.get(1);
             for (int i = 2; i < account.size(); i++) {
@@ -496,7 +498,7 @@ public class KruskalMST {
 
 ## 總結
 
-並查集是解決動態連通性問題的高效數據結構，在圖論、網路分析、集合劃分等領域有廣泛應用。掌握並查集的關鍵在於：
+並查集是解決動態連通性問題的高效資料結構，在圖論、網路分析、集合劃分等領域有廣泛應用。掌握並查集的關鍵在於：
 
 1. **理解基本原理**：樹形結構表示集合，根節點作為代表元素
 2. **掌握優化技巧**：路徑壓縮和按秩/按大小合併
@@ -510,4 +512,4 @@ public class KruskalMST {
 - [LeetCode 200. Number of Islands](https://leetcode.com/problems/number-of-islands/)
 - [LeetCode 684. Redundant Connection](https://leetcode.com/problems/redundant-connection/)
 - [LeetCode 721. Accounts Merge](https://leetcode.com/problems/accounts-merge/)
-- [演算法導論 - 不相交集合的數據結構](https://mitpress.mit.edu/books/introduction-algorithms)
+- [演算法導論 - 不相交集合的資料結構](https://mitpress.mit.edu/books/introduction-algorithms)

@@ -3,7 +3,7 @@ title: "傳輸與資料加密及 Secrets 管理：加密保護的範圍，取決
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 8：比較傳輸加密、儲存層加密與應用層欄位加密各自擋得住什麼，說明信封加密、AEAD 與金鑰輪替，以及資料庫密碼與 API key 等 secrets 的管理方式"
+description: "System Design 系列 Part 8-4：比較傳輸加密、儲存層加密與應用層欄位加密各自擋得住什麼，說明信封加密、AEAD 與金鑰輪替，以及資料庫密碼與 API key 等 secrets 的管理方式"
 categories: ["SystemDesign"]
 tags: ["System Design", "Encryption", "KMS", "Secrets Management", "TLS", "Security"]
 ---

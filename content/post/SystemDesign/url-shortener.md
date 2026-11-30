@@ -3,7 +3,7 @@ title: "實戰題：設計一個短網址服務，從估算、產生代碼到被
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 9：從容量估算開始設計短網址服務，比較代碼產生方式、301 與 302、快取與點擊統計的寫入路徑、跨區域的複寫延遲，並以 STRIDE 分析釣魚與列舉的威脅"
+description: "System Design 系列 Part 9-1：從容量估算開始設計短網址服務，比較代碼產生方式、301 與 302、快取與點擊統計的寫入路徑、跨區域的複寫延遲，並以 STRIDE 分析釣魚與列舉的威脅"
 categories: ["SystemDesign"]
 tags: ["System Design", "URL Shortener", "Caching", "Kafka", "Threat Modeling", "Security"]
 ---

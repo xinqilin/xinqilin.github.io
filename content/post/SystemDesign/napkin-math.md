@@ -3,7 +3,7 @@ title: "Napkin Math 容量估算：用延遲數字與乘除法，算出要幾台
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 1：整理估算必備的換算與延遲數字，示範從日活躍使用者推算尖峰 QPS、機器數、資料庫儲存與頻寬，判斷要不要分散式，附可直接執行的 Java 估算程式與常見錯誤"
+description: "System Design 系列 Part 1-3：整理估算必備的換算與延遲數字，示範從日活躍使用者推算尖峰 QPS、機器數、資料庫儲存與頻寬，判斷要不要分散式，附可直接執行的 Java 估算程式與常見錯誤"
 categories: ["SystemDesign"]
 tags: ["System Design", "Capacity Planning", "Back-of-the-envelope", "Estimation", "Java"]
 ---

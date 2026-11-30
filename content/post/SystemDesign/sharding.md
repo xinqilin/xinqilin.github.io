@@ -3,7 +3,7 @@ title: "Sharding：shard key 怎麼選、重新分片怎麼搬，以及跨分片
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 4：實測三種 shard key 的資料分布、重新分片要搬多少資料與跨分片查詢的尾端延遲，用 Spring 實作依講座分片的報名與 outbox 索引表，並處理多租戶隔離與熱點攻擊"
+description: "System Design 系列 Part 4-2：實測三種 shard key 的資料分布、重新分片要搬多少資料與跨分片查詢的尾端延遲，用 Spring 實作依講座分片的報名與 outbox 索引表，並處理多租戶隔離與熱點攻擊"
 categories: ["SystemDesign"]
 tags: ["System Design", "Sharding", "Partitioning", "MySQL", "Spring", "Outbox", "Security"]
 ---

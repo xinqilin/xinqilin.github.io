@@ -3,7 +3,7 @@ title: "單體 vs 微服務：先切對邊界，再決定要不要拆"
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 7：比較單體、模組化單體與微服務的代價，說明依業務能力劃分邊界、資料所有權與分散式單體的徵兆，並用 Spring Modulith 落地"
+description: "System Design 系列 Part 7-1：比較單體、模組化單體與微服務的代價，說明依業務能力劃分邊界、資料所有權與分散式單體的徵兆，並用 Spring Modulith 落地"
 categories: ["SystemDesign"]
 tags: ["System Design", "Microservices", "Modular Monolith", "Spring Modulith", "DDD", "Security"]
 ---

@@ -1,9 +1,9 @@
 ---
-title: "GraphAccountMerge - 圖論帳戶合併深度解析與企業應用"
+title: "帳戶合併（Accounts Merge）：用 Union-Find 與 DFS 合併同一人的帳戶"
 author: Bill.Lin
 date: 2021-11-29T22:24:03+08:00
 draft: false
-tags: ["Algorithm", "Graph Theory", "Union Find", "DFS", "BFS", "Enterprise", "Java"]
+tags: ["Algorithm", "Graph Theory", "Graph", "Union Find", "UnionFind", "DFS", "BFS", "Enterprise", "Java"]
 description: "LeetCode 721 帳戶合併：把同一人的多個 email 視為圖的連通分量，用 Union-Find 合併後輸出，再與 DFS／BFS 圖論解法比較複雜度與適用情境，最後整理 Union-Find 的其他應用題。"
 categories: ["Algorithm"]
 aliases:
@@ -142,6 +142,8 @@ for (String email : graph.keySet()) {
 | 面試推薦 | 是（展示 UF 熟練度） | 是（展示圖論基礎） |
 
 ## Union-Find 在其他 LeetCode 的應用
+
+Union-Find 本身的原理（路徑壓縮、按秩合併）見 [並查集（Union-Find）](/post/algorithm/union-find/)。
 
 - [LC 684 - Redundant Connection](https://leetcode.com/problems/redundant-connection/)：找成環的邊
 - [LC 200 - Number of Islands](https://leetcode.com/problems/number-of-islands/)：連通分量計數

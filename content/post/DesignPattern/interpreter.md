@@ -1,5 +1,5 @@
 ---
-title: "Interpreter — 為語言定義文法與解釋器"
+title: "Interpreter — 直譯器模式：為語言定義文法並直譯"
 author: Bill.Lin
 date: 2018-08-07T22:38:42+08:00
 draft: false

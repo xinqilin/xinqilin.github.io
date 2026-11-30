@@ -125,6 +125,33 @@ networks:
 #     my_data: # 自訂儲存卷名稱
 ```
 
+## 資料持久化與網路
+
+上面的範例用綁定掛載（`/app/mysql/db`）保存資料，路徑綁死在某一台主機上，換一台機器就要先建好目錄，權限也常出問題。只需要「資料不要跟著容器消失」時，用 Docker 管理的具名 volume 比較單純；要和另一個 Compose 專案的服務互通時，用事先建立的 external network：
+
+```yaml
+services:
+  mysql:
+    image: mysql:8.4
+    volumes:
+      - mysql_data:/var/lib/mysql    # 具名 volume，位置由 Docker 管理
+    networks:
+      backend:
+        aliases:
+          - db                       # 同一個網路上的容器，也可以用 db 這個名字連到它
+
+volumes:
+  mysql_data:
+
+networks:
+  backend:
+    external: true                   # 先執行 docker network create backend
+```
+
+- `docker compose down` 只移除容器與這個檔案建立的網路，具名 volume 會保留；加上 `-v`（`--volumes`）才會一起刪除
+- external network 的生命週期不歸這個專案管：Compose 不會建立或刪除它，網路不存在時 `up` 直接失敗
+- MySQL 的資料目錄、設定檔與初始化腳本怎麼掛載，見 [Docker MySQL](/post/container/docker-mysql/)；bridge、host 等網路模式與容器之間的 DNS，見 [Docker 網路模式詳解](/post/container/docker-network/)
+
 ## Healthcheck 與 depends_on condition
 
 基本的 `depends_on` 只保證容器啟動順序，不等待服務實際就緒。搭配 `healthcheck` 可確保依賴服務真正可用後再啟動 app：
@@ -148,3 +175,9 @@ services:
       db:
         condition: service_healthy  # 等 DB healthcheck 通過再啟動
 ```
+
+## 參考資料
+
+- Docker Docs — Compose file reference, Networks（`external`：網路由外部管理，不存在時回報錯誤）：<https://docs.docker.com/reference/compose-file/networks/>
+- Docker Docs — Compose file reference, Services（`networks` 底下的 `aliases`）：<https://docs.docker.com/reference/compose-file/services/>
+- Docker Docs — docker compose down（預設不刪具名 volume，`--volumes` 才會刪；external 的網路與 volume 永遠不刪）：<https://docs.docker.com/reference/cli/docker/compose/down/>

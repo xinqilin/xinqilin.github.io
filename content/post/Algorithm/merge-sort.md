@@ -1,5 +1,5 @@
 ---
-title: "MergeSort - 合併排序算法深度解析與企業應用"
+title: "合併排序（Merge Sort）：穩定性、外部排序與 Timsort"
 author: Bill.Lin
 date: 2021-06-28T19:57:24+08:00
 draft: false

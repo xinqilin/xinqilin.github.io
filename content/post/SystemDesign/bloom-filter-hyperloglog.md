@@ -3,7 +3,7 @@ title: "Bloom Filter 與 HyperLogLog：用一點誤差換大量記憶體，以�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 3：實測 Bloom filter 的誤判率與容量的關係、HyperLogLog 的估計誤差與合併，用它們擋下快取穿透、計算不重複訪客，並示範攻擊者如何利用公開雜湊灌水估計值"
+description: "System Design 系列 Part 3-6：實測 Bloom filter 的誤判率與容量的關係、HyperLogLog 的估計誤差與合併，用它們擋下快取穿透、計算不重複訪客，並示範攻擊者如何利用公開雜湊灌水估計值"
 categories: ["SystemDesign"]
 tags: ["System Design", "Bloom Filter", "HyperLogLog", "Redis", "Guava", "Probabilistic Data Structures", "Security"]
 ---

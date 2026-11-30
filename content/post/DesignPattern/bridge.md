@@ -1,5 +1,5 @@
 ---
-title: "Bridge — 抽象與實作分離"
+title: "Bridge — 橋接模式：抽象與實作分離"
 author: Bill.Lin
 date: 2018-08-07T12:16:14+08:00
 draft: false

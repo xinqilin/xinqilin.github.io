@@ -1,5 +1,5 @@
 ---
-title: "Sed 流編輯器完整指南：Linux 文本處理的強大工具"
+title: "sed — 串流編輯與文字替換"
 author: Bill.Lin
 date: 2019-01-18T10:23:31+08:00
 draft: false

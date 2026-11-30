@@ -1,5 +1,5 @@
 ---
-title: "Builder — 分離複雜物件的建構與表示"
+title: "Builder — 建造者模式：分離複雜物件的建構與表示"
 author: Bill.Lin
 date: 2018-08-07T02:16:32+08:00
 draft: false

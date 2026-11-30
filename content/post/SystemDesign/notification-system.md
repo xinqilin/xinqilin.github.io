@@ -3,7 +3,7 @@ title: "實戰題：設計通知系統，驗證碼不能排在一千萬封電子
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 9：設計多管道的通知系統，說明依優先順序隔離佇列與寄件網域、去重與狀態機、使用者偏好與勿擾時段、失效的推播 token 與退信處理、一鍵退訂，以及通知的威脅模型"
+description: "System Design 系列 Part 9-5：設計多管道的通知系統，說明依優先順序隔離佇列與寄件網域、去重與狀態機、使用者偏好與勿擾時段、失效的推播 token 與退信處理、一鍵退訂，以及通知的威脅模型"
 categories: ["SystemDesign"]
 tags: ["System Design", "Notification", "Kafka", "Email", "Push", "Security"]
 ---

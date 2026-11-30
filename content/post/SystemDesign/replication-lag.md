@@ -3,7 +3,7 @@ title: "Replication 與 Replication Lag：讀寫分離之後，使用者為什�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 4：模擬 replica 延遲尖峰下四種讀取路由的一致性，用 Spring 做讀寫分離、以 GTID 實作 read-your-writes，並處理權限檢查讀到舊資料的風險"
+description: "System Design 系列 Part 4-1：模擬 replica 延遲尖峰下四種讀取路由的一致性，用 Spring 做讀寫分離、以 GTID 實作 read-your-writes，並處理權限檢查讀到舊資料的風險"
 categories: ["SystemDesign"]
 tags: ["System Design", "Replication", "MySQL", "PostgreSQL", "Spring", "Consistency", "Security"]
 ---

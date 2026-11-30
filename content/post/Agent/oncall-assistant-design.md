@@ -9,6 +9,8 @@ tags: ["AI Agent", "System Design", "On-call", "Spring AI", "Agentic Design Patt
 ---
 
 > **Agent 系列** Part 6-2｜上一篇：[拆解 coding agent](/post/agent/coding-agent/)｜系列最終篇｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 6-1 拆解 coding agent](/post/agent/coding-agent/)、[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[Part 5-3 護欄與安全](/post/agent/guardrails/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -204,7 +206,7 @@ class DayOneRulesTest {
 
 ### 借來的評估集
 
-金流組一開始想省事，直接拿平台組的評估集來用。第一階段的助手在上面拿了不錯的分數，上線後卻在第一次金流供應商逾時的事故裡給出了錯誤的方向：平台組的評估集裡，根本沒有「外部供應商」這一類事故。
+金流組一開始想省事，直接拿平台組的評估集來用。第一階段的助手在上面拿了不錯的分數，上線後卻在第一次金流供應商[逾時](/post/systemdesign/timeout-retry-backoff/)的事故裡給出了錯誤的方向：平台組的評估集裡，根本沒有「外部供應商」這一類事故。
 
 [Part 5-4](/post/agent/evaluation-observability/) 引用的建議是從**真實的失敗**開始，而「真實」指的是自己的系統、自己的事故。借來的評估集量到的，是助手在別人的系統上會不會做對。
 

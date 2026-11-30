@@ -3,7 +3,7 @@ title: "B-Tree vs LSM-Tree：原地更新與只追加，寫入、讀取與空間
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 3：比較 B+Tree 原地更新與 LSM-Tree 只追加寫入，用模擬看 tiering 與 leveling 的三種放大，並說明 tombstone 陷阱與刪除不等於抹除"
+description: "System Design 系列 Part 3-3：比較 B+Tree 原地更新與 LSM-Tree 只追加寫入，用模擬看 tiering 與 leveling 的三種放大，並說明 tombstone 陷阱與刪除不等於抹除"
 categories: ["SystemDesign"]
 tags: ["System Design", "LSM-Tree", "B+Tree", "Storage Engine", "Compaction", "RocksDB", "Cassandra"]
 ---

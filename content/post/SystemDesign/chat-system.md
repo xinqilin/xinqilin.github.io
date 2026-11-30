@@ -3,7 +3,7 @@ title: "實戰題：設計聊天系統，私訊與五萬人直播聊天室是兩
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 9：設計講座平台的私訊與直播聊天室，說明每個對話的序號、用戶端訊息 ID 去重、離線同步與未讀數、跨伺服器投遞、大型聊天室的批次推送，以及聊天的威脅模型"
+description: "System Design 系列 Part 9-3：設計講座平台的私訊與直播聊天室，說明每個對話的序號、用戶端訊息 ID 去重、離線同步與未讀數、跨伺服器投遞、大型聊天室的批次推送，以及聊天的威脅模型"
 categories: ["SystemDesign"]
 tags: ["System Design", "Chat", "WebSocket", "STOMP", "Messaging", "Security"]
 ---

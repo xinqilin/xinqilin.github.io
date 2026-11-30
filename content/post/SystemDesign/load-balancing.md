@@ -3,7 +3,7 @@ title: "Load Balancing 深入：L4 與 L7、演算法、健康檢查與連線排
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 2：比較 L4 與 L7，用模擬看 Round Robin、P2C、Least Outstanding 遇到慢節點的差異，設計不會連鎖故障的健康檢查，處理 keep-alive 與連線排空"
+description: "System Design 系列 Part 2-2：比較 L4 與 L7，用模擬看 Round Robin、P2C、Least Outstanding 遇到慢節點的差異，設計不會連鎖故障的健康檢查，處理 keep-alive 與連線排空"
 categories: ["SystemDesign"]
 tags: ["System Design", "Load Balancing", "Nginx", "Health Check", "P2C", "Spring Boot Actuator", "Kubernetes"]
 ---

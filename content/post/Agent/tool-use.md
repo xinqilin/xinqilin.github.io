@@ -9,6 +9,8 @@ tags: ["AI Agent", "Tool Calling", "LLM", "Spring AI", "Agentic Design Patterns"
 ---
 
 > **Agent 系列** Part 1-1｜上一篇：[Agent 是什麼](/post/agent/what-is-an-agent/)｜下一篇：[Agent 迴圈與 ReAct](/post/agent/agent-loop/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 0 Agent 是什麼](/post/agent/what-is-an-agent/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

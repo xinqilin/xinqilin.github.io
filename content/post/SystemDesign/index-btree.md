@@ -3,7 +3,7 @@ title: "Index 與 B+Tree：從磁碟頁面到複合索引、索引失效與 keys
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 3：從磁碟頁面說明 B+Tree 為何只要三層就能裝下上億筆資料，拆解聚簇與次要索引、複合索引的最左前綴、常見的索引失效寫法、索引的寫入代價與 keyset 分頁"
+description: "System Design 系列 Part 3-2：從磁碟頁面說明 B+Tree 為何只要三層就能裝下上億筆資料，拆解聚簇與次要索引、複合索引的最左前綴、常見的索引失效寫法、索引的寫入代價與 keyset 分頁"
 categories: ["SystemDesign"]
 tags: ["System Design", "Index", "B+Tree", "MySQL", "InnoDB", "Pagination", "Spring Data JPA"]
 ---

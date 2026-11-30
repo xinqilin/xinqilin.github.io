@@ -3,7 +3,7 @@ title: "冪等性與 Idempotency Key：讓重試變得安全"
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 5：說明重試為何造成重複報名與重複扣款，比較唯一鍵、條件式更新與 Idempotency-Key，處理並行請求、請求指紋、保存期限與 key 的範圍等安全問題"
+description: "System Design 系列 Part 5-4：說明重試為何造成重複報名與重複扣款，比較唯一鍵、條件式更新與 Idempotency-Key，處理並行請求、請求指紋、保存期限與 key 的範圍等安全問題"
 categories: ["SystemDesign"]
 tags: ["System Design", "Idempotency", "Idempotency-Key", "REST", "Spring", "Security"]
 ---

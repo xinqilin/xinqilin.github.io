@@ -9,6 +9,8 @@ tags: ["AI Agent", "Human-in-the-loop", "Tool Confirmation", "Spring AI", "Agent
 ---
 
 > **Agent 系列** Part 5-2｜上一篇：[例外處理與復原](/post/agent/exception-recovery/)｜下一篇：[護欄與安全](/post/agent/guardrails/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 5-1 例外處理與復原](/post/agent/exception-recovery/)、[Part 1-3 Context 與記憶](/post/agent/context-memory/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -110,7 +112,7 @@ Spring AI 2.1 的工具確認機制，把這件事做在執行工具的元件 `T
 | 監督 | 隨時可以介入 | 值班工程師在頻道裡隨時能叫停 | 需要人一直看著 |
 | 補充資訊 | agent 缺資訊 | A2A 的 `INPUT_REQUIRED`（[Part 4-3](/post/agent/a2a/)） | 等待時間 |
 
-原書也提到 Human-in-the-loop 最主要的限制是無法擴展：人不可能審查所有的事。這也是為什麼第一節的分類表那麼重要：人的注意力要留給真正需要判斷的地方。
+原書（Antonio Gulli、Mauro Sauco 的《Agentic Design Patterns》第 13 章）也提到 Human-in-the-loop 最主要的限制是無法擴展：人不可能審查所有的事。這也是為什麼第一節的分類表那麼重要：人的注意力要留給真正需要判斷的地方。
 
 ## Java 落地
 

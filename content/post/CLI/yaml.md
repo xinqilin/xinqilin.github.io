@@ -1,5 +1,5 @@
 ---
-title: "YAML 語法從入門到實踐"
+title: "YAML — 語法從入門到實踐"
 author: "Bill.Lin"
 date: 2021-06-29T13:45:56+08:00
 draft: false

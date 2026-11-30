@@ -3,7 +3,7 @@ title: "SQL vs NoSQL：從存取模式選資料庫，而不是從名詞"
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 3：拆解關聯式、Key-Value、文件、寬欄、圖形資料庫的資料模型與取捨，說明 NoSQL 快在哪裡、代價是什麼，並示範用 MySQL JSON 欄位與分區表延後引入新資料庫"
+description: "System Design 系列 Part 3-1：拆解關聯式、Key-Value、文件、寬欄、圖形資料庫的資料模型與取捨，說明 NoSQL 快在哪裡、代價是什麼，並示範用 MySQL JSON 欄位與分區表延後引入新資料庫"
 categories: ["SystemDesign"]
 tags: ["System Design", "SQL", "NoSQL", "MySQL", "Data Modeling", "Partitioning", "JPA"]
 ---

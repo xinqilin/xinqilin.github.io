@@ -1,5 +1,5 @@
 ---
-title: "Composite — 樹狀結構統一操作"
+title: "Composite — 組合模式：用樹狀結構統一操作部分與整體"
 author: Bill.Lin
 date: 2018-08-07T12:15:31+08:00
 draft: false

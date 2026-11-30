@@ -1,5 +1,5 @@
 ---
-title: "Command — 命令模式"
+title: "Command — 命令模式：把請求封裝成物件"
 author: Bill.Lin
 date: 2018-08-07T22:37:50+08:00
 draft: false

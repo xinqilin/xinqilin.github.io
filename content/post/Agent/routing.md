@@ -9,6 +9,8 @@ tags: ["AI Agent", "Routing", "Workflow", "Spring AI", "Agentic Design Patterns"
 ---
 
 > **Agent 系列** Part 2-2｜上一篇：[Prompt Chaining](/post/agent/prompt-chaining/)｜下一篇：[平行化](/post/agent/parallelization/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 2-1 Prompt Chaining](/post/agent/prompt-chaining/)、[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

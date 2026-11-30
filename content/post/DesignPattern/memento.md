@@ -1,5 +1,5 @@
 ---
-title: "Memento — 不破壞封裝的快照與復原"
+title: "Memento — 備忘錄模式：不破壞封裝的快照與復原"
 author: Bill.Lin
 date: 2018-08-07T22:39:01+08:00
 draft: false

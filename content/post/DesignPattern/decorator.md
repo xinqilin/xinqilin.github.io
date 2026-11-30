@@ -1,5 +1,5 @@
 ---
-title: "Decorator — 動態疊加行為"
+title: "Decorator — 裝飾者模式：動態疊加行為"
 author: Bill.Lin
 date: 2018-08-07T12:16:24+08:00
 draft: false

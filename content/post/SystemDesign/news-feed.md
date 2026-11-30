@@ -3,7 +3,7 @@ title: "實戰題：設計動態牆，推、拉與名人問題"
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 9：設計追蹤講者的動態牆，估算寫入時擴散與讀取時合併的成本，以混合策略處理百萬粉絲的名人，說明時間軸的儲存、游標分頁、讀取時的可見性檢查與威脅模型"
+description: "System Design 系列 Part 9-2：設計追蹤講者的動態牆，估算寫入時擴散與讀取時合併的成本，以混合策略處理百萬粉絲的名人，說明時間軸的儲存、游標分頁、讀取時的可見性檢查與威脅模型"
 categories: ["SystemDesign"]
 tags: ["System Design", "News Feed", "Redis", "Kafka", "Fan-out", "Security"]
 ---

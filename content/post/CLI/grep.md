@@ -1,5 +1,5 @@
 ---
-title: "grep — 文字搜尋、正規表達式與 Log 排查命令列指南"
+title: "grep — 文字搜尋、正規表達式與 Log 排查"
 author: Bill.Lin
 date: 2026-11-01
 draft: false

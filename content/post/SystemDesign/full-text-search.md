@@ -3,7 +3,7 @@ title: "全文搜尋與倒排索引：中文斷詞、BM25 排序、索引同步�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 3：從 LIKE 的極限出發，實作倒排索引說明中文 bigram 的陷阱與 BM25 排序，比較 MySQL FULLTEXT 與 Elasticsearch，並處理索引同步與搜尋的授權問題"
+description: "System Design 系列 Part 3-7：從 LIKE 的極限出發，實作倒排索引說明中文 bigram 的陷阱與 BM25 排序，比較 MySQL FULLTEXT 與 Elasticsearch，並處理索引同步與搜尋的授權問題"
 categories: ["SystemDesign"]
 tags: ["System Design", "Full-Text Search", "Inverted Index", "BM25", "Elasticsearch", "MySQL", "Security"]
 ---

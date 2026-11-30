@@ -1,5 +1,5 @@
 ---
-title: "Strategy — 策略模式"
+title: "Strategy — 策略模式：封裝演算法，讓它們可以互換"
 author: Bill.Lin
 date: 2018-08-07T22:37:39+08:00
 draft: false
@@ -114,17 +114,17 @@ sorter.setStrategy((data, cmp) -> data.stream().sorted(cmp).toList());
 
 **Spring `PlatformTransactionManager`**：`DataSourceTransactionManager`、`JpaTransactionManager` 都是 `PlatformTransactionManager` Strategy 的具體實作，Spring `@Transactional` 透過它來切換底層事務策略。
 
-**Spring `ResourceLoader`**：`ClassPathResourceLoader`、`FileSystemResourceLoader`、`UrlResourceLoader` 是不同的資源載入策略，透過 `ResourceLoader` 介面統一呼叫。
+**Spring `Resource`**：`ClassPathResource`、`FileSystemResource`、`UrlResource` 是同一個 `Resource` 介面的不同實作；`ResourceLoader.getResource()` 依位置的前綴（`classpath:`、`file:`、`https:`）挑出對應的實作，呼叫端只依賴 `Resource` 介面。
 
 ## 6. 與相近 Pattern 的差異
 
-| 維度 | Strategy | Command |
+| 維度 | Strategy | [Command](/post/designpattern/command/) |
 |------|----------|---------|
 | 封裝 | 封裝「演算法」，不帶 Receiver | 封裝「一次請求」＋ Receiver 參考 |
 | 目的 | 執行期切換演算法 | 支援 undo、排隊、log |
 | 狀態 | 通常無狀態 | 通常帶有執行前狀態（供 undo） |
 
-Strategy vs **Template Method**：Strategy 用組合切換演算法；Template Method 用繼承固定骨架、讓子類覆寫步驟。組合優於繼承時選 Strategy。
+Strategy vs **[Template Method](/post/designpattern/template-method/)**：Strategy 用組合切換演算法；Template Method 用繼承固定骨架、讓子類別覆寫步驟。組合優於繼承時選 Strategy。機制、骨架、切換時機與耦合四個維度的完整比較，見 [Template Method 的第 6 節](/post/designpattern/template-method/#6-與相近-pattern-的差異)。
 
 ## 7. 現代 Java 取代方案
 
@@ -153,3 +153,4 @@ Comparator<String> comp = Comparator.comparingInt(String::length)
 - GoF *Design Patterns* (1994), ch.5 Strategy
 - Effective Java 3rd ed., Item 42 — Prefer lambdas to anonymous classes
 - Spring Framework Docs — [Transaction Management](https://docs.spring.io/spring-framework/docs/current/reference/html/data-access.html#transaction)
+- Spring Framework Docs — [Resources](https://docs.spring.io/spring-framework/reference/core/resources.html)（`Resource` 的內建實作，以及 `ResourceLoader` 依前綴選擇實作）

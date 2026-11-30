@@ -3,7 +3,7 @@ title: "即時更新：輪詢、長輪詢、SSE 與 WebSocket 怎麼選，以及
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 5：比較輪詢、長輪詢、SSE 與 WebSocket，說明多台伺服器的推播扇出、合併更新與重連漏接，並處理 WebSocket 的來源檢查與逐則授權"
+description: "System Design 系列 Part 5-5：比較輪詢、長輪詢、SSE 與 WebSocket，說明多台伺服器的推播扇出、合併更新與重連漏接，並處理 WebSocket 的來源檢查與逐則授權"
 categories: ["SystemDesign"]
 tags: ["System Design", "SSE", "WebSocket", "STOMP", "Spring", "Security"]
 ---

@@ -1,5 +1,5 @@
 ---
-title: "Singleton — 確保唯一實例"
+title: "Singleton — 單例模式：確保唯一實例"
 author: Bill.Lin
 date: 2018-08-06T23:05:44+08:00
 draft: false

@@ -1,5 +1,5 @@
 ---
-title: "Factory Method — 讓子類決定實例化哪個類別"
+title: "Factory Method — 工廠方法模式：讓子類別決定建立哪個類別"
 author: Bill.Lin
 date: 2018-08-07T01:07:16+08:00
 draft: false

@@ -3,7 +3,7 @@ title: "Message Queue：解耦、削峰與重試，以及訊息一定會重複�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 5：用 Message Queue 解耦、削峰與重試，說明 ack 與重複投遞、毒訊息與 DLQ、順序與雙寫問題，並用 RabbitMQ quorum queue 與 Spring AMQP 落地"
+description: "System Design 系列 Part 5-2：用 Message Queue 解耦、削峰與重試，說明 ack 與重複投遞、毒訊息與 DLQ、順序與雙寫，用 RabbitMQ quorum queue 與 Spring AMQP 落地"
 categories: ["SystemDesign"]
 tags: ["System Design", "Message Queue", "RabbitMQ", "Spring AMQP", "Dead Letter Queue", "Security"]
 ---

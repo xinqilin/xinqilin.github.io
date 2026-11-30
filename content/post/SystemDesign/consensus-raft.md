@@ -3,7 +3,7 @@ title: "共識與 Raft：選舉、log 複製、讀取一致性，以及用 etcd 
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 4：拆解 Raft 的選舉、log 複製與安全性，說明多數決、linearizable 讀取與成員變更的取捨，並用 etcd 讓排程只在一台執行，處理失去 leadership 的情況"
+description: "System Design 系列 Part 4-6：拆解 Raft 的選舉、log 複製與安全性，說明多數決、linearizable 讀取與成員變更的取捨，並用 etcd 讓排程只在一台執行，處理失去 leadership 的情況"
 categories: ["SystemDesign"]
 tags: ["System Design", "Consensus", "Raft", "etcd", "Leader Election", "jetcd", "Security"]
 ---

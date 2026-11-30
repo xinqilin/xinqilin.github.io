@@ -9,6 +9,8 @@ tags: ["AI Agent", "Cost Optimization", "Prompt Caching", "Spring AI", "Agentic 
 ---
 
 > **Agent 系列** Part 5-5｜上一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜下一篇：[拆解 coding agent](/post/agent/coding-agent/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 3-3 推理技術](/post/agent/reasoning/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -26,7 +28,9 @@ C -> R: 查 GC 與記憶體
 note D: 同一段 log 讀了三次 [danger]
   協調者在委派之前自己也查過一次。三份一樣的 log，各自進了三個 context。
 D --> C: 報告
+  資料庫專家把查到的結果交回協調者。
 R --> C: 報告
+  執行環境專家也交回結果，協調者再把兩份報告合起來寫結論。
 note C: 每一輪都重送整份前綴 [danger]
   每一輪呼叫，system prompt 和工具定義都整份重送，沒有快取。這次事故一共用了大約 40 萬個輸入 token。
 ```
@@ -96,7 +100,7 @@ agent 迴圈幾乎是快取的理想情境：同一次調查裡，每一輪都�
 
 ### 第三個槓桿：對的模型做對的事
 
-原書把這種做法稱為資源感知的最佳化：依任務的難度、預算與時間，在準確但昂貴的模型和快速便宜的模型之間選擇。撰文時 Claude 的定價（每百萬 token）：
+原書（Antonio Gulli、Mauro Sauco 的《Agentic Design Patterns》第 16 章）把這種做法稱為資源感知的最佳化：依任務的難度、預算與時間，在準確但昂貴的模型和快速便宜的模型之間選擇。2026-11-30 查證的 Claude 定價（每百萬 token）：
 
 | 模型 | 輸入 | 輸出 | 適合 |
 |---|---|---|---|
@@ -330,7 +334,7 @@ void onAlert(Alert alert) {
 
 ## 參考資料
 
-- Claude Docs — Prompt caching（tools → system → messages 的階層與失效規則、價格倍數、5 分鐘存活並在使用時重新計時、最小長度、平行請求、快取的 usage 欄位、撰文時的定價）：<https://platform.claude.com/docs/en/build-with-claude/prompt-caching>
+- Claude Docs — Prompt caching（tools → system → messages 的階層與失效規則、價格倍數、5 分鐘存活並在使用時重新計時、最小長度、平行請求、快取的 usage 欄位、2026-11-30 查證的定價）：<https://platform.claude.com/docs/en/build-with-claude/prompt-caching>
 - Claude Docs — Batch processing（成本降低 50%、大多數一小時內完成、24 小時期限）：<https://platform.claude.com/docs/en/build-with-claude/batch-processing>
 - Spring AI Reference — Anthropic Prompt Caching（`AnthropicCacheOptions`、五種 `AnthropicCacheStrategy`、`cacheToolResults`）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/integrations/models/anthropic/prompt-caching.adoc>
 - Spring AI Reference — Response Metadata（工具迴圈的 usage 是各次呼叫的總和、此時 `getNativeUsage()` 為 `null`、統一的快取欄位）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/chatclient/response-metadata.adoc>

@@ -1,5 +1,5 @@
 ---
-title: "Xargs 命令完整指南：Linux 參數處理與並行執行的強大工具"
+title: "xargs — 把輸入轉成參數與平行執行"
 author: Bill.Lin
 date: 2022-11-02T23:05:25+08:00
 draft: false

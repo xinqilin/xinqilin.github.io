@@ -3,7 +3,7 @@ title: "CDN 與 HTTP 快取：Cache-Control、版本化資源、邊緣快取與�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 2：CDN 如何縮短延遲並分擔 origin 頻寬，拆解 Cache-Control、ETag 與 304、版本化資源與 API 微快取，並防範快取欺騙與快取汙染攻擊"
+description: "System Design 系列 Part 2-4：CDN 如何縮短延遲並分擔 origin 頻寬，拆解 Cache-Control、ETag 與 304、版本化資源與 API 微快取，並防範快取欺騙與快取汙染攻擊"
 categories: ["SystemDesign"]
 tags: ["System Design", "CDN", "HTTP Caching", "Cache-Control", "ETag", "Web Security", "Spring Boot"]
 ---

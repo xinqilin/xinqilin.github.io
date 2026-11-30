@@ -1,5 +1,5 @@
 ---
-title: "Observer — 一對多狀態變更通知"
+title: "Observer — 觀察者模式：一對多的狀態變更通知"
 author: Bill.Lin
 date: 2018-08-07T22:37:21+08:00
 draft: false

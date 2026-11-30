@@ -3,7 +3,7 @@ title: "Rate Limiting：限流演算法、分散式限流，以及限流和降�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 6：比較固定視窗、滑動視窗與 token bucket，說明分散式限流、限流的 key 與 429 回應，區分限流與降載，並用 Redis Lua script 落地"
+description: "System Design 系列 Part 6-4：比較固定視窗、滑動視窗與 token bucket，說明分散式限流、限流的 key 與 429 回應，區分限流與降載，並用 Redis Lua script 落地"
 categories: ["SystemDesign"]
 tags: ["System Design", "Rate Limiting", "Token Bucket", "Redis", "Spring", "Security"]
 ---

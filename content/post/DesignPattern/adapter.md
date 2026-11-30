@@ -1,5 +1,5 @@
 ---
-title: "Adapter — 介面轉換橋接"
+title: "Adapter — 轉接器模式：讓不相容的介面一起工作"
 author: Bill.Lin
 date: 2018-08-07T12:12:36+08:00
 draft: false

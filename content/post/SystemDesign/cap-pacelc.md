@@ -3,7 +3,7 @@ title: "CAP 與 PACELC：斷線時選一致還是可用，沒斷線時選延遲�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 4：釐清 CAP 與 PACELC 真正的取捨，模擬跨機房 quorum 的延遲、過時讀取與斷線表現，用 Cassandra 依功能選擇一致性等級，並處理分割期間的授權問題"
+description: "System Design 系列 Part 4-5：釐清 CAP 與 PACELC 真正的取捨，模擬跨機房 quorum 的延遲、過時讀取與斷線表現，用 Cassandra 依功能選擇一致性等級，並處理分割期間的授權問題"
 categories: ["SystemDesign"]
 tags: ["System Design", "CAP", "PACELC", "Consistency", "Cassandra", "Quorum", "Security"]
 ---

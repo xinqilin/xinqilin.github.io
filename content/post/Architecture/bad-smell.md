@@ -1,5 +1,5 @@
 ---
-title: "代碼壞味道 (Code Smells) 完整識別與重構指南：軟體品質改善最佳實踐"
+title: "程式碼壞味道 (Code Smells) 完整識別與重構指南：軟體品質改善最佳實踐"
 author: Bill.Lin
 date: 2022-03-17T22:50:11+08:00
 draft: false
@@ -11,22 +11,22 @@ aliases:
 
 ---
 
-## 代碼壞味道 (Code Smells) 完整識別與重構指南
+## 程式碼壞味道 (Code Smells) 完整識別與重構指南
 
 ### 概述
 
-代碼壞味道是指代碼中存在的設計缺陷和結構問題，雖然不會導致程序功能錯誤，但會影響代碼的可讀性、可維護性和可擴展性。本文將深入探討各種代碼壞味道的識別方法、重構技巧和預防策略。
+程式碼壞味道是指程式碼中存在的設計缺陷和結構問題，雖然不會導致程序功能錯誤，但會影響程式碼的可讀性、可維護性和可擴展性。本文將深入探討各種程式碼壞味道的識別方法、重構技巧和預防策略。
 
 ### 經典四大軟體設計問題
 
 #### 1. Rigidity (僵化性) - 難以變更
 
 **問題描述：**
-系統中存在過多的相依性，導致任何小的變更都需要修改大量相關代碼。
+系統中存在過多的相依性，導致任何小的變更都需要修改大量相關程式碼。
 
 **症狀：**
 - 修改一個小功能需要改動多個模組
-- 開發人員害怕進行代碼變更
+- 開發人員害怕進行程式碼變更
 - 估算工作量困難，因為變更範圍難以預測
 
 **壞味道示例：**
@@ -262,12 +262,12 @@ public class UserEventHandler {
 #### 3. Immobility (不可移植性) - 難以複用
 
 **問題描述：**
-系統中的代碼與其環境過度耦合，難以在其他項目或模組中重複使用。
+系統中的程式碼與其環境過度耦合，難以在其他項目或模組中重複使用。
 
 **症狀：**
-- 相似的代碼在多個地方重複出現
+- 相似的程式碼在多個地方重複出現
 - 提取共用邏輯的成本很高
-- 代碼與具體實現細節綁定
+- 程式碼與具體實現細節綁定
 
 **壞味道示例：**
 ```java
@@ -298,7 +298,7 @@ public class SalesReportGenerator {
     }
     
     public void generateWeeklySalesReport() {
-        // 大量重複的代碼
+        // 大量重複的程式碼
         Connection conn = DriverManager.getConnection(
             "jdbc:mysql://localhost:3306/sales_db", "admin", "password");
         
@@ -626,7 +626,7 @@ public class EnvironmentConfigurationSource implements ConfigurationSource {
 }
 ```
 
-### 常見代碼壞味道類型與重構技巧
+### 常見程式碼壞味道類型與重構技巧
 
 #### 1. Long Method (冗長方法)
 
@@ -1038,10 +1038,10 @@ public class UserPasswordService {
 }
 ```
 
-#### 3. Duplicate Code (重複代碼)
+#### 3. Duplicate Code (重複程式碼)
 
 **問題描述：**
-相同或相似的代碼在多個地方重複出現。
+相同或相似的程式碼在多個地方重複出現。
 
 **重構技巧：**
 ```java
@@ -1200,7 +1200,7 @@ public class AdminController {
 }
 ```
 
-### 代碼壞味道檢測工具
+### 程式碼壞味道檢測工具
 
 #### 1. SonarQube 整合
 
@@ -1280,9 +1280,9 @@ public class AdminController {
 </module>
 ```
 
-### 代碼品質監控
+### 程式碼品質監控
 
-#### 1. 代碼品質指標
+#### 1. 程式碼品質指標
 
 ```java
 @Component
@@ -1314,7 +1314,7 @@ public class CodeQualityMetrics {
 }
 ```
 
-#### 2. 自動化代碼檢查
+#### 2. 自動化程式碼檢查
 
 ```java
 @Component
@@ -1351,7 +1351,7 @@ public class CodeQualityChecker {
     }
     
     private void analyzeJavaFile(String filePath, CodeQualityReport report) {
-        // 分析代碼複雜度
+        // 分析程式碼複雜度
         int complexity = calculateCyclomaticComplexity(filePath);
         if (complexity > 10) {
             report.addIssue(new QualityIssue(filePath, "高複雜度", "圈複雜度: " + complexity));
@@ -1363,10 +1363,10 @@ public class CodeQualityChecker {
             report.addIssue(new QualityIssue(filePath, "方法過長", "平均方法長度: " + methodLength));
         }
         
-        // 分析重複代碼
+        // 分析重複程式碼
         double duplication = calculateDuplication(filePath);
         if (duplication > 0.1) {
-            report.addIssue(new QualityIssue(filePath, "代碼重複", "重複率: " + (duplication * 100) + "%"));
+            report.addIssue(new QualityIssue(filePath, "程式碼重複", "重複率: " + (duplication * 100) + "%"));
         }
     }
     
@@ -1393,7 +1393,7 @@ public class CodeQualityChecker {
                     metrics.recordMethodComplexity(className, "unknown", 
                         extractComplexityValue(issue.getDescription()));
                     break;
-                case "代碼重複":
+                case "程式碼重複":
                     metrics.recordCodeDuplication(className, 
                         extractDuplicationValue(issue.getDescription()));
                     break;
@@ -1419,25 +1419,25 @@ public class CodeQualityChecker {
 
 ### 總結
 
-代碼壞味道的識別與重構是提升軟體品質的重要手段：
+程式碼壞味道的識別與重構是提升軟體品質的重要手段：
 
 #### 關鍵最佳實踐
 
-1. **持續監控**：使用自動化工具持續監控代碼品質
+1. **持續監控**：使用自動化工具持續監控程式碼品質
 2. **漸進式重構**：小步驟、高頻率的重構比大規模重構更安全
 3. **測試保護**：在重構前確保有充分的測試覆蓋
-4. **團隊標準**：建立統一的代碼品質標準和評審流程
-5. **教育培訓**：定期培訓開發人員識別和避免代碼壞味道
+4. **團隊標準**：建立統一的程式碼品質標準和評審流程
+5. **教育培訓**：定期培訓開發人員識別和避免程式碼壞味道
 
 #### 預防策略
 
-1. **設計階段**：在設計階段就考慮代碼品質
+1. **設計階段**：在設計階段就考慮程式碼品質
 2. **編碼標準**：制定並遵循編碼標準
-3. **代碼評審**：實施嚴格的代碼評審流程
-4. **自動化檢查**：集成自動化代碼品質檢查工具
+3. **程式碼評審**：實施嚴格的程式碼評審流程
+4. **自動化檢查**：集成自動化程式碼品質檢查工具
 5. **重構文化**：培養持續重構的文化
 
-通過系統性的代碼壞味道識別與重構，可以大幅提升代碼品質，降低維護成本，提高開發效率。
+通過系統性的程式碼壞味道識別與重構，可以大幅提升程式碼品質，降低維護成本，提高開發效率。
 
 ## Fowler 22 Code Smells 速查
 

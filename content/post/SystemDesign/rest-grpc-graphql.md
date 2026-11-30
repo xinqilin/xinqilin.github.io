@@ -3,7 +3,7 @@ title: "REST、gRPC 與 GraphQL：依呼叫者選擇 API 風格"
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 5：比較 REST、gRPC 與 GraphQL 的契約、快取、串流與除錯成本，依呼叫者選擇 API 風格，並處理 deadline、N+1 查詢與查詢深度限制等效能與安全問題"
+description: "System Design 系列 Part 5-1：比較 REST、gRPC 與 GraphQL 的契約、快取、串流與除錯成本，依呼叫者選擇 API 風格，並處理 deadline、N+1 查詢與查詢深度限制等效能與安全問題"
 categories: ["SystemDesign"]
 tags: ["System Design", "REST", "gRPC", "GraphQL", "API Design", "Spring", "Security"]
 ---

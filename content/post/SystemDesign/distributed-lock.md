@@ -3,7 +3,7 @@ title: "分散式鎖與 Fencing Token：鎖會過期，持有者卻不知道"
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 4：分析租約型分散式鎖在 GC 停頓與 failover 下為何失效，比較 Redis、Redlock、資料庫與 etcd 的做法，並用 fencing token 與冪等鍵保護不能重複的撥款"
+description: "System Design 系列 Part 4-7：分析租約型分散式鎖在 GC 停頓與 failover 下為何失效，比較 Redis、Redlock、資料庫與 etcd 的做法，並用 fencing token 與冪等鍵保護不能重複的撥款"
 categories: ["SystemDesign"]
 tags: ["System Design", "Distributed Lock", "Fencing Token", "Redis", "Redisson", "ShedLock", "Security"]
 ---

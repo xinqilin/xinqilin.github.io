@@ -3,9 +3,9 @@ title: "Circuit Breaker 與 Bulkhead：讓一個壞掉的下游不會拖垮整�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 6：用 circuit breaker 讓故障的下游快速失敗並設計降級，用 bulkhead 隔離資源避免連鎖故障，並以 Resilience4j 與 @ConcurrencyLimit 落地"
+description: "System Design 系列 Part 6-3：用 circuit breaker 讓故障的下游快速失敗並設計降級，用 bulkhead 隔離資源避免連鎖故障，並以 Resilience4j 與 @ConcurrencyLimit 落地"
 categories: ["SystemDesign"]
-tags: ["System Design", "Circuit Breaker", "Bulkhead", "Resilience4j", "Spring", "Security"]
+tags: ["System Design", "Circuit Breaker", "Bulkhead", "Resilience4j", "Spring", "Security", "On-call"]
 ---
 
 > **System Design 系列** Part 6-3｜上一篇：[Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)｜下一篇：[Rate Limiting](/post/systemdesign/rate-limiting/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)

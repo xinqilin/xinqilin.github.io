@@ -1,5 +1,5 @@
 ---
-title: "Flyweight — 共享內部狀態節省記憶體"
+title: "Flyweight — 享元模式：共享內部狀態節省記憶體"
 author: Bill.Lin
 date: 2018-08-07T12:15:57+08:00
 draft: false

@@ -3,7 +3,7 @@ title: "大規模系統的測試：端對端測試撐不起三十個服務"
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 10：三十個服務時端對端測試為何不夠用，說明以真實依賴做整合測試、服務與事件的契約測試、開放模型的負載測試與協同遺漏、故障注入與演練，以及授權的回歸測試"
+description: "System Design 系列 Part 10-1：三十個服務時端對端測試為何不夠用，說明以真實依賴做整合測試、服務與事件的契約測試、開放模型的負載測試與協同遺漏、故障注入與演練，以及授權的回歸測試"
 categories: ["SystemDesign"]
 tags: ["System Design", "Testing", "Testcontainers", "Contract Testing", "Load Testing", "Security"]
 ---

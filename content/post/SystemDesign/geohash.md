@@ -3,7 +3,7 @@ title: "Geohash 與地理索引：附近搜尋的格子邊界、Redis GEO，以�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 3：用 Geohash 把經緯度變成 B+Tree 能查的字串，實測格子邊界與 9 格查詢，比較 Redis GEO、MySQL SPATIAL 與 H3，並示範如何只靠距離回應三角定位使用者"
+description: "System Design 系列 Part 3-8：用 Geohash 把經緯度變成 B+Tree 能查的字串，實測格子邊界與 9 格查詢，比較 Redis GEO、MySQL SPATIAL 與 H3，並示範如何只靠距離回應三角定位使用者"
 categories: ["SystemDesign"]
 tags: ["System Design", "Geohash", "Geospatial", "Redis", "MySQL", "Security", "Privacy"]
 ---

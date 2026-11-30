@@ -41,7 +41,7 @@ aliases:
 4. 如果相鄰節點的入度變為 0，則加入佇列
 5. 重複直到佇列為空
 
-#### 實作代碼
+#### 實作程式碼
 
 ```java
 public class TopologicalSort {
@@ -104,7 +104,7 @@ public class TopologicalSort {
 2. 在 DFS 回溯時將節點加入結果
 3. 反轉結果得到拓撲排序
 
-#### 實作代碼
+#### 實作程式碼
 
 ```java
 public class TopologicalSortDFS {
@@ -382,7 +382,7 @@ public void findAllTopologicalSorts(List<List<Integer>> graph, int[] indegree,
             newIndegree[neighbor]--;
         }
         
-        // 遞歸
+        // 遞迴
         findAllTopologicalSorts(graph, newIndegree, current, allResults);
         
         // 撤銷選擇

@@ -1,10 +1,10 @@
 ---
-title: "鏈表反轉（Reverse Linked List）完整解析"
+title: "反轉鏈結串列（Reverse Linked List）：迭代與遞迴解法"
 author: Bill.Lin
 date: 2022-09-28T21:19:26+08:00
 draft: false
 tags: ["Algorithm", "LinkedList", "Recursion", "Java", "Pointer"]
-description: "鏈表反轉的迭代與遞迴兩種寫法，附指標移動圖解與複雜度分析；進階涵蓋反轉前 N 個節點、指定區間（LeetCode 92）、K 個一組反轉（LeetCode 25），以及虛擬頭節點等實作技巧。"
+description: "鏈結串列反轉的迭代與遞迴兩種寫法，附指標移動圖解與複雜度分析；進階涵蓋反轉前 N 個節點、指定區間（LeetCode 92）、K 個一組反轉（LeetCode 25），以及虛擬頭節點等實作技巧。"
 categories: ["Algorithm"]
 aliases:
   - /post/Algorithm/ReverseLinkedList/
@@ -13,11 +13,11 @@ aliases:
 
 ## 概述
 
-鏈表反轉是數據結構與演算法中的經典問題，要求將單向鏈表的指向關係完全反轉。這個問題看似簡單，但涉及到指標操作的細節，是考驗編程基本功的重要題型。
+鏈結串列反轉是資料結構與演算法中的經典問題，要求將單向鏈結串列的指向關係完全反轉。這個問題看似簡單，但涉及到指標操作的細節，是考驗編程基本功的重要題型。
 
 ## 問題定義
 
-給定一個單向鏈表，將其反轉並回傳新的頭節點。
+給定一個單向鏈結串列，將其反轉並回傳新的頭節點。
 
 **範例**：
 ```
@@ -25,7 +25,7 @@ aliases:
 輸出：5 -> 4 -> 3 -> 2 -> 1 -> NULL
 ```
 
-### 鏈表節點定義
+### 鏈結串列節點定義
 
 ```java
 public class ListNode {
@@ -47,7 +47,7 @@ public class ListNode {
 
 使用三個指標 `prev`、`current`、`next` 來逐步改變每個節點的指向關係。
 
-### 算法步驟
+### 演算法步驟
 
 1. 初始化 `prev = null`，`current = head`
 2. 當 `current != null` 時：
@@ -56,7 +56,7 @@ public class ListNode {
    - 移動 `prev` 和 `current` 指標
 3. 回傳 `prev`（新的頭節點）
 
-### 實作代碼
+### 實作程式碼
 
 ```java
 public class Solution {
@@ -100,19 +100,19 @@ null <- 1 <- 2 <- 3 <- 4 <- 5    null
                            prev  current
 ```
 
-## 解法二：遞歸實作
+## 解法二：遞迴實作
 
 ### 基本思路
 
-使用遞歸的方式，從鏈表尾部開始反轉，利用遞歸回溯的特性來改變指標指向。
+使用遞迴的方式，從鏈結串列尾部開始反轉，利用遞迴回溯的特性來改變指標指向。
 
-### 算法步驟
+### 演算法步驟
 
-1. 遞歸到鏈表最後一個節點
+1. 遞迴到鏈結串列最後一個節點
 2. 在回溯過程中，逐步反轉每個節點的指向
-3. 回傳原鏈表的尾節點（新的頭節點）
+3. 回傳原鏈結串列的尾節點（新的頭節點）
 
-### 實作代碼
+### 實作程式碼
 
 ```java
 public class Solution {
@@ -122,7 +122,7 @@ public class Solution {
             return head;
         }
         
-        // 遞歸反轉子鏈表
+        // 遞迴反轉子鏈結串列
         ListNode newHead = reverseList(head.next);
         
         // 反轉當前節點的指向
@@ -134,12 +134,12 @@ public class Solution {
 }
 ```
 
-### 遞歸過程分析
+### 遞迴過程分析
 
 ```
-原鏈表：1 -> 2 -> 3 -> 4 -> 5 -> null
+原鏈結串列：1 -> 2 -> 3 -> 4 -> 5 -> null
 
-遞歸調用棧：
+遞迴呼叫堆疊：
 reverseList(1) -> reverseList(2) -> ... -> reverseList(5)
 
 回溯階段：
@@ -164,13 +164,13 @@ reverseList(1) -> reverseList(2) -> ... -> reverseList(5)
 | 方法 | 時間複雜度 | 空間複雜度 | 優點 | 缺點 |
 |------|-----------|-----------|------|------|
 | 迭代 | O(n) | O(1) | 空間效率高，直觀易懂 | 需要處理多個指標 |
-| 遞歸 | O(n) | O(n) | 代碼簡潔，邏輯清晰 | 使用額外堆疊空間 |
+| 遞迴 | O(n) | O(n) | 程式碼簡潔，邏輯清晰 | 使用額外堆疊空間 |
 
 ## 進階應用
 
-### 1. 反轉鏈表的前 N 個節點
+### 1. 反轉鏈結串列的前 N 個節點
 
-**問題**：反轉鏈表的前 N 個節點。
+**問題**：反轉鏈結串列的前 N 個節點。
 
 ```java
 public class Solution {
@@ -194,9 +194,9 @@ public class Solution {
 }
 ```
 
-### 2. 反轉鏈表的指定區間（LeetCode 92）
+### 2. 反轉鏈結串列的指定區間（LeetCode 92）
 
-**問題**：反轉從位置 m 到 n 的鏈表。請使用一趟掃描完成反轉。
+**問題**：反轉從位置 m 到 n 的鏈結串列。請使用一趟掃描完成反轉。
 
 ```java
 public class Solution {
@@ -227,9 +227,9 @@ public class Solution {
 }
 ```
 
-### 3. K 個一組反轉鏈表（LeetCode 25）
+### 3. K 個一組反轉鏈結串列（LeetCode 25）
 
-**問題**：給定一個鏈表，每 k 個節點一組進行反轉。
+**問題**：給定一個鏈結串列，每 k 個節點一組進行反轉。
 
 ```java
 public class Solution {
@@ -246,13 +246,13 @@ public class Solution {
         // 反轉前 k 個元素
         ListNode newHead = reverse(a, b);
         
-        // 遞歸反轉後續的鏈表並連接
+        // 遞迴反轉後續的鏈結串列並連接
         a.next = reverseKGroup(b, k);
         
         return newHead;
     }
     
-    // 反轉 [a, b) 區間的鏈表
+    // 反轉 [a, b) 區間的鏈結串列
     private ListNode reverse(ListNode a, ListNode b) {
         ListNode prev = null;
         ListNode current = a;
@@ -274,7 +274,7 @@ public class Solution {
 ### 1. 邊界條件處理
 
 ```java
-// 檢查空鏈表和單節點鏈表
+// 檢查空鏈結串列和單節點鏈結串列
 if (head == null || head.next == null) {
     return head;
 }
@@ -282,7 +282,7 @@ if (head == null || head.next == null) {
 
 ### 2. 使用虛擬頭節點
 
-在處理鏈表頭部變化的問題時，虛擬頭節點可以簡化邏輯：
+在處理鏈結串列頭部變化的問題時，虛擬頭節點可以簡化邏輯：
 
 ```java
 ListNode dummy = new ListNode(0);
@@ -300,9 +300,9 @@ ListNode next = current.next;  // 先保存
 current.next = prev;           // 再修改
 ```
 
-### 4. 遞歸終止條件
+### 4. 遞迴終止條件
 
-確保遞歸有明確的終止條件：
+確保遞迴有明確的終止條件：
 
 ```java
 if (head == null || head.next == null) {
@@ -312,7 +312,7 @@ if (head == null || head.next == null) {
 
 ## 常見變體問題
 
-### 1. 判斷鏈表是否為回文
+### 1. 判斷鏈結串列是否為回文
 
 ```java
 public boolean isPalindrome(ListNode head) {
@@ -340,7 +340,7 @@ public boolean isPalindrome(ListNode head) {
 }
 ```
 
-### 2. 兩兩交換鏈表中的節點
+### 2. 兩兩交換鏈結串列中的節點
 
 ```java
 public ListNode swapPairs(ListNode head) {
@@ -367,22 +367,22 @@ public ListNode swapPairs(ListNode head) {
 
 ## 最佳實踐
 
-1. **選擇合適的方法**：對於簡單的鏈表反轉，推薦使用迭代方法
-2. **注意空間複雜度**：在空間受限的環境下避免使用遞歸
-3. **處理邊界情況**：始終檢查空鏈表和單節點情況
+1. **選擇合適的方法**：對於簡單的鏈結串列反轉，推薦使用迭代方法
+2. **注意空間複雜度**：在空間受限的環境下避免使用遞迴
+3. **處理邊界情況**：始終檢查空鏈結串列和單節點情況
 4. **使用虛擬節點**：簡化頭節點的處理邏輯
 5. **測試充分**：測試各種邊界情況和特殊輸入
 
 ## 總結
 
-鏈表反轉是一個看似簡單但細節豐富的問題。掌握這個問題的關鍵在於：
+鏈結串列反轉是一個看似簡單但細節豐富的問題。掌握這個問題的關鍵在於：
 
 1. **理解指標操作**：正確處理節點間的指向關係
-2. **選擇合適方法**：根據場景選擇迭代或遞歸實作
-3. **處理邊界情況**：確保算法在各種輸入下都能正確運行
+2. **選擇合適方法**：根據場景選擇迭代或遞迴實作
+3. **處理邊界情況**：確保演算法在各種輸入下都能正確運行
 4. **靈活應用**：將基本技巧應用到更複雜的變體問題中
 
-通過反復練習和理解，鏈表反轉將成為解決更複雜鏈表問題的基礎技能。
+通過反復練習和理解，鏈結串列反轉將成為解決更複雜鏈結串列問題的基礎技能。
 
 ## 參考資料
 
@@ -390,4 +390,4 @@ public ListNode swapPairs(ListNode head) {
 - [LeetCode 92. Reverse Linked List II](https://leetcode.com/problems/reverse-linked-list-ii/)
 - [LeetCode 25. Reverse Nodes in k-Group](https://leetcode.com/problems/reverse-nodes-in-k-group/)
 - [LeetCode 234. Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/)
-- [演算法導論 - 鏈表操作](https://mitpress.mit.edu/books/introduction-algorithms)
+- [演算法導論 - 鏈結串列操作](https://mitpress.mit.edu/books/introduction-algorithms)

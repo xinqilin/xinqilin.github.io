@@ -3,7 +3,7 @@ title: "Pub/Sub 與投遞語意：Kafka 的分區、消費群組，以及 exactl
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 5：比較 RabbitMQ 與 Kafka 的 Pub/Sub 模型，釐清 at-least-once 與 exactly-once 的意義，說明分區順序、消費群組與 DLT，並用冪等消費者落地"
+description: "System Design 系列 Part 5-3：比較 RabbitMQ 與 Kafka 的 Pub/Sub 模型，釐清 at-least-once 與 exactly-once 的意義，說明分區順序、消費群組與 DLT，用冪等消費者落地"
 categories: ["SystemDesign"]
 tags: ["System Design", "Pub/Sub", "Kafka", "Spring Kafka", "Exactly-once", "Security"]
 ---

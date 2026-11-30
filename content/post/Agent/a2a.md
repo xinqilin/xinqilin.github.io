@@ -9,6 +9,8 @@ tags: ["AI Agent", "A2A", "Agent2Agent", "Spring", "Agentic Design Patterns"]
 ---
 
 > **Agent 系列** Part 4-3｜上一篇：[MCP](/post/agent/mcp/)｜下一篇：[例外處理與復原](/post/agent/exception-recovery/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 4-2 MCP](/post/agent/mcp/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)。範例程式依 A2A 1.0 規格 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

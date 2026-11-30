@@ -9,6 +9,8 @@ tags: ["AI Agent", "Multi-Agent", "Orchestrator-Workers", "Spring AI", "Agentic 
 ---
 
 > **Agent 系列** Part 4-1｜上一篇：[學習與探索](/post/agent/learning-exploration/)｜下一篇：[MCP](/post/agent/mcp/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 3-4 學習與探索](/post/agent/learning-exploration/)、[Part 3-2 目標、優先順序與長任務](/post/agent/goals-long-tasks/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -29,6 +31,7 @@ note A: 30 分鐘內壓縮三次 [danger]
 A -> T: 寫檢討報告草稿 [danger]
   事故還沒結束，助手卻呼叫了寫檢討報告的工具：三十四個工具裡，它挑錯了一個。
 H -> A: 先停，還沒結束
+  值班工程師攔下了這次呼叫。問題不在某一個工具，而是一個 agent 扛了整次調查。
 ```
 
 這不是哪個工具寫得不好，而是一個 agent 承擔了太多：

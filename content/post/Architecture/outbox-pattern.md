@@ -1,12 +1,14 @@
 ---
-title: "Outbox Pattern — 分散式事務一致性"
+title: "Outbox Pattern — 用同一個本地交易保存資料與事件"
 author: Bill.Lin
 date: 2024-01-15
 draft: false
 description: "解析分散式 Dual-Write 問題，實作 Outbox Pattern 的 Polling 與 Debezium CDC 兩種方式，以及 Spring Modulith 內建支援"
 categories: ["Architecture"]
-tags: ["Architecture", "Outbox Pattern", "Event-Driven", "Distributed Systems", "Kafka"]
+tags: ["Architecture", "Outbox Pattern", "Event-Driven", "Distributed Systems", "Transaction", "Kafka"]
 ---
+
+> 這篇是 Outbox 的實作（Polling、Debezium CDC、Spring Modulith）。Outbox 在跨服務流程裡的位置、怎麼和 Saga 搭配，見 System Design 系列的 [Part 7-3 Saga 與 Outbox](/post/systemdesign/saga-outbox/)。
 
 ## 問題：Dual-Write
 

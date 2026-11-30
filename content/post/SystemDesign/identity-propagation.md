@@ -3,7 +3,7 @@ title: "BOLA 穿過 BFF 之後：微服務之間怎麼傳遞「誰在呼叫、�
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 8：請求進入內部服務後，如何用 mTLS 證明是哪個服務在呼叫，用 token exchange 與 Transaction Token 傳遞使用者身分，並避免 confused deputy"
+description: "System Design 系列 Part 8-3：請求進入內部服務後，如何用 mTLS 證明是哪個服務在呼叫，用 token exchange 與 Transaction Token 傳遞使用者身分，並避免 confused deputy"
 categories: ["SystemDesign"]
 tags: ["System Design", "Microservices", "mTLS", "Token Exchange", "Zero Trust", "Security"]
 ---

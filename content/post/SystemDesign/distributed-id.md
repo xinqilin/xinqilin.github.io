@@ -3,7 +3,7 @@ title: "分散式 ID：UUIDv7、Snowflake 與號段模式，主鍵的排序、�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 4：實測隨機與時間有序主鍵對 B+Tree 的影響，比較 UUIDv7、Snowflake 與號段模式的取捨，並示範公開的 ID 會洩漏多少業務量與時間資訊"
+description: "System Design 系列 Part 4-4：實測隨機與時間有序主鍵對 B+Tree 的影響，比較 UUIDv7、Snowflake 與號段模式的取捨，並示範公開的 ID 會洩漏多少業務量與時間資訊"
 categories: ["SystemDesign"]
 tags: ["System Design", "Distributed ID", "UUIDv7", "Snowflake", "Hibernate", "MySQL", "Security"]
 ---

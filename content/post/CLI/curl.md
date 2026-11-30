@@ -1,5 +1,5 @@
 ---
-title: "curl — HTTP 請求、API 測試與網路除錯命令列指南"
+title: "curl — HTTP 請求、API 測試與網路除錯"
 author: Bill.Lin
 date: 2021-08-03T10:23:31+08:00
 draft: false

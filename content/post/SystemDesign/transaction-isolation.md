@@ -3,7 +3,7 @@ title: "交易與隔離等級：MVCC、Lost Update、Write Skew 與 Spring 的�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 3：以活動報名實測 lost update 與 write skew，比較條件式 UPDATE、悲觀鎖、樂觀鎖與唯一約束，並說明各資料庫隔離等級的差異與 Spring 交易邊界"
+description: "System Design 系列 Part 3-4：以活動報名實測 lost update 與 write skew，比較條件式 UPDATE、悲觀鎖、樂觀鎖與唯一約束，並說明各資料庫隔離等級的差異與 Spring 交易邊界"
 categories: ["SystemDesign"]
 tags: ["System Design", "Transaction", "Isolation Level", "MVCC", "MySQL", "PostgreSQL", "Spring"]
 ---

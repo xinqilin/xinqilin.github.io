@@ -3,7 +3,7 @@ title: "Spring Data JPA Pageable 分頁查詢：完整實作與效能優化指�
 author: Bill.Lin
 date: 2020-01-07T13:26:41+08:00
 draft: false
-tags: ["Spring Data JPA", "Pageable", "Pagination", "Spring Boot", "Database", "Performance", "Specification", "Criteria API"]
+tags: ["Spring Data JPA", "JPA", "Pageable", "Pagination", "Spring Boot", "Database", "Performance", "Specification", "Criteria API"]
 description: "Spring Data JPA 的 Pageable 分頁實作：Specification 動態查詢、分頁 DTO 與分層寫法，並說明 OFFSET 深分頁的效能問題，以及改用 Slice、Keyset 分頁的解法。"
 categories: ["Database"]
 aliases:
@@ -11,6 +11,8 @@ aliases:
   - /post/backend/jpa-pagination/
 
 ---
+
+> 適用版本：Spring Boot 3 以上（`jakarta.persistence`、Hibernate 6 以上）。全文較長，只想解決大量資料的分頁效能，直接看 [OFFSET 分頁效能問題與替代方案](#offset-分頁效能問題與替代方案)；JOIN FETCH 搭配分頁的陷阱見 [JPA N+1 偵測與解法](/post/database/jpa-n-plus-1/)。
 
 ## 概述
 
@@ -1764,8 +1766,9 @@ Spring Data JPA 的 Pageable 和 Specification 提供了強大而靈活的分頁
 
 ## 參考資料
 
-- [Spring Data JPA 官方文檔](https://spring.io/projects/spring-data-jpa)
+- [Spring Data JPA 官方文件](https://spring.io/projects/spring-data-jpa)
 - [JPA Criteria API 規範](https://docs.oracle.com/javaee/7/tutorial/persistence-criteria.htm)
 - [Spring Data Web Support](https://docs.spring.io/spring-data/commons/docs/current/reference/html/#core.web)
 - [Hibernate Performance Guide](https://hibernate.org/orm/documentation/)
 - [Database Indexing Best Practices](https://use-the-index-luke.com/)
+- 延伸閱讀：[Index 與 B+Tree](/post/systemdesign/index-btree/)（Keyset 分頁背後的索引原理）、[交易與隔離等級](/post/systemdesign/transaction-isolation/)（`@Transactional` 的交易邊界）

@@ -3,9 +3,9 @@ title: "備援、故障轉移與災難復原：從可用性數字到還原演練
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 6：用可用性數字與 RPO、RTO 設計備援，拆解故障轉移的偵測、決策、提升與轉向，說明複寫為何不是備份，以及還原演練與防範勒索軟體"
+description: "System Design 系列 Part 6-1：用可用性數字與 RPO、RTO 設計備援，拆解故障轉移的偵測、決策、提升與轉向，說明複寫為何不是備份，以及還原演練與防範勒索軟體"
 categories: ["SystemDesign"]
-tags: ["System Design", "High Availability", "Failover", "Disaster Recovery", "MySQL", "Security"]
+tags: ["System Design", "High Availability", "Failover", "Disaster Recovery", "MySQL", "Security", "On-call"]
 ---
 
 > **System Design 系列** Part 6-1｜上一篇：[即時更新](/post/systemdesign/realtime-updates/)｜下一篇：[Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)

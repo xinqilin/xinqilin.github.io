@@ -1,5 +1,5 @@
 ---
-title: "Facade — 子系統統一入口"
+title: "Facade — 外觀模式：子系統的統一入口"
 author: Bill.Lin
 date: 2018-08-07T12:16:02+08:00
 draft: false

@@ -9,6 +9,8 @@ tags: ["AI Agent", "Coding Agent", "Claude Code", "Agentic Design Patterns", "Ha
 ---
 
 > **Agent 系列** Part 6-1｜上一篇：[成本與資源](/post/agent/cost-resources/)｜下一篇：[設計 on-call 事故助手](/post/agent/oncall-assistant-design/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 5-5 成本與資源](/post/agent/cost-resources/)、[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Part 5-3 護欄與安全](/post/agent/guardrails/)。範例程式依 ArchUnit 與 Claude Code 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -146,7 +148,7 @@ coding agent 之間最大的差異之一，是**誰負責準備 context**：
 
 | 做法 | 例子 | 優點 | 代價 |
 |---|---|---|---|
-| 人準備 | 原書附錄 G：開發者為每個任務整理一個 context 目錄，放目標、相關程式碼與文件 | 精準、可控 | 每個任務都要花人力；漏放了它就不知道 |
+| 人準備 | 原書（《Agentic Design Patterns》）附錄 G：開發者為每個任務整理一個 context 目錄，放目標、相關程式碼與文件 | 精準、可控 | 每個任務都要花人力；漏放了它就不知道 |
 | agent 自己找 | Claude Code：自己搜尋、讀檔，搭配 CLAUDE.md 與自動記憶 | 不用事先準備，能跨整個專案 | 可能每次都要重新發現同一件事；找錯方向會浪費 token |
 
 原書附錄 G 的立場是避免自動化、黑箱式的 context 擷取，由人細心準備每個 agent 的簡報。Claude Code 的文件則提醒，當它「每次 session 開頭都要重新發現同一件事」，就代表缺了它從程式庫讀不到的資訊，應該寫進 CLAUDE.md。兩者其實在同一條線上：讀得到的讓 agent 自己找，讀不到的由人寫下來。

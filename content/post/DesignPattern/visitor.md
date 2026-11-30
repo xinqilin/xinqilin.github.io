@@ -1,5 +1,5 @@
 ---
-title: "Visitor — 將演算法從物件結構抽離"
+title: "Visitor — 訪問者模式：把操作從物件結構中抽離"
 author: Bill.Lin
 date: 2018-08-07T22:38:06+08:00
 draft: false

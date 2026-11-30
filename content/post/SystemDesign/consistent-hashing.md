@@ -3,7 +3,7 @@ title: "Consistent Hashing：增減節點只搬 1/N、虛擬節點與 rendezvous
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 4：實測 hash ring、虛擬節點與 rendezvous hashing 在增減節點時的搬移量與負載，用 Guava 實作快取路由與工作分配，並示範挑選 key 壓垮單一節點的攻擊"
+description: "System Design 系列 Part 4-3：實測 hash ring、虛擬節點與 rendezvous hashing 在增減節點時的搬移量與負載，用 Guava 實作快取路由與工作分配，並示範挑選 key 壓垮單一節點的攻擊"
 categories: ["SystemDesign"]
 tags: ["System Design", "Consistent Hashing", "Rendezvous Hashing", "Guava", "Cache", "Load Balancing", "Security"]
 ---

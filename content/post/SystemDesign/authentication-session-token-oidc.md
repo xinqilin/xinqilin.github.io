@@ -3,7 +3,7 @@ title: "身分驗證：Session、Token 與 OAuth 2.0／OIDC，登入狀態該放
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 8：比較 session 與 token 的撤銷與擴充代價，說明 OAuth 2.0 與 OIDC 的授權碼流程、PKCE、瀏覽器應用的 BFF、密碼與 passkey，以及常見的攻擊情境"
+description: "System Design 系列 Part 8-1：比較 session 與 token 的撤銷與擴充代價，說明 OAuth 2.0 與 OIDC 的授權碼流程、PKCE、瀏覽器應用的 BFF、密碼與 passkey，以及常見的攻擊情境"
 categories: ["SystemDesign"]
 tags: ["System Design", "Authentication", "OAuth 2.0", "OIDC", "Spring Security", "Security"]
 ---

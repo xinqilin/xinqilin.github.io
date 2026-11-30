@@ -81,6 +81,8 @@ maximumPoolSize = (core_count * 2) + effective_spindle_count
 
 **範例**：8 核 CPU + SSD → `(8 * 2) + 1 = 17`，向下取整到 10–15 是常見選擇。
 
+這個公式估的是資料庫端能有效處理的並行數。應用端實際需要幾條連線，可以用 Little's Law（同時在用的連線數 = 每秒交易數 × 每筆交易持有連線的時間）反推，推算方式見 System Design 系列的 [Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
+
 ### 為什麼不是越大越好
 
 - 連線數增加 → DB Server 內部 mutex 競爭增加
@@ -140,10 +142,9 @@ spring:
     hikari:
       max-lifetime: 1800000         # 30 min（DB wait_timeout 為 1h 以上時）
       keepalive-time: 600000        # 10 min，定期發送 keepalive query，防止連線被切
-      connection-test-query: SELECT 1  # keepalive 用的 SQL（MySQL 適用）
 ```
 
-`keepalive-time` 會讓 HikariCP 對閒置連線定期執行 `connection-test-query`，確保連線存活。
+`keepalive-time` 會讓 HikariCP 定期把閒置的連線拿出來 ping 一次再放回去，避免它被資料庫或中間的網路設備切斷。ping 的方式是 JDBC4 的 `Connection.isValid()`；MySQL Connector/J 這類支援 JDBC4 的驅動**不要設定** `connection-test-query`，HikariCP 官方強烈建議只有不支援 JDBC4 的舊驅動才設定它。
 
 ---
 
@@ -255,6 +256,7 @@ curl -s http://localhost:8080/actuator/metrics/hikaricp.connections.pending | jq
 - **原因**：連線池滿，所有連線都在使用中。
 - **診斷**：查看 `hikaricp.connections.active` 是否達到 `maximumPoolSize`；啟用 `leak-detection-threshold` 找出誰沒歸還連線。
 - **解法**：提高 `maximumPoolSize`（先確認 DB 端能承受）；或找出 long-running transaction。
+- **相關**：取不到連線時，上游的逾時與重試決定事故會不會擴大，見 System Design 系列的 [Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)。
 
 ### `Communications link failure`
 
@@ -264,3 +266,8 @@ curl -s http://localhost:8080/actuator/metrics/hikaricp.connections.pending | jq
 ### `@Transactional(readOnly = true)` 仍佔用連線
 
 `readOnly = true` 只是給 JDBC driver 的 hint，不會跳過取連線的步驟。在 `@Transactional` 方法中呼叫耗時外部 API 依然會長時間佔用一條 DB 連線。
+
+## 參考資料
+
+- HikariCP README — Configuration（`keepaliveTime` 用 JDBC4 `isValid()` 或 `connectionTestQuery` ping 閒置連線；支援 JDBC4 的驅動強烈建議不要設定 `connectionTestQuery`）：<https://github.com/brettwooldridge/HikariCP>
+- HikariCP Wiki — About Pool Sizing：<https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing>

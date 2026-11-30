@@ -1,5 +1,5 @@
 ---
-title: "AWK 程式設計完整指南：Linux 文本處理與資料分析利器"
+title: "awk — 欄位處理、過濾與統計報表"
 author: Bill.Lin
 date: 2019-04-06T23:18:56+08:00
 draft: false

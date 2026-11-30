@@ -1,5 +1,5 @@
 ---
-title: "Chain of Responsibility — 責任鏈模式"
+title: "Chain of Responsibility — 責任鏈模式：讓多個物件有機會處理請求"
 author: Bill.Lin
 date: 2018-08-07T22:37:08+08:00
 draft: false

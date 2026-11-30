@@ -3,7 +3,7 @@ title: "垂直擴展、水平擴展與無狀態服務：Session、檔案、排�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 2：比較垂直與水平擴展，盤點藏在應用程式裡的狀態，用 Spring Session、ShedLock、S3 presigned URL 與優雅關機改造成可任意增減的無狀態服務"
+description: "System Design 系列 Part 2-1：比較垂直與水平擴展，盤點藏在應用程式裡的狀態，用 Spring Session、ShedLock、S3 presigned URL 與優雅關機改造成可任意增減的無狀態服務"
 categories: ["SystemDesign"]
 tags: ["System Design", "Scalability", "Stateless", "Spring Session", "ShedLock", "Graceful Shutdown", "Spring Boot"]
 ---

@@ -1,5 +1,5 @@
 ---
-title: "openssl — 憑證、加密與 TLS 除錯命令列指南"
+title: "openssl — 憑證、加密與 TLS 除錯"
 author: Bill.Lin
 date: 2026-08-23
 draft: false

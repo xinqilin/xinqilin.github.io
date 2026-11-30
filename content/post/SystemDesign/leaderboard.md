@@ -3,7 +3,7 @@ title: "實戰題：設計排行榜，一千萬人的名次、同分的先後與
 date: 2026-11-23
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 9：用 Redis sorted set 設計一千萬名會員的學習積分週榜，說明同分依先達成者排序的分數編碼、積分帳本與冪等更新、從帳本重建，以及熱門講座的分桶與時間衰減"
+description: "System Design 系列 Part 9-6：用 Redis sorted set 設計一千萬名會員的學習積分週榜，說明同分依先達成者排序的分數編碼、積分帳本與冪等更新、從帳本重建，以及熱門講座的分桶與時間衰減"
 categories: ["SystemDesign"]
 tags: ["System Design", "Leaderboard", "Redis", "Sorted Set", "Ranking", "Security"]
 ---

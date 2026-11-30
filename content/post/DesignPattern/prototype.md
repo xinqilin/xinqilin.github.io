@@ -1,5 +1,5 @@
 ---
-title: "Prototype — 透過複製建立新物件"
+title: "Prototype — 原型模式：透過複製建立新物件"
 author: Bill.Lin
 date: 2018-08-07T02:27:13+08:00
 draft: false

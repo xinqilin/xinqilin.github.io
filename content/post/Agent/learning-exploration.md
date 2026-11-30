@@ -9,6 +9,8 @@ tags: ["AI Agent", "Learning", "Exploration", "Spring AI", "Agentic Design Patte
 ---
 
 > **Agent 系列** Part 3-4｜上一篇：[推理技術](/post/agent/reasoning/)｜下一篇：[多代理協作](/post/agent/multi-agent/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+>
+> 建議先讀：[Part 3-3 推理技術](/post/agent/reasoning/)、[Part 2-4 Reflection](/post/agent/reflection/)、[Part 1-3 Context 與記憶](/post/agent/context-memory/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
