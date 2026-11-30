@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Coding Agent", "Claude Code", "Agentic Design Patterns", "Harness"]
 ---
 
-> **Agent 系列** Part 6-1｜上一篇：[成本與資源](/post/agent/cost-resources/)｜下一篇：設計 on-call 事故助手（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 6-1｜上一篇：[成本與資源](/post/agent/cost-resources/)｜下一篇：[設計 on-call 事故助手](/post/agent/oncall-assistant-design/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -226,7 +226,7 @@ coding agent 在這個情境裡，正好湊齊了 [Part 5-3](/post/agent/guardra
 
 拆完 coding agent，平台組最大的收穫不是某個新的模式，而是一個對比：coding agent 好用，是因為它活在一個有測試、有 checkpoint、有 git 的環境裡，做錯了很快就知道，而且大多能復原。事故助手活在正式環境裡：沒有測試可以跑，回饋要等，動作大多不能復原。
 
-所以事故助手需要的，是把這個系列的模式依照「哪裡缺了檢查、哪裡不能復原」來排順序。這一年，平台組是一次事故、一次事故地把它們加上去的。如果從頭來過，順序應該是什麼？這是系列最後一篇，設計 on-call 事故助手要回答的問題。
+所以事故助手需要的，是把這個系列的模式依照「哪裡缺了檢查、哪裡不能復原」來排順序。這一年，平台組是一次事故、一次事故地把它們加上去的。如果從頭來過，順序應該是什麼？這是系列最後一篇，[設計 on-call 事故助手](/post/agent/oncall-assistant-design/)要回答的問題。
 
 ## 何時用／何時別用
 

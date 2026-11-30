@@ -35,9 +35,9 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 | 3 自主決策 | 讓模型決定下一步 | [Planning](/post/agent/planning/)、[目標與優先順序](/post/agent/goals-long-tasks/)、[推理技術](/post/agent/reasoning/)、[學習與探索](/post/agent/learning-exploration/) |
 | 4 多代理與協定 | 一個 agent 不夠時 | [多代理協作](/post/agent/multi-agent/)、[MCP](/post/agent/mcp/)、[A2A](/post/agent/a2a/) |
 | 5 上線 | 生產環境要面對的事 | [例外處理與復原](/post/agent/exception-recovery/)、[Human-in-the-loop](/post/agent/human-in-the-loop/)、[護欄與安全](/post/agent/guardrails/)、[評估與可觀測性](/post/agent/evaluation-observability/)、[成本與資源](/post/agent/cost-resources/) |
-| 6 實戰 | 把前面的模式組起來 | [拆解 coding agent](/post/agent/coding-agent/)、設計 on-call 事故助手 |
+| 6 實戰 | 把前面的模式組起來 | [拆解 coding agent](/post/agent/coding-agent/)、[設計 on-call 事故助手](/post/agent/oncall-assistant-design/) |
 
-沒有連結的篇章還在撰寫中。幾個閱讀前要知道的約定：
+幾個閱讀前要知道的約定：
 
 - **範例程式**依 Spring AI 2.1（2026-11-20 GA，建構在 Spring Boot 4.2 上）的官方文件撰寫，沒有實際執行。框架改版很快，API 以你使用版本的文件為準
 - **規格會標版本**：MCP 以 2026-07-28 版為準，A2A 以 1.0 版為準
