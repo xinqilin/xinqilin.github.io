@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Cost Optimization", "Prompt Caching", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 5-5｜上一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜下一篇：拆解 coding agent（撰寫中）｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 5-5｜上一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜下一篇：[拆解 coding agent](/post/agent/coding-agent/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 
 ## 情境與問題
 
@@ -307,7 +307,7 @@ void onAlert(Alert alert) {
 
 到這裡，事故助手已經有了這個系列談過的所有模式：工具、迴圈、記憶、檢索、串接、路由、平行、反思、規劃、目標、推理、學習、多代理、MCP、A2A、復原、人工核准、護欄、評估、成本控制。每一個都是因為某一次事故才加上去的。
 
-平台組常被別的團隊問：如果從頭做一個 agent，哪些要先做？要回答這個問題，先看一個大家每天都在用、也已經被大量使用的 agent，看它怎麼把這些模式組合起來。下一篇，拆解 coding agent。
+平台組常被別的團隊問：如果從頭做一個 agent，哪些要先做？要回答這個問題，先看一個大家每天都在用、也已經被大量使用的 agent，看它怎麼把這些模式組合起來。下一篇，[拆解 coding agent](/post/agent/coding-agent/)。
 
 ## 何時用／何時別用
 
