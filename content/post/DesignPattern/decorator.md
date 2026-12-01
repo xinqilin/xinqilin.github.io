@@ -3,7 +3,7 @@ title: "Decorator — 裝飾者模式：動態疊加行為"
 author: Bill.Lin
 date: 2018-08-07T12:16:24+08:00
 draft: false
-tags: ["DesignPattern", "Structural", "Decorator"]
+tags: ["Design Pattern", "Structural", "Decorator"]
 description: "Decorator 模式包裝物件以動態疊加行為，不必修改原類別，也避免繼承造成類別爆炸。附 Java 範例、java.io 串流與 HttpServletRequestWrapper 案例，以及用 Function 組合的函數式寫法。"
 categories: ["DesignPattern"]
 aliases:

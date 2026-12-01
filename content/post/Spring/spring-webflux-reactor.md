@@ -1012,11 +1012,11 @@ WebFlux 和 reactive pipeline 在以下場景**不一定**比傳統 MVC 更快�
 | 場景 | 說明 |
 |------|------|
 | CPU 密集型運算 | Reactive 不能加速 CPU 計算，反而增加調度開銷 |
-| 簡單低並發 CRUD | Reactive 的學習成本和 debug 難度不合算 |
+| 簡單低併發 CRUD | Reactive 的學習成本和 debug 難度不合算 |
 | 使用阻塞 JDBC | 若 DB 層仍用 JDBC（阻塞），整個 pipeline 的非阻塞優勢消失；需搭配 R2DBC |
 | 少量長時任務 | 少數請求各佔用長時間，virtual thread（Spring Boot 3.2+）往往更簡單 |
 
-**適合 WebFlux 的場景**：大量並發、短時 I/O（呼叫外部 API、Redis、SSE 推送）、需要 backpressure 的串流處理。
+**適合 WebFlux 的場景**：大量並行、短時 I/O（呼叫外部 API、Redis、SSE 推送）、需要 backpressure 的串流處理。
 
 ## 參考資料
 

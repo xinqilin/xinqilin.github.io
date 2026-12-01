@@ -10,7 +10,7 @@ tags: ["AI Agent", "Cost Optimization", "Prompt Caching", "Spring AI", "Agentic 
 
 > **Agent 系列** Part 5-5｜上一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜下一篇：[拆解 coding agent](/post/agent/coding-agent/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 3-3 推理技術](/post/agent/reasoning/)；程式沿用 [Part 1-1 工具使用](/post/agent/tool-use/)與 [Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)的寫法。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 3-3 推理技術](/post/agent/reasoning/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)；程式沿用 [Part 1-1 工具使用](/post/agent/tool-use/)與 [Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)的寫法。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

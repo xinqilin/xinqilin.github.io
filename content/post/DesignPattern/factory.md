@@ -3,7 +3,7 @@ title: "Factory Method — 工廠方法模式：讓子類別決定建立哪個�
 author: Bill.Lin
 date: 2018-08-07T01:07:16+08:00
 draft: false
-tags: ["DesignPattern", "Creational", "FactoryMethod"]
+tags: ["Design Pattern", "Creational", "Factory Method"]
 description: "GoF Factory Method 模式：定義建立物件的介面，將具體類別的決策交給子類，並釐清與 Simple Factory、Abstract Factory、靜態工廠的差異"
 categories: ["DesignPattern"]
 aliases:

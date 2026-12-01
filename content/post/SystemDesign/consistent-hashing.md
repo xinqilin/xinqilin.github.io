@@ -10,7 +10,7 @@ tags: ["System Design", "Consistent Hashing", "Rendezvous Hashing", "Guava", "Ca
 
 > **System Design 系列** Part 4-3｜上一篇：[Sharding](/post/systemdesign/sharding/)｜下一篇：[分散式 ID](/post/systemdesign/distributed-id/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 4-2 Sharding](/post/systemdesign/sharding/)、[Part 3-6 Bloom Filter 與 HyperLogLog](/post/systemdesign/bloom-filter-hyperloglog/)、[Part 2-3 Cache 深入](/post/systemdesign/caching/)。
+> 建議先讀：[Part 2-3 Cache 深入](/post/systemdesign/caching/)、[Part 4-2 Sharding](/post/systemdesign/sharding/)。
 
 ## 情境與問題
 

@@ -726,7 +726,7 @@ public interface UserService {
     PageResponse<UserSummaryDto> findUserSummariesByStatus(UserStatus status, UserPageRequest request);
     
     /**
-     * 高級搜索
+     * 進階搜尋
      */
     PageResponse<User> advancedSearch(UserPageRequest request);
 }
@@ -876,7 +876,7 @@ public class UserController {
     }
     
     /**
-     * 高級搜索
+     * 進階搜尋
      */
     @PostMapping("/advanced-search")
     public ResponseEntity<PageResponse<User>> advancedSearch(@Valid @RequestBody UserPageRequest request) {
@@ -1687,7 +1687,7 @@ public class StreamingService {
 }
 ```
 
-### 3. 並發問題
+### 3. 並行問題
 
 ```java
 // 問題：分頁過程中資料變化導致重複或遺漏
@@ -1718,23 +1718,19 @@ public class ConsistentPaginationService {
 
 ## 總結
 
-### 核心優勢
+分頁方式依畫面需求選：
 
-1. **類型安全**：Criteria API 提供編譯時檢查
-2. **動態查詢**：根據條件靈活建構查詢
-3. **自動分頁**：自動處理分頁邏輯和計數
-4. **效能優化**：支援索引、快取和查詢優化
-5. **易於維護**：結構化的查詢建構方式
+| 畫面需求 | 用 | 代價 |
+|---|---|---|
+| 顯示總筆數與頁碼，可以跳頁 | `Page<T>` | 每次多一條 `COUNT(*)`；查詢複雜時用 `countQuery` 只留計數需要的條件 |
+| 「載入更多」或無限捲動，不需要總數 | `Slice<T>` | 沒有 `COUNT(*)`，但仍用 OFFSET，深分頁一樣慢 |
+| 會翻到很深的頁 | Keyset | 不能跳頁；排序鍵要有索引 |
 
-### 最佳實踐
+另外三條規則：
 
-1. **合理設定分頁大小**：避免過大的頁面大小
-2. **建立適當索引**：為查詢條件和排序欄位建立索引
-3. **使用投影查詢**：只查詢需要的欄位
-4. **快取熱門查詢**：快取頻繁查詢的結果
-5. **驗證輸入參數**：防止 SQL 注入和無效查詢
-6. **監控查詢效能**：定期檢查慢查詢
-7. **使用連線池**：合理配置資料庫連線池
+- 對集合 `JOIN FETCH` 再加上 `Pageable`，Hibernate 會載入全部資料後在記憶體裡分頁（警告 HHH90003004）。先分頁查 id，再用 id 載入，見 [JPA N+1 偵測與解法](/post/database/jpa-n-plus-1/#陷阱entitygraph--pageable--記憶體分頁)
+- 分頁大小要設上限（前面的 `setMaxPageSize(100)`），不然一個 `size=100000` 的請求就能把整張表讀出來
+- 動態條件用 `Specification` 組合，條件是空值時就不要加進去
 
 ### 常用模式速查
 
@@ -1758,13 +1754,11 @@ Sort.by(Sort.Order.desc("field1"), Sort.Order.asc("field2"))
 Page<UserDto> findUserDtos(Pageable pageable);
 ```
 
-Spring Data JPA 的 Pageable 和 Specification 提供了強大而靈活的分頁查詢功能，正確使用能夠大幅提升應用程式的查詢效能和使用者體驗。記住：理解底層的 SQL 生成機制有助於寫出更高效的查詢代碼。
-
 ## 參考資料
 
 - [Spring Data JPA 官方文件](https://spring.io/projects/spring-data-jpa)
-- [JPA Criteria API 規範](https://docs.oracle.com/javaee/7/tutorial/persistence-criteria.htm)
-- [Spring Data Web Support](https://docs.spring.io/spring-data/commons/docs/current/reference/html/#core.web)
+- [Jakarta Persistence 規格](https://jakarta.ee/specifications/persistence/)（Criteria API 屬於這份規格）
+- [Spring Data Web Support](https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web)（`Pageable` 參數解析與 `PageableHandlerMethodArgumentResolver`）
 - [Hibernate Performance Guide](https://hibernate.org/orm/documentation/)
 - [Database Indexing Best Practices](https://use-the-index-luke.com/)
 - 延伸閱讀：[Index 與 B+Tree](/post/systemdesign/index-btree/)（Keyset 分頁背後的索引原理）、[交易與隔離等級](/post/systemdesign/transaction-isolation/)（`@Transactional` 的交易邊界）

@@ -10,7 +10,7 @@ tags: ["System Design", "Geohash", "Geospatial", "Redis", "MySQL", "Security", "
 
 > **System Design 系列** Part 3-8｜上一篇：[全文搜尋與倒排索引](/post/systemdesign/full-text-search/)｜下一篇：[Replication 與 Replication Lag](/post/systemdesign/replication-lag/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 3-7 全文搜尋與倒排索引](/post/systemdesign/full-text-search/)、[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)。
+> 建議先讀：[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)、[Part 3-7 全文搜尋與倒排索引](/post/systemdesign/full-text-search/)。
 
 ## 情境與問題
 

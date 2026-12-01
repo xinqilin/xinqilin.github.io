@@ -10,7 +10,7 @@ tags: ["AI Agent", "Evaluation", "Observability", "Spring AI", "Agentic Design P
 
 > **Agent 系列** Part 5-4｜上一篇：[護欄與安全](/post/agent/guardrails/)｜下一篇：[成本與資源](/post/agent/cost-resources/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 5-3 護欄與安全](/post/agent/guardrails/)、[Part 5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[Part 1-1 工具使用](/post/agent/tool-use/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-1 工具使用](/post/agent/tool-use/)、[Part 5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[Part 5-3 護欄與安全](/post/agent/guardrails/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

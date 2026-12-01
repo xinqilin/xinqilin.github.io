@@ -10,7 +10,7 @@ tags: ["System Design", "Capacity Planning", "Back-of-the-envelope", "Estimation
 
 > **System Design 系列** Part 1-3｜上一篇：[Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)｜下一篇：[垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)、[Part 1-1 一個 HTTP Request 的旅程](/post/systemdesign/request-lifecycle/)。
+> 建議先讀：[Part 1-1 一個 HTTP Request 的旅程](/post/systemdesign/request-lifecycle/)、[Part 1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
 
 ## 情境與問題
 

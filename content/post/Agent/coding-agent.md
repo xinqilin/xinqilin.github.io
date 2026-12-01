@@ -10,7 +10,7 @@ tags: ["AI Agent", "Coding Agent", "Claude Code", "Agentic Design Patterns", "Ha
 
 > **Agent 系列** Part 6-1｜上一篇：[成本與資源](/post/agent/cost-resources/)｜下一篇：[設計 on-call 事故助手](/post/agent/oncall-assistant-design/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 5-5 成本與資源](/post/agent/cost-resources/)、[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Part 5-3 護欄與安全](/post/agent/guardrails/)。範例程式依 ArchUnit 與 Claude Code 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Part 5-3 護欄與安全](/post/agent/guardrails/)。故事接在 [Part 5-5 成本與資源](/post/agent/cost-resources/) 之後，只看概念可以略過。範例程式依 ArchUnit 與 Claude Code 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

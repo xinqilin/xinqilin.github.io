@@ -10,7 +10,7 @@ tags: ["AI Agent", "System Design", "On-call", "Spring AI", "Agentic Design Patt
 
 > **Agent 系列** Part 6-2｜上一篇：[拆解 coding agent](/post/agent/coding-agent/)｜系列最終篇｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 6-1 拆解 coding agent](/post/agent/coding-agent/)、[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[Part 5-3 護欄與安全](/post/agent/guardrails/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 5-3 護欄與安全](/post/agent/guardrails/)、[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[Part 6-1 拆解 coding agent](/post/agent/coding-agent/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -251,4 +251,5 @@ class DayOneRulesTest {
 - OWASP, ASI03: Identity and Privilege Abuse（OWASP Top 10 for Agentic Applications 2026）：<https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/>
 - MCP Specification 2026-07-28 — Tools（`tools/list` 可依授權而不同）：<https://modelcontextprotocol.io/specification/2026-07-28/server/tools>
 - Claude Code Docs — Best practices（決定性與非決定性的指令）：<https://code.claude.com/docs/en/best-practices>
+- 延伸閱讀：助手處理的這些事故，系統這一側的基礎在 System Design 系列的 Part 6 可靠性：[6-1 備援與故障轉移](/post/systemdesign/redundancy-failover-dr/)、[6-2 Timeout 與 Retry](/post/systemdesign/timeout-retry-backoff/)、[6-3 Circuit Breaker](/post/systemdesign/circuit-breaker-bulkhead/)、[6-4 Rate Limiting](/post/systemdesign/rate-limiting/)、[6-5 Observability](/post/systemdesign/observability/)
 - 延伸閱讀：Antonio Gulli、Mauro Sauco，《Agentic Design Patterns》，繁體中文版整理：<https://github.com/poychang/Agentic-Design-Patterns/tree/main/zh-TW>

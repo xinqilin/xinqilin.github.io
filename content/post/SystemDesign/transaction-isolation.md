@@ -9,8 +9,6 @@ tags: ["System Design", "Transaction", "Isolation Level", "MVCC", "MySQL", "Post
 ---
 
 > **System Design 系列** Part 3-4｜上一篇：[B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)｜下一篇：[檔案與物件儲存](/post/systemdesign/object-storage/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
->
-> 建議先讀：[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)、[Part 2-3 Cache 深入](/post/systemdesign/caching/)、[Part 2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)。
 
 ## 情境與問題
 
@@ -333,9 +331,9 @@ lost update 就是這樣發生的：判斷依據來自快照（舊值），寫�
 
 | 異常 | 報名系統裡的樣子 |
 |---|---|
-| Dirty read | 讀到別人還沒 commit、後來被 rollback 的名額 |
-| Non-repeatable read | 同一個交易讀了兩次剩餘名額，數字不一樣 |
-| Phantom | 同一個交易查了兩次「會員 7 上午場的報名」，第二次多出一筆 |
+| Dirty read（髒讀） | 讀到別人還沒 commit、後來被 rollback 的名額 |
+| Non-repeatable read（不可重複讀） | 同一個交易讀了兩次剩餘名額，數字不一樣 |
+| Phantom（幻讀） | 同一個交易查了兩次「會員 7 上午場的報名」，第二次多出一筆 |
 | Lost update | 兩個交易都讀到剩 1 個，各自寫回 0，其中一次扣減消失 |
 | Write skew | 兩個交易各自確認「會員 7 上午場沒有報名」，分別新增**不同**講座的報名，合起來違反規則 |
 
@@ -743,7 +741,7 @@ Facade 被呼叫時不在交易中；第 1 次嘗試讀到 `version=0`，在它�
 
 ### 5. 副作用放到 commit 之後
 
-確認信不能在交易裡寄。交易可能在寄信之後 rollback（使用者收到確認信，報名卻不存在），也可能被重試（收到兩封）。用 `@TransactionalEventListener` 在 commit 之後才寄，做法見 [Cache 篇](/post/systemdesign/caching/)；要保證「commit 了就一定寄得出去」，則需要 Part 7 的 Outbox。
+確認信不能在交易裡寄。交易可能在寄信之後 rollback（使用者收到確認信，報名卻不存在），也可能被重試（收到兩封）。用 `@TransactionalEventListener` 在 commit 之後才寄，做法見 [Cache 篇](/post/systemdesign/caching/)；要保證「commit 了就一定寄得出去」，則需要 [Part 7-3 Saga 與 Outbox](/post/systemdesign/saga-outbox/) 的 Outbox。
 
 ## 踩坑與 Gotchas
 

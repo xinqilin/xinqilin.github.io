@@ -3,7 +3,7 @@ title: "Memento — 備忘錄模式：不破壞封裝的快照與復原"
 author: Bill.Lin
 date: 2018-08-07T22:39:01+08:00
 draft: false
-tags: ["DesignPattern", "Behavioral", "Memento"]
+tags: ["Design Pattern", "Behavioral", "Memento"]
 description: "Memento 模式以快照記錄物件狀態，在不暴露內部結構的前提下支援 undo/redo，Java record 是現代的輕量實作。"
 categories: ["DesignPattern"]
 aliases:

@@ -9,8 +9,6 @@ tags: ["System Design", "Rate Limiting", "Token Bucket", "Redis", "Spring", "Sec
 ---
 
 > **System Design 系列** Part 6-4｜上一篇：[Circuit Breaker 與 Bulkhead](/post/systemdesign/circuit-breaker-bulkhead/)｜下一篇：[Observability](/post/systemdesign/observability/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
->
-> 建議先讀：[Part 6-3 Circuit Breaker 與 Bulkhead](/post/systemdesign/circuit-breaker-bulkhead/)、[Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)、[Part 5-1 REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)。
 
 ## 情境與問題
 

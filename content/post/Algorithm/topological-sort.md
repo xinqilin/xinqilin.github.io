@@ -3,7 +3,7 @@ title: "拓撲排序（Topological Sort）：Kahn 演算法、DFS 與環偵測"
 author: Bill.Lin
 date: 2021-12-26T12:53:14+08:00
 draft: false
-tags: ["Algorithm", "Graph", "TopologicalSort", "DFS", "BFS", "Java"]
+tags: ["Algorithm", "Graph", "Topological Sort", "DFS", "BFS", "Java"]
 description: "拓撲排序將有向無環圖（DAG）排成線性順序。本文實作 Kahn 演算法（BFS）與 DFS 兩種解法，說明如何偵測環，並以課程安排（LeetCode 207、210）與所有可能的菜譜（LeetCode 2115）示範應用。"
 categories: ["Algorithm"]
 aliases:
@@ -211,7 +211,7 @@ public boolean canFinish(int numCourses, int[][] prerequisites) {
 }
 ```
 
-**問題 210**：返回課程安排的順序。
+**問題 210**：回傳課程安排的順序。
 
 ```java
 public int[] findOrder(int numCourses, int[][] prerequisites) {

@@ -3,7 +3,7 @@ title: "Adapter — 轉接器模式：讓不相容的介面一起工作"
 author: Bill.Lin
 date: 2018-08-07T12:12:36+08:00
 draft: false
-tags: ["DesignPattern", "Structural", "Adapter"]
+tags: ["Design Pattern", "Structural", "Adapter"]
 description: "Adapter 模式把不相容的介面轉成客戶端期望的介面，常用於整合第三方 SDK 與舊系統。附 Java 範例、InputStreamReader 與 HandlerAdapter 案例，以及用 lambda 充當輕量轉接。"
 categories: ["DesignPattern"]
 aliases:

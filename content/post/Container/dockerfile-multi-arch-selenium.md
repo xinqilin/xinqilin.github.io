@@ -1,5 +1,5 @@
 ---
-title: "Selenium Grid Multi-Architecture Docker 映像建構"
+title: "Selenium 多架構 Docker 映像：用多階段 Dockerfile 分別建構 amd64 與 arm64 版本"
 author: "Bill.Lin"
 date: 2021-07-25T02:21:13+08:00
 draft: false

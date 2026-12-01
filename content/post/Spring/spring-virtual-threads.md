@@ -78,7 +78,7 @@ jcmd <pid> Thread.dump_to_file -format=json /tmp/threads.json
 | JDBC 查詢（blocking）| 大幅提升吞吐量，因 I/O 等待期間 carrier thread 不閒置 |
 | HTTP client（`RestClient`）| 同上 |
 | CPU 密集（矩陣運算、影像處理）| **無效甚至退化**，因 carrier thread 本來就在用，不存在「卸載」機會 |
-| Sleep / 純等待 | 可大量並發，記憶體佔用遠低於 platform threads |
+| Sleep / 純等待 | 可大量並行，記憶體佔用遠低於 platform threads |
 
 **經驗法則**：Virtual threads 解決的是「執行緒等待 I/O 時浪費 OS thread」的問題，不是加速 CPU 計算。
 
@@ -223,7 +223,7 @@ public class OrderService {
 | CPU 密集任務（FFT、影像壓縮）| 沒有 I/O 等待，無法「卸載」，反而增加調度開銷 |
 | 大量使用 `synchronized` 的第三方函式庫 | 容易 pinning，需等函式庫升級 |
 | native method 密集呼叫 | 同上 |
-| 需精確控制並發數的場景 | Virtual thread per task 模型不支援 bounded pool；用 Semaphore 限流 |
+| 需精確控制並行數的場景 | Virtual thread per task 模型不支援 bounded pool；用 Semaphore 限流 |
 
 ---
 

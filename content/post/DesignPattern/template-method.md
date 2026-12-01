@@ -3,8 +3,8 @@ title: "Template Method — 樣板方法模式：父類別固定流程，子類�
 author: Bill.Lin
 date: 2018-08-07T12:18:20+08:00
 draft: false
-tags: ["DesignPattern", "Behavioral", "TemplateMethod"]
-description: "模板方法模式在抽象父類別定義演算法骨架，子類別只覆寫特定步驟，體現好萊塢原則。附 Java 範例、HttpServlet 與 Spring AbstractBeanFactory 案例，以及用函式參數取代繼承的寫法。"
+tags: ["Design Pattern", "Behavioral", "Template Method"]
+description: "樣板方法模式在抽象父類別定義演算法骨架，子類別只覆寫特定步驟，體現好萊塢原則。附 Java 範例、HttpServlet 與 Spring AbstractBeanFactory 案例，以及用函式參數取代繼承的寫法。"
 categories: ["DesignPattern"]
 aliases:
   - /post/DesignPattern/TemplateMethod/
@@ -57,7 +57,7 @@ classDiagram
 // 資料匯出的通用骨架
 public abstract class DataExporter {
 
-    // 模板方法：final 保護流程
+    // 樣板方法：final 保護流程
     public final void export(String destination) {
         List<String> data = fetchData();
         List<String> processed = transform(data);
@@ -128,6 +128,8 @@ exporter.export("/tmp/output.csv");
 | 耦合 | 子類與父類強耦合 | Context 與 Strategy 弱耦合 |
 
 當繼承層次超過 2 層或步驟在執行期需要切換，改用 Strategy。
+
+第 5 節的 `JdbcTemplate` 落在兩者之間：骨架固定在框架裡，這點像 Template Method；步驟卻是以回呼傳進來，屬於組合，這點像 Strategy。所以它不是表格左欄那種「繼承父類、覆寫步驟」的寫法，而是第 7 節的函式回呼寫法。
 
 ## 7. 現代 Java 取代方案
 

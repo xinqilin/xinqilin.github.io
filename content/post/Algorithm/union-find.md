@@ -15,7 +15,7 @@ aliases:
 
 並查集（Union-Find）又稱為不相交集合（Disjoint Set），是一種用來處理不相交集合的合併和查詢問題的資料結構。它支援兩種主要操作：
 
-1. **Find**：查找元素所屬的集合（返回集合的代表元素）
+1. **Find**：查找元素所屬的集合（回傳集合的代表元素）
 2. **Union**：合併兩個不同的集合
 
 並查集在圖論演算法中應用廣泛，特別適用於解決連通性問題。
@@ -81,7 +81,7 @@ public class UnionFind {
         int rootX = find(x);
         int rootY = find(y);
         
-        // 如果已經在同一個集合中，返回 false
+        // 如果已經在同一個集合中，回傳 false
         if (rootX == rootY) {
             return false;
         }
@@ -372,7 +372,7 @@ class Solution {
 
 ### 4. 冗餘連接（LeetCode 684）
 
-**問題描述**：在無向圖中找到一條邊，移除它後圖將變成樹。如果有多個答案，返回最後出現在給定二維陣列中的邊。
+**問題描述**：在無向圖中找到一條邊，移除它後圖將變成樹。如果有多個答案，回傳最後出現在給定二維陣列中的邊。
 
 ```java
 class Solution {
@@ -449,7 +449,7 @@ class Solution {
 }
 ```
 
-## 高級應用
+## 進階應用
 
 ### 動態連通性問題
 
@@ -504,6 +504,14 @@ public class KruskalMST {
 2. **掌握優化技巧**：路徑壓縮和按秩/按大小合併
 3. **靈活應用**：根據問題特點選擇合適的實作方式
 4. **注意細節**：邊界條件處理和元素映射
+
+## 延伸閱讀
+
+同屬圖論的文章：
+
+- [最短路三兄弟：Dijkstra / Bellman-Ford / Floyd-Warshall](/post/algorithm/dijkstra-bellman-floyd/)：帶權重的最短路徑
+- [拓撲排序](/post/algorithm/topological-sort/)：有向圖的依賴順序與環偵測；無向圖的環則可以像本篇的 LeetCode 684 一樣用 Union-Find 偵測
+- [帳戶合併（Accounts Merge）](/post/algorithm/graph-account-merge/)：LeetCode 721 的完整解法，比較 Union-Find 與 DFS
 
 ## 參考資料
 

@@ -10,7 +10,7 @@ tags: ["System Design", "Timeout", "Retry", "Backoff", "Spring", "Security", "On
 
 > **System Design 系列** Part 6-2｜上一篇：[備援、故障轉移與災難復原](/post/systemdesign/redundancy-failover-dr/)｜下一篇：[Circuit Breaker 與 Bulkhead](/post/systemdesign/circuit-breaker-bulkhead/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)、[Part 5-2 Message Queue](/post/systemdesign/message-queue/)、[Part 5-1 REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)。
+> 建議先讀：[Part 5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)。
 
 ## 情境與問題
 

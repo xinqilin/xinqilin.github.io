@@ -3,7 +3,7 @@ title: "Kotlin lateinit 與 by lazy：延遲初始化的機制、差異與常見
 author: Bill.Lin
 date: 2021-08-05T21:07:54+08:00
 draft: false
-tags: ["Kotlin", "lateinit", "lazy", "Property Initialization", "Android", "Spring Boot", "Dependency Injection", "Performance", "Memory Management", "Best Practices", "Enterprise", "Thread Safety", "Reflection", "Testing"]
+tags: ["Kotlin", "lateinit", "lazy", "Property Initialization", "Android", "Spring Boot", "Dependency Injection", "Performance", "Memory Management", "Best Practices", "Enterprise", "Thread Safety", "Kotlin Reflection", "Testing"]
 description: "Kotlin lateinit 的延遲初始化機制、與 by lazy 的差異、在 Spring 注入與測試中的用法、型別限制，以及未初始化就存取等常見陷阱"
 categories: ["Java"]
 aliases:
@@ -71,7 +71,7 @@ class PropertyRules {
 #### 內部實現原理
 
 ```kotlin
-// Kotlin 編譯後的 Java 等效代碼
+// Kotlin 編譯後的 Java 等效程式碼
 public class UserService {
     private String name;
     
@@ -1072,7 +1072,7 @@ class LateinitPerformanceBenchmark {
 `lateinit` 是 Kotlin 中強大的延遲初始化機制，特別適用於：
 
 1. **依賴注入場景**：Spring Boot、Android 等框架的依賴注入
-2. **外部初始化**：需要在物件創建後由外部代碼初始化的屬性
+2. **外部初始化**：需要在物件創建後由外部程式碼初始化的屬性
 3. **測試場景**：Mock 物件和測試設置
 4. **條件初始化**：根據運行時條件決定是否初始化的屬性
 

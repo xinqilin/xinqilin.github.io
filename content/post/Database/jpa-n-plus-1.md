@@ -10,7 +10,7 @@ aliases:
   - /post/backend/jpa-n-plus-1/
 ---
 
-> 適用版本：Spring Boot 3 以上（Hibernate 6 以上）。分頁的完整寫法見 [Spring Data JPA Pageable 分頁查詢](/post/database/jpa-pagination/)。
+> 適用版本：Spring Boot 3 以上（Hibernate 6 以上）。分頁的完整寫法見 [Spring Data JPA Pageable 分頁](/post/database/jpa-pagination/)。
 
 ## 什麼是 N+1 問題
 
@@ -233,7 +233,7 @@ Slice<Order> findByUserId(Long userId, Pageable pageable);
 - 需要總頁數（pagination UI）→ 用 `Page`
 - 無限滾動 / 只需「是否有更多」→ 用 `Slice`，省掉 COUNT 查詢
 
-分頁的完整寫法（Specification、分頁 DTO、OFFSET 深分頁的效能問題與 Keyset 分頁）見 [Spring Data JPA Pageable 分頁查詢](/post/database/jpa-pagination/)；Keyset 分頁為什麼快，見 System Design 系列的 [Index 與 B+Tree](/post/systemdesign/index-btree/)。
+分頁的完整寫法（Specification、分頁 DTO、OFFSET 深分頁的效能問題與 Keyset 分頁）見 [Spring Data JPA Pageable 分頁](/post/database/jpa-pagination/)；Keyset 分頁為什麼快，見 System Design 系列的 [Index 與 B+Tree](/post/systemdesign/index-btree/)。
 
 ---
 

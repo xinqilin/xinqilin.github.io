@@ -3,7 +3,7 @@ title: "Interpreter — 直譯器模式：為語言定義文法並直譯"
 author: Bill.Lin
 date: 2018-08-07T22:38:42+08:00
 draft: false
-tags: ["DesignPattern", "Behavioral", "Interpreter"]
+tags: ["Design Pattern", "Behavioral", "Interpreter"]
 description: "Interpreter 模式為簡單語法定義 AST 與解釋邏輯，適合小型 DSL；複雜語法請改用 ANTLR 等解析器工具。"
 categories: ["DesignPattern"]
 aliases:

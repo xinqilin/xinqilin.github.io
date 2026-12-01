@@ -3,7 +3,7 @@ title: "Composite — 組合模式：用樹狀結構統一操作部分與整體"
 author: Bill.Lin
 date: 2018-08-07T12:15:31+08:00
 draft: false
-tags: ["DesignPattern", "Structural", "Composite"]
+tags: ["Design Pattern", "Structural", "Composite"]
 description: "Composite 模式讓客戶端用同一介面操作單一物件與組合物件，適合目錄、組織圖、UI 元件等樹狀結構。附 Java 範例、AWT 與 Spring Security 案例，以及 sealed interface 的現代寫法。"
 categories: ["DesignPattern"]
 aliases:

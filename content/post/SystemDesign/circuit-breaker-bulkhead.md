@@ -10,7 +10,7 @@ tags: ["System Design", "Circuit Breaker", "Bulkhead", "Resilience4j", "Spring",
 
 > **System Design 系列** Part 6-3｜上一篇：[Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)｜下一篇：[Rate Limiting](/post/systemdesign/rate-limiting/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)、[Part 5-2 Message Queue](/post/systemdesign/message-queue/)、[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)。
+> 建議先讀：[Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)。
 
 ## 情境與問題
 

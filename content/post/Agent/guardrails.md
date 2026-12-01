@@ -10,7 +10,7 @@ tags: ["AI Agent", "Guardrails", "Prompt Injection", "Security", "Agentic Design
 
 > **Agent 系列** Part 5-3｜上一篇：[Human-in-the-loop](/post/agent/human-in-the-loop/)｜下一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[Part 2-3 平行化](/post/agent/parallelization/)、[Part 1-1 工具使用](/post/agent/tool-use/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-1 工具使用](/post/agent/tool-use/)、[Part 2-3 平行化](/post/agent/parallelization/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -80,13 +80,13 @@ Meta 的〈Agents Rule of Two〉（2025-10-31）把它變成一條設計規則�
 | 層 | 擋什麼 | 做法 | 出處 |
 |---|---|---|---|
 | 架構 | 三種能力湊在一起 | 沒有任何一個 agent 同時具備 A、B、C；用測試強制 | 本篇 |
-| 工具 | 能力過大 | 任務導向的工具、範圍由程式決定、MCP 允許清單 | [1-1](/post/agent/tool-use/)、[4-1](/post/agent/multi-agent/)、[4-2](/post/agent/mcp/) |
-| 輸入 | 指令混在資料裡 | 標示不可信的內容；規則加模型的注入檢查 | 本篇、[2-3](/post/agent/parallelization/) |
-| 記憶 | 污染跨越事故 | 記憶與教訓要有來源與核准 | [1-3](/post/agent/context-memory/)、[3-4](/post/agent/learning-exploration/) |
-| 動作 | 改變正式環境 | 人工核准，卡片由程式產生 | [5-2](/post/agent/human-in-the-loop/) |
-| 輸出 | 敏感資訊外洩 | 發送前檢查，失敗時擋下 | [5-1](/post/agent/exception-recovery/) |
-| 身分 | 冒充與越權 | 每個 agent 自己的身分與最小權限 | [4-1](/post/agent/multi-agent/)、[4-3](/post/agent/a2a/) |
-| 紀錄 | 事後查不到 | 時間線、委派、核准、工具呼叫都留紀錄 | [1-3](/post/agent/context-memory/) |
+| 工具 | 能力過大 | 任務導向的工具、範圍由程式決定、MCP 允許清單 | [1-1 工具使用](/post/agent/tool-use/)、[4-1 多代理協作](/post/agent/multi-agent/)、[4-2 MCP](/post/agent/mcp/) |
+| 輸入 | 指令混在資料裡 | 標示不可信的內容；規則加模型的注入檢查 | 本篇、[2-3 平行化](/post/agent/parallelization/) |
+| 記憶 | 污染跨越事故 | 記憶與教訓要有來源與核准 | [1-3 Context 與記憶](/post/agent/context-memory/)、[3-4 學習與探索](/post/agent/learning-exploration/) |
+| 動作 | 改變正式環境 | 人工核准，卡片由程式產生 | [5-2 Human-in-the-loop](/post/agent/human-in-the-loop/) |
+| 輸出 | 敏感資訊外洩 | 發送前檢查，失敗時擋下 | [5-1 例外處理與復原](/post/agent/exception-recovery/) |
+| 身分 | 冒充與越權 | 每個 agent 自己的身分與最小權限 | [4-1 多代理協作](/post/agent/multi-agent/)、[4-3 A2A](/post/agent/a2a/) |
+| 紀錄 | 事後查不到 | 時間線、委派、核准、工具呼叫都留紀錄 | [1-3 Context 與記憶](/post/agent/context-memory/) |
 
 OWASP 在 LLM01 列出的緩解措施，幾乎都能在這張表裡找到位置：限制模型的行為、最小權限（把功能交給程式而不是模型處理）、高風險動作要人核准、**區隔並標示外部內容**、定期做對抗測試。
 

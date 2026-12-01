@@ -783,7 +783,7 @@ public class TreeMapPerformanceAnalysis {
         System.out.println("HashMap memory usage: " + (afterMemory - beforeMemory) + " bytes");
     }
     
-    // 並發測試
+    // 並行測試
     private static void concurrencyTest() {
         TreeMap<Integer, String> treeMap = new TreeMap<>();
         ConcurrentSkipListMap<Integer, String> concurrentMap = new ConcurrentSkipListMap<>();
@@ -794,7 +794,7 @@ public class TreeMapPerformanceAnalysis {
             concurrentMap.put(i, "value" + i);
         }
         
-        // 並發讀取測試
+        // 並行讀取測試
         int threadCount = 4;
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
         
@@ -909,7 +909,7 @@ public class TreeMapOptimizationTips {
         // 或者使用 TIntIntMap 等原始類型映射
     }
     
-    // 4. 並發優化
+    // 4. 並行優化
     public static void concurrencyOptimization() {
         TreeMap<Integer, String> treeMap = new TreeMap<>();
         
@@ -1293,7 +1293,7 @@ TreeMap 是 Java 集合框架中功能強大的有序映射實現，基於紅黑
 2. **介面層次**：從 Map 到 SortedMap 再到 NavigableMap 的完整功能
 3. **實用方法**：豐富的範圍查詢、導航操作和視圖方法
 4. **企業應用**：時間序列資料、範圍查詢、任務調度等實際場景
-5. **效能優化**：比較器優化、批量操作、並發處理等最佳實踐
-6. **常見陷阱**：並發修改、比較器一致性、子映射使用等需要注意的問題
+5. **效能優化**：比較器優化、批量操作、並行處理等最佳實踐
+6. **常見陷阱**：並行修改、比較器一致性、子映射使用等需要注意的問題
 
 正確使用 TreeMap 可以在需要有序映射的場景中提供高效、可靠的解決方案，是 Java 開發者必須掌握的重要工具之一。

@@ -3,7 +3,7 @@ title: "Facade — 外觀模式：子系統的統一入口"
 author: Bill.Lin
 date: 2018-08-07T12:16:02+08:00
 draft: false
-tags: ["DesignPattern", "Structural", "Facade"]
+tags: ["Design Pattern", "Structural", "Facade"]
 description: "Facade 模式為複雜子系統提供簡化的統一介面，降低客戶端與子系統的耦合，Spring Service 層即其典型應用。"
 categories: ["DesignPattern"]
 aliases:

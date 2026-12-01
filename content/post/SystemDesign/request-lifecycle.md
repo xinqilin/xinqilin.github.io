@@ -22,7 +22,7 @@ B -> D: 查網域的 IP
 D --> B: IP 位址
   拿到 IP 才能開始連線。
 B -> S: SYN
-  TCP 三次握手。美西到台灣一個來回（RTT）約 150 ms，握手先花掉一個 RTT。
+  TCP 三向交握。美西到台灣一個來回（RTT）約 150 ms，握手先花掉一個 RTT。
 S --> B: SYN-ACK
   連線建立了，但 HTTPS 還要做 TLS 握手才能送資料。
 B -> S: TLS ClientHello
@@ -48,7 +48,7 @@ S --> B: 每支 300 ms，共 1,250 ms [danger]
 最直覺的模型是「Client → Server → DB」三站。這個模型漏掉了很多會花時間的地方：
 
 - **找到伺服器**：網域名稱要先透過 DNS 換成 IP
-- **建立連線**：TCP 三次握手、TLS 交換金鑰與驗證憑證
+- **建立連線**：TCP 三向交握、TLS 交換金鑰與驗證憑證
 - **排隊**：Load Balancer、Tomcat 的 thread pool、HikariCP 的連線池，滿了都要等
 - **傳輸**：response 很大時，受頻寬與 TCP 擁塞控制影響
 

@@ -322,6 +322,10 @@ echo 'null' | jq '. + 1'        # 1（null + 數字 = 數字）
 echo 'null' | jq '. + "str"'    # "str"
 ```
 
+## 延伸閱讀
+
+- [curl](/post/cli/curl/)：取得 API 回應，再用 `| jq` 處理，curl 那篇也說明了為什麼這時要加 `-sS`
+
 ## 參考資料
 
 - jq Manual（數字以 IEEE 754 double 運算，未經運算的字面值照原樣輸出）：<https://jqlang.org/manual/>

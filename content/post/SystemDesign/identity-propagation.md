@@ -10,7 +10,7 @@ tags: ["System Design", "Microservices", "mTLS", "Token Exchange", "Zero Trust",
 
 > **System Design 系列** Part 8-3｜上一篇：[授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)｜下一篇：[傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)、[Part 7-3 Saga 與 Outbox](/post/systemdesign/saga-outbox/)、[Part 7-2 Service Discovery](/post/systemdesign/service-discovery/)。
+> 建議先讀：[Part 7-2 Service Discovery](/post/systemdesign/service-discovery/)、[Part 8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)。
 
 ## 情境與問題
 

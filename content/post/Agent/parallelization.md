@@ -10,7 +10,7 @@ tags: ["AI Agent", "Parallelization", "Workflow", "Spring AI", "Agentic Design P
 
 > **Agent 系列** Part 2-3｜上一篇：[Routing](/post/agent/routing/)｜下一篇：[Reflection](/post/agent/reflection/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 2-2 Routing](/post/agent/routing/)、[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)。故事接在 [Part 2-2 Routing](/post/agent/routing/) 之後，只看概念可以略過。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

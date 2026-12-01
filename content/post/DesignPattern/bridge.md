@@ -3,7 +3,7 @@ title: "Bridge — 橋接模式：抽象與實作分離"
 author: Bill.Lin
 date: 2018-08-07T12:16:14+08:00
 draft: false
-tags: ["DesignPattern", "Structural", "Bridge"]
+tags: ["Design Pattern", "Structural", "Bridge"]
 description: "Bridge 模式將抽象層與實作層分離、以組合取代繼承，避免多維度繼承造成類別爆炸。附 Java 範例、JDBC 與 Spring PlatformTransactionManager 的實際案例，以及何時只需依賴反轉就足夠。"
 categories: ["DesignPattern"]
 aliases:
@@ -160,7 +160,7 @@ public class AlertService {
 }
 ```
 
-需要多個 RefinedAbstraction 共享行為（模板方法）時，才值得引入抽象類別的 Bridge 結構。
+需要多個 RefinedAbstraction 共享行為（樣板方法）時，才值得引入抽象類別的 Bridge 結構。
 
 ## 8. 參考資料
 

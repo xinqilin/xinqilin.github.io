@@ -10,7 +10,7 @@ tags: ["System Design", "Idempotency", "REST", "Spring", "Security"]
 
 > **System Design 系列** Part 5-4｜上一篇：[Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)｜下一篇：[即時更新](/post/systemdesign/realtime-updates/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)、[Part 5-2 Message Queue](/post/systemdesign/message-queue/)、[Part 5-1 REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)。
+> 建議先讀：[Part 5-1 REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)、[Part 5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)。
 
 ## 情境與問題
 

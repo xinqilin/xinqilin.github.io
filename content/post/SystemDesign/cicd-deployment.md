@@ -10,7 +10,7 @@ tags: ["System Design", "CI/CD", "Canary", "Feature Flag", "Supply Chain", "Secu
 
 > **System Design 系列** Part 10-2｜上一篇：[大規模系統的測試](/post/systemdesign/testing-at-scale/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 8-4 傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)、[Part 10-1 大規模系統的測試](/post/systemdesign/testing-at-scale/)、[Part 7-4 Batch 與 Stream](/post/systemdesign/batch-vs-stream/)。
+> 建議先讀：[Part 8-4 傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)、[Part 10-1 大規模系統的測試](/post/systemdesign/testing-at-scale/)。
 
 ## 情境與問題
 

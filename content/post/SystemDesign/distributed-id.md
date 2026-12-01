@@ -10,7 +10,7 @@ tags: ["System Design", "Distributed ID", "UUIDv7", "Snowflake", "Hibernate", "M
 
 > **System Design 系列** Part 4-4｜上一篇：[Consistent Hashing](/post/systemdesign/consistent-hashing/)｜下一篇：[CAP 與 PACELC](/post/systemdesign/cap-pacelc/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 4-2 Sharding](/post/systemdesign/sharding/)、[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)。
+> 建議先讀：[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)、[Part 4-2 Sharding](/post/systemdesign/sharding/)。
 
 ## 情境與問題
 

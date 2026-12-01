@@ -9,8 +9,6 @@ tags: ["System Design", "News Feed", "Redis", "Kafka", "Fan-out", "Security"]
 ---
 
 > **System Design 系列** Part 9-2｜上一篇：[URL Shortener](/post/systemdesign/url-shortener/)｜下一篇：[聊天系統](/post/systemdesign/chat-system/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
->
-> 建議先讀：[Part 8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)、[Part 8-5 濫用防護](/post/systemdesign/abuse-prevention/)、[Part 8-1 身分驗證](/post/systemdesign/authentication-session-token-oidc/)。
 
 ## 情境與問題
 

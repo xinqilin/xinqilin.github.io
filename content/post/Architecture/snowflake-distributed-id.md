@@ -2514,7 +2514,7 @@ public class EnhancedSnowflakeMetrics implements SnowflakeMetrics {
     private final Counter failureCounter;
     private final Timer generationTimer;
     
-    // 高級度量
+    // 進階度量
     private final Gauge currentQpsGauge;
     private final Counter clockBackwardsCounter;
     private final Timer clockBackwardsRecoveryTimer;

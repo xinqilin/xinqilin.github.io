@@ -3,7 +3,7 @@ title: "Chain of Responsibility — 責任鏈模式：讓多個物件有機會�
 author: Bill.Lin
 date: 2018-08-07T22:37:08+08:00
 draft: false
-tags: ["DesignPattern", "Behavioral", "ChainOfResponsibility"]
+tags: ["Design Pattern", "Behavioral", "Chain of Responsibility"]
 description: "責任鏈模式讓請求沿處理者鏈傳遞，每個處理者自行決定處理或往下傳，避免發送者與接收者耦合。附 Java 範例、Servlet Filter、Spring 攔截器與 ClassLoader 案例，以及用函式組合取代繼承式鏈。"
 categories: ["DesignPattern"]
 aliases:

@@ -11,6 +11,8 @@ tags: ["System Design", "Cache", "Redis", "Caffeine", "Spring Cache", "Cache Sta
 > **System Design 系列** Part 2-3｜上一篇：[Load Balancing 深入](/post/systemdesign/load-balancing/)｜下一篇：[CDN 與 HTTP 快取](/post/systemdesign/cdn/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
 > 建議先讀：[Part 2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)。
+>
+> 版本：這篇的 Java 範例以 Spring Boot 3.x、Spring Data Redis 3.2 以上為準，和系列其他篇的 Spring Boot 4.1 不同；Boot 4 不同的地方在文中標出。
 
 ## 情境與問題
 

@@ -10,7 +10,7 @@ tags: ["System Design", "Bot Protection", "Fraud Prevention", "Rate Limiting", "
 
 > **System Design 系列** Part 8-5｜上一篇：[傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)｜下一篇：[URL Shortener 短網址服務](/post/systemdesign/url-shortener/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 6-4 Rate Limiting](/post/systemdesign/rate-limiting/)、[Part 8-4 傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)、[Part 8-1 身分驗證](/post/systemdesign/authentication-session-token-oidc/)。
+> 建議先讀：[Part 6-4 Rate Limiting](/post/systemdesign/rate-limiting/)。
 
 ## 情境與問題
 

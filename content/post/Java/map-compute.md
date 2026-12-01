@@ -72,25 +72,25 @@ public class MapComputeExample {
 ```java
 /**
  * putIfAbsent: 僅在 Key 不存在時插入值
- * 返回值：Key 存在時返回現有值，不存在時返回 null（插入後）
+ * 回傳值：Key 存在時回傳現有值，不存在時回傳 null（插入後）
  */
 public static void demonstratePutIfAbsent(Map<String, Integer> map) {
     System.out.println("\n=== putIfAbsent 示範 ===");
     
-    // Case 1: Key 已存在 - 不插入，返回現有值
+    // Case 1: Key 已存在 - 不插入，回傳現有值
     Integer result1 = map.putIfAbsent("apple", 99);
-    System.out.println("putIfAbsent('apple', 99) 返回: " + result1); // 5
+    System.out.println("putIfAbsent('apple', 99) 回傳: " + result1); // 5
     System.out.println("map 內容: " + map); // apple 仍為 5
     
-    // Case 2: Key 不存在 - 插入新值，返回 null
+    // Case 2: Key 不存在 - 插入新值，回傳 null
     Integer result2 = map.putIfAbsent("orange", 8);
-    System.out.println("putIfAbsent('orange', 8) 返回: " + result2); // null
+    System.out.println("putIfAbsent('orange', 8) 回傳: " + result2); // null
     System.out.println("map 內容: " + map); // 新增了 orange=8
     
     // Case 3: Value 為 null 的情況
     map.put("grape", null);
     Integer result3 = map.putIfAbsent("grape", 15);
-    System.out.println("putIfAbsent('grape', 15) 返回: " + result3); // null
+    System.out.println("putIfAbsent('grape', 15) 回傳: " + result3); // null
     System.out.println("map 內容: " + map); // grape 被設為 15
 }
 ```
@@ -166,7 +166,7 @@ public static void demonstrateCompute(Map<String, Integer> map) {
     
     // Case 1: Key 存在 - 基於現有值計算
     Integer result1 = map.compute("apple", (key, value) -> value + 10);
-    System.out.println("compute('apple', v -> v + 10) 返回: " + result1); // 15
+    System.out.println("compute('apple', v -> v + 10) 回傳: " + result1); // 15
     System.out.println("map 內容: " + map);
     
     // Case 2: Key 不存在 - value 為 null
@@ -174,13 +174,13 @@ public static void demonstrateCompute(Map<String, Integer> map) {
         System.out.println("計算 " + key + ", 當前值: " + value);
         return value == null ? 1 : value + 1;
     });
-    System.out.println("compute('orange', ...) 返回: " + result2); // 1
+    System.out.println("compute('orange', ...) 回傳: " + result2); // 1
     
     // Case 3: 計算結果為 null - 移除該 Key
     Integer result3 = map.compute("cherry", (key, value) -> {
-        return value < 5 ? null : value; // cherry=3 < 5，返回 null
+        return value < 5 ? null : value; // cherry=3 < 5，回傳 null
     });
-    System.out.println("compute('cherry', ...) 返回: " + result3); // null
+    System.out.println("compute('cherry', ...) 回傳: " + result3); // null
     System.out.println("map 內容: " + map); // cherry 被移除
 }
 ```
@@ -270,23 +270,23 @@ public class ComputeAdvancedExample {
 public static void demonstrateComputeIfAbsent(Map<String, Integer> map) {
     System.out.println("\n=== computeIfAbsent 示範 ===");
     
-    // Case 1: Key 存在 - 不執行計算，返回現有值
+    // Case 1: Key 存在 - 不執行計算，回傳現有值
     Integer result1 = map.computeIfAbsent("apple", key -> {
         System.out.println("為 " + key + " 執行計算"); // 不會列印
         return 999;
     });
-    System.out.println("computeIfAbsent('apple', ...) 返回: " + result1); // 5
+    System.out.println("computeIfAbsent('apple', ...) 回傳: " + result1); // 5
     
     // Case 2: Key 不存在 - 執行計算並插入
     Integer result2 = map.computeIfAbsent("orange", key -> {
         System.out.println("為 " + key + " 執行計算"); // 會列印
         return key.length() * 10; // 基於 key 計算值
     });
-    System.out.println("computeIfAbsent('orange', ...) 返回: " + result2); // 60
+    System.out.println("computeIfAbsent('orange', ...) 回傳: " + result2); // 60
     
     // Case 3: 計算結果為 null - 不插入
     Integer result3 = map.computeIfAbsent("grape", key -> null);
-    System.out.println("computeIfAbsent('grape', -> null) 返回: " + result3); // null
+    System.out.println("computeIfAbsent('grape', -> null) 回傳: " + result3); // null
     System.out.println("map 內容: " + map); // grape 不會被插入
 }
 ```
@@ -425,14 +425,14 @@ public static void demonstrateComputeIfPresent(Map<String, Integer> map) {
         System.out.println("為 " + key + " 執行計算，當前值: " + value);
         return value * 2;
     });
-    System.out.println("computeIfPresent('apple', v -> v * 2) 返回: " + result1); // 10
+    System.out.println("computeIfPresent('apple', v -> v * 2) 回傳: " + result1); // 10
     
     // Case 2: Key 不存在 - 不執行計算
     Integer result2 = map.computeIfPresent("orange", (key, value) -> {
         System.out.println("這行不會執行");
         return 999;
     });
-    System.out.println("computeIfPresent('orange', ...) 返回: " + result2); // null
+    System.out.println("computeIfPresent('orange', ...) 回傳: " + result2); // null
     
     // Case 3: Key 存在但值為 null - 不執行計算
     map.put("grape", null);
@@ -440,13 +440,13 @@ public static void demonstrateComputeIfPresent(Map<String, Integer> map) {
         System.out.println("這行也不會執行");
         return 123;
     });
-    System.out.println("computeIfPresent('grape', ...) 返回: " + result3); // null
+    System.out.println("computeIfPresent('grape', ...) 回傳: " + result3); // null
     
     // Case 4: 計算結果為 null - 移除該 Key
     Integer result4 = map.computeIfPresent("banana", (key, value) -> {
-        return value > 15 ? null : value + 5; // banana=10 <= 15，返回 15
+        return value > 15 ? null : value + 5; // banana=10 <= 15，回傳 15
     });
-    System.out.println("computeIfPresent('banana', ...) 返回: " + result4); // 15
+    System.out.println("computeIfPresent('banana', ...) 回傳: " + result4); // 15
     System.out.println("map 內容: " + map);
 }
 ```
@@ -589,34 +589,34 @@ public static void demonstrateMerge(Map<String, Integer> map) {
         System.out.println("合併 apple: " + oldValue + " + " + newValue);
         return oldValue + newValue;
     });
-    System.out.println("merge('apple', 20, sum) 返回: " + result1); // 25
+    System.out.println("merge('apple', 20, sum) 回傳: " + result1); // 25
     
     // Case 2: Key 不存在 - 直接使用新值
     Integer result2 = map.merge("orange", 15, (oldValue, newValue) -> {
         System.out.println("這行不會執行，因為 orange 不存在");
         return oldValue + newValue;
     });
-    System.out.println("merge('orange', 15, sum) 返回: " + result2); // 15
+    System.out.println("merge('orange', 15, sum) 回傳: " + result2); // 15
     
     // Case 3: 合併結果為 null - 移除該 Key
     Integer result3 = map.merge("banana", 5, (oldValue, newValue) -> {
         return oldValue == newValue ? null : oldValue + newValue;
     });
-    System.out.println("merge('banana', 5, ...) 返回: " + result3); // null（banana=10 != 5）
+    System.out.println("merge('banana', 5, ...) 回傳: " + result3); // null（banana=10 != 5）
     System.out.println("map 內容: " + map);
     
     // Case 4: 值為 null 的情況
     map.put("grape", null);
     Integer result4 = map.merge("grape", 30, Integer::sum);
-    System.out.println("merge('grape', 30, sum) 返回: " + result4); // 30
+    System.out.println("merge('grape', 30, sum) 回傳: " + result4); // 30
 }
 ```
 
-### 2. 高級合併應用
+### 2. 進階合併應用
 
 ```java
 /**
- * 高級合併應用：資料聚合和統計分析
+ * 進階合併應用：資料聚合和統計分析
  */
 public class AdvancedMergeExample {
     
@@ -770,7 +770,7 @@ public class ThreadSafeComputeExample {
     }
     
     /**
-     * 並發測試
+     * 並行測試
      */
     public static void testConcurrency() throws InterruptedException {
         ThreadSafeComputeExample example = new ThreadSafeComputeExample();
@@ -831,11 +831,11 @@ public class ThreadSafeComputeExample {
 }
 ```
 
-### 2. 高效能並發應用
+### 2. 高效能並行應用
 
 ```java
 /**
- * 高效能並發統計系統
+ * 高效能並行統計系統
  */
 public class HighPerformanceStats {
     
@@ -1536,7 +1536,7 @@ public class CommonPitfalls {
                 return value == null ? 1 : value + 1;
             } catch (Exception e) {
                 System.err.println("內部處理異常: " + e.getMessage());
-                return value; // 返回原值或預設值
+                return value; // 回傳原值或預設值
             }
         });
         
@@ -1584,7 +1584,7 @@ Java Map 的計算方法為開發者提供了強大的工具來進行高效的�
 
 ### 方法特性總結
 
-| 方法 | 適用場景 | 執行條件 | 返回值 |
+| 方法 | 適用場景 | 執行條件 | 回傳值 |
 |------|----------|----------|--------|
 | putIfAbsent | 條件式插入 | Key 不存在 | 現有值或 null |
 | compute | 無條件計算 | 總是執行 | 計算結果 |

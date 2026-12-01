@@ -18,7 +18,7 @@ aliases:
 2. MySQL 認證協議（握手、登入封包）
 3. SSL 協商（若啟用）
 
-單次耗時 ~5–30ms，在高並發場景下，每個請求都新建連線會讓延遲成為瓶頸。連線池預先建立固定數量的連線並重複使用，消除這段開銷。
+單次耗時 ~5–30ms，在高併發場景下，每個請求都新建連線會讓延遲成為瓶頸。連線池預先建立固定數量的連線並重複使用，消除這段開銷。
 
 另一個角度：**MySQL Server 端的連線數有上限**（`max_connections`，預設 151）。連線池讓多個應用執行緒共享少量資料庫連線。
 
@@ -91,7 +91,7 @@ maximumPoolSize = (core_count * 2) + effective_spindle_count
 - `core_count`：CPU 實體核心數
 - `effective_spindle_count`：機械硬碟磁頭數（SSD 填 1）
 
-**範例**：8 核 CPU + SSD → `(8 * 2) + 1 = 17`，向下取整到 10–15 是常見選擇。
+**範例**：8 核 CPU + SSD → `(8 * 2) + 1 = 17`，再依實測下修到 10–15 是常見選擇。
 
 這個公式估的是資料庫端能有效處理的並行數。應用端實際需要幾條連線，可以用 Little's Law（同時在用的連線數 = 每秒交易數 × 每筆交易持有連線的時間）反推，推算方式見 System Design 系列的 [Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
 
@@ -106,7 +106,7 @@ maximumPoolSize = (core_count * 2) + effective_spindle_count
 | 場景 | 建議 maximumPoolSize |
 |------|---------------------|
 | Web API（8 核 SSD）| 10–17 |
-| 批次作業（高並發 worker）| 依 worker 數量，通常 20–50 |
+| 批次作業（高併發 worker）| 依 worker 數量，通常 20–50 |
 | 報表系統（長時間查詢）| 5–10（避免佔滿 DB 連線） |
 | 微服務（多個 Pod）| 每個 Pod 小池，總和不超過 DB max_connections × 0.8 |
 
@@ -255,7 +255,7 @@ curl -s http://localhost:8080/actuator/metrics/hikaricp.connections.pending | jq
 | 場景 | maxPoolSize | minIdle | connTimeout | maxLifetime |
 |------|-------------|---------|-------------|-------------|
 | Spring MVC Web（8 核）| 10 | 5 | 30s | 30min |
-| 批次作業（高並發）| 30 | 10 | 60s | 30min |
+| 批次作業（高併發）| 30 | 10 | 60s | 30min |
 | 報表系統（長查詢）| 5 | 2 | 60s | 30min |
 | 雲端 MySQL（wait_timeout=5min）| 10 | 5 | 30s | **4min** |
 

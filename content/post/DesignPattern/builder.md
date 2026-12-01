@@ -3,7 +3,7 @@ title: "Builder — 建造者模式：分離複雜物件的建構與表示"
 author: Bill.Lin
 date: 2018-08-07T02:16:32+08:00
 draft: false
-tags: ["DesignPattern", "Creational", "Builder"]
+tags: ["Design Pattern", "Creational", "Builder"]
 description: "GoF Builder 模式：用流式介面解決 telescoping constructor 問題，比較 Lombok @Builder 底層實作與 Java Records 的適用邊界"
 categories: ["DesignPattern"]
 aliases:

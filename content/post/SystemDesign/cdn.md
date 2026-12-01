@@ -10,7 +10,7 @@ tags: ["System Design", "CDN", "HTTP Caching", "Cache-Control", "ETag", "Web Sec
 
 > **System Design 系列** Part 2-4｜上一篇：[Cache 深入](/post/systemdesign/caching/)｜下一篇：[SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 2-3 Cache 深入](/post/systemdesign/caching/)、[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)、[Part 1-3 Napkin Math 容量估算](/post/systemdesign/napkin-math/)。
+> 建議先讀：[Part 2-3 Cache 深入](/post/systemdesign/caching/)。
 
 ## 情境與問題
 

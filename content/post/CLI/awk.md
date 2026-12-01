@@ -972,7 +972,7 @@ awk 'function f(x) {return x*x} {print f($1)}' file.txt  # 自訂函數
 
 # 專家階段
 awk '/start/,/end/ {if(/important/) print}' file.txt  # 複雜模式
-awk 'BEGIN{PROCINFO["sorted_in"]="@val_num_desc"} ...'  # 高級特性
+awk 'BEGIN{PROCINFO["sorted_in"]="@val_num_desc"} ...'  # 進階特性
 ```
 
 AWK 是文本處理和資料分析的強大工具，掌握其核心概念和常用技巧，能夠大幅提升資料處理的效率和準確性。記住：AWK 的核心在於模式-動作程式設計思維，善用這個特性能夠解決複雜的文本處理問題。

@@ -3,7 +3,7 @@ title: "Strategy — 策略模式：封裝演算法，讓它們可以互換"
 author: Bill.Lin
 date: 2018-08-07T22:37:39+08:00
 draft: false
-tags: ["DesignPattern", "Behavioral", "Strategy"]
+tags: ["Design Pattern", "Behavioral", "Strategy"]
 description: "策略模式：定義一族可互換的演算法並各自封裝，讓演算法的變化獨立於使用它的客戶端，現代 Java 以 lambda 直接實現。"
 categories: ["DesignPattern"]
 aliases:
@@ -152,5 +152,5 @@ Comparator<String> comp = Comparator.comparingInt(String::length)
 
 - GoF *Design Patterns* (1994), ch.5 Strategy
 - Effective Java 3rd ed., Item 42 — Prefer lambdas to anonymous classes
-- Spring Framework Docs — [Transaction Management](https://docs.spring.io/spring-framework/docs/current/reference/html/data-access.html#transaction)
+- Spring Framework Docs — [Transaction Management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
 - Spring Framework Docs — [Resources](https://docs.spring.io/spring-framework/reference/core/resources.html)（`Resource` 的內建實作，以及 `ResourceLoader` 依前綴選擇實作）

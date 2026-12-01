@@ -10,7 +10,7 @@ tags: ["AI Agent", "Human-in-the-loop", "Tool Confirmation", "Spring AI", "Agent
 
 > **Agent 系列** Part 5-2｜上一篇：[例外處理與復原](/post/agent/exception-recovery/)｜下一篇：[護欄與安全](/post/agent/guardrails/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 5-1 例外處理與復原](/post/agent/exception-recovery/)、[Part 1-3 Context 與記憶](/post/agent/context-memory/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-3 Context 與記憶](/post/agent/context-memory/)、[Part 5-1 例外處理與復原](/post/agent/exception-recovery/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

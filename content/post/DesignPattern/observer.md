@@ -3,7 +3,7 @@ title: "Observer — 觀察者模式：一對多的狀態變更通知"
 author: Bill.Lin
 date: 2018-08-07T22:37:21+08:00
 draft: false
-tags: ["DesignPattern", "Behavioral", "Observer"]
+tags: ["Design Pattern", "Behavioral", "Observer"]
 description: "Observer 模式定義一對多依賴關係，Subject 狀態變更時自動通知所有訂閱者；Spring @EventListener 是現代首選實作。"
 categories: ["DesignPattern"]
 aliases:

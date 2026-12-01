@@ -10,7 +10,7 @@ tags: ["System Design", "Microservices", "Modular Monolith", "Spring Modulith", 
 
 > **System Design 系列** Part 7-1｜上一篇：[Observability](/post/systemdesign/observability/)｜下一篇：[Service Discovery](/post/systemdesign/service-discovery/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 6-5 Observability](/post/systemdesign/observability/)、[Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)、[Part 5-5 即時更新](/post/systemdesign/realtime-updates/)。
+> 建議先讀：[Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)。
 
 ## 情境與問題
 

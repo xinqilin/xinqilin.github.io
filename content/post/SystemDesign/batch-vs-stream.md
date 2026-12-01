@@ -10,7 +10,7 @@ tags: ["System Design", "Batch Processing", "Stream Processing", "Spring Batch",
 
 > **System Design 系列** Part 7-4｜上一篇：[Saga 與 Outbox](/post/systemdesign/saga-outbox/)｜下一篇：[身分驗證](/post/systemdesign/authentication-session-token-oidc/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)、[Part 6-5 Observability](/post/systemdesign/observability/)、[Part 5-5 即時更新](/post/systemdesign/realtime-updates/)。
+> 建議先讀：[Part 5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)。
 
 ## 情境與問題
 

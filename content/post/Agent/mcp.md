@@ -10,7 +10,7 @@ tags: ["AI Agent", "MCP", "Spring AI", "Agentic Design Patterns"]
 
 > **Agent 系列** Part 4-2｜上一篇：[多代理協作](/post/agent/multi-agent/)｜下一篇：[A2A](/post/agent/a2a/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 1-1 工具使用](/post/agent/tool-use/)。範例程式依 Spring AI 2.1 與 MCP 規格 2026-07-28 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-1 工具使用](/post/agent/tool-use/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)。範例程式依 Spring AI 2.1 與 MCP 規格 2026-07-28 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

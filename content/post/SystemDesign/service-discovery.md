@@ -10,7 +10,7 @@ tags: ["System Design", "Service Discovery", "Kubernetes", "Spring Cloud", "Serv
 
 > **System Design 系列** Part 7-2｜上一篇：[單體 vs 微服務](/post/systemdesign/monolith-vs-microservices/)｜下一篇：[Saga 與 Outbox](/post/systemdesign/saga-outbox/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)、[Part 7-1 單體 vs 微服務](/post/systemdesign/monolith-vs-microservices/)、[Part 6-5 Observability](/post/systemdesign/observability/)。
+> 建議先讀：[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)。
 
 ## 情境與問題
 

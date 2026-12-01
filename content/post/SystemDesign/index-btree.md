@@ -9,8 +9,6 @@ tags: ["System Design", "Index", "B+Tree", "MySQL", "InnoDB", "Pagination", "Spr
 ---
 
 > **System Design 系列** Part 3-2｜上一篇：[SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)｜下一篇：[B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
->
-> 建議先讀：[Part 3-1 SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)。
 
 ## 情境與問題
 

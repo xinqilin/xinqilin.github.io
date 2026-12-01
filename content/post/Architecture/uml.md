@@ -3,7 +3,7 @@ title: "UML（統一建模語言）：類別圖的六種關係、序列圖、狀
 author: Bill.Lin
 date: 2021-07-12T23:33:14+08:00
 draft: false
-tags: ["UML", "Software Design", "Architecture", "Class Diagram", "Sequence Diagram", "Use Case Diagram", "DesignPattern", "Object-Oriented Design", "Software Modeling", "Enterprise Architecture", "System Design"]
+tags: ["UML", "Software Design", "Architecture", "Class Diagram", "Sequence Diagram", "Use Case Diagram", "Design Pattern", "Object-Oriented Design", "Software Modeling", "Enterprise Architecture", "System Design"]
 description: "UML 類別圖的六種關係（依賴、關聯、聚合、組合、實現、繼承）詳解，搭配序列圖、使用案例圖、活動圖、狀態圖範例，以及單例、工廠、觀察者等設計模式的 UML 表示法。"
 categories: ["Architecture"]
 aliases:
@@ -696,7 +696,7 @@ public class ConcreteObserver implements Observer {
  *  │        │◄──────────────────│          │  5. 付款確認
  *  │        │───────────────────────────►│  6. 發送確認郵件
  *  │        │◄───────────────────────────│  7. 郵件發送成功
- *  │◄───────│          │          │          │  8. 返回訂單確認
+ *  │◄───────│          │          │          │  8. 回傳訂單確認
  *  │        │          │          │          │
  */
 
@@ -733,7 +733,7 @@ public class OrderService {
         // 6-7. 發送確認郵件
         emailService.sendOrderConfirmation(order);
         
-        // 8. 返回訂單確認
+        // 8. 回傳訂單確認
         return OrderResult.success(order);
     }
 }

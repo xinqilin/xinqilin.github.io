@@ -10,7 +10,7 @@ tags: ["System Design", "Pub/Sub", "Kafka", "Spring Kafka", "Exactly-once", "Sec
 
 > **System Design 系列** Part 5-3｜上一篇：[Message Queue](/post/systemdesign/message-queue/)｜下一篇：[冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 5-2 Message Queue](/post/systemdesign/message-queue/)、[Part 4-5 CAP 與 PACELC](/post/systemdesign/cap-pacelc/)、[Part 4-3 Consistent Hashing](/post/systemdesign/consistent-hashing/)。
+> 建議先讀：[Part 4-3 Consistent Hashing](/post/systemdesign/consistent-hashing/)、[Part 4-5 CAP 與 PACELC](/post/systemdesign/cap-pacelc/)、[Part 5-2 Message Queue](/post/systemdesign/message-queue/)。
 
 ## 情境與問題
 

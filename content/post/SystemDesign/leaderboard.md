@@ -5,12 +5,12 @@ draft: false
 author: Bill.Lin
 description: "System Design 系列 Part 9-6：用 Redis sorted set 設計一千萬名會員的學習積分週榜，說明同分依先達成者排序的分數編碼、積分帳本與冪等更新、從帳本重建，以及熱門講座的分桶與時間衰減"
 categories: ["SystemDesign"]
-tags: ["System Design", "Leaderboard", "Redis", "Sorted Set", "Ranking", "Security"]
+tags: ["System Design", "Leaderboard", "Redis", "Redis Sorted Set", "Ranking", "Security"]
 ---
 
 > **System Design 系列** Part 9-6｜上一篇：[通知系統](/post/systemdesign/notification-system/)｜下一篇：[分散式排程](/post/systemdesign/distributed-scheduler/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 7-4 Batch 與 Stream](/post/systemdesign/batch-vs-stream/)、[Part 9-4 實戰題](/post/systemdesign/flash-sale-ticketing/)、[Part 9-2 實戰題](/post/systemdesign/news-feed/)。
+> 建議先讀：[Part 7-4 Batch 與 Stream](/post/systemdesign/batch-vs-stream/)。
 
 ## 情境與問題
 

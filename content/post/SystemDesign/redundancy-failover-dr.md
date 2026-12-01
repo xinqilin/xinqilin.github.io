@@ -10,7 +10,7 @@ tags: ["System Design", "High Availability", "Failover", "Disaster Recovery", "M
 
 > **System Design 系列** Part 6-1｜上一篇：[即時更新](/post/systemdesign/realtime-updates/)｜下一篇：[Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)、[Part 5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)、[Part 4-7 分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/)。
+> 建議先讀：[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)、[Part 4-7 分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/)、[Part 5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)。
 
 ## 情境與問題
 

@@ -543,7 +543,7 @@ public class UpdateDeleteService {
 }
 ```
 
-## 高級功能與自訂
+## 進階功能與自訂
 
 ### 1. 攔截器實作
 
@@ -1972,7 +1972,7 @@ RestTemplate 作為 Spring 生態系統中的經典 HTTP 客戶端，提供了�
 雖然 RestTemplate 在維護模式，但對於以下情況建議遷移到 WebClient：
 
 1. **新項目開發**：使用 WebClient 獲得更好的效能
-2. **高並發需求**：WebClient 的非阻塞特性更適合
+2. **高併發需求**：WebClient 的非阻塞特性更適合
 3. **響應式程式設計**：需要響應式流的場景
 4. **效能敏感**：對效能有較高要求的應用
 
@@ -1984,7 +1984,7 @@ RestTemplate 作為 Spring 生態系統中的經典 HTTP 客戶端，提供了�
 |--------|----------|------------|
 | RestTemplate | 維護舊專案、簡單同步呼叫 | Spring 3.0+（maintenance mode） |
 | RestClient | 新專案同步呼叫，API 風格現代 | Spring 6.1+ / Spring Boot 3.2+ |
-| WebClient | Reactive 場景、高並發、串流 | Spring 5.0+ |
+| WebClient | Reactive 場景、高併發、串流 | Spring 5.0+ |
 
 ### RestClient 基本用法（Spring Boot 3.2+）
 

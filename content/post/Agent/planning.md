@@ -10,7 +10,7 @@ tags: ["AI Agent", "Planning", "Plan-and-Execute", "Spring AI", "Agentic Design 
 
 > **Agent 系列** Part 3-1｜上一篇：[Reflection](/post/agent/reflection/)｜下一篇：[目標、優先順序與長任務](/post/agent/goals-long-tasks/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 2-4 Reflection](/post/agent/reflection/)、[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Part 2-2 Routing](/post/agent/routing/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Part 2-2 Routing](/post/agent/routing/)。故事接在 [Part 2-4 Reflection](/post/agent/reflection/) 之後，只看概念可以略過。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

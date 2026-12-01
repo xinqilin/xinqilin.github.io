@@ -10,7 +10,7 @@ tags: ["System Design", "Observability", "OpenTelemetry", "Micrometer", "SLO", "
 
 > **System Design 系列** Part 6-5｜上一篇：[Rate Limiting](/post/systemdesign/rate-limiting/)｜下一篇：[單體 vs 微服務](/post/systemdesign/monolith-vs-microservices/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 6-4 Rate Limiting](/post/systemdesign/rate-limiting/)、[Part 2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)、[Part 1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
+> 建議先讀：[Part 1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
 
 ## 情境與問題
 

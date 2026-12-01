@@ -9,8 +9,6 @@ tags: ["System Design", "Testing", "Testcontainers", "Contract Testing", "Load T
 ---
 
 > **System Design 系列** Part 10-1｜上一篇：[分散式排程](/post/systemdesign/distributed-scheduler/)｜下一篇：[CI/CD 與部署策略](/post/systemdesign/cicd-deployment/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
->
-> 建議先讀：[Part 9-7 實戰題](/post/systemdesign/distributed-scheduler/)、[Part 9-4 實戰題](/post/systemdesign/flash-sale-ticketing/)、[Part 9-3 實戰題](/post/systemdesign/chat-system/)。
 
 ## 情境與問題
 

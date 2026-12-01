@@ -4,7 +4,7 @@ author: "Bill.Lin"
 date: 2022-01-18T23:56:44+08:00
 draft: false
 tags: ["Docker", "MySQL", "DevOps", "Database", "Container"]
-description: "本指南詳細介紹如何使用 Docker 容器化部署 MySQL 資料庫，包含常用啟動指令、資料持久化、字元集設定及連接方式，助您快速建立開發與測試環境。"
+description: "用 Docker 跑 MySQL 8.4：啟動指令與參數、utf8mb4 字元集設定、具名 volume 與綁定掛載的資料持久化、從主機與容器內連線，以及 Apple Silicon 的注意事項"
 categories: ["Container"]
 aliases:
   - /post/DevOps/Docker-MySQL/

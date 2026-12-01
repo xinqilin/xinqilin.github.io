@@ -10,7 +10,7 @@ tags: ["System Design", "Bloom Filter", "HyperLogLog", "Redis", "Guava", "Probab
 
 > **System Design 系列** Part 3-6｜上一篇：[檔案與物件儲存](/post/systemdesign/object-storage/)｜下一篇：[全文搜尋與倒排索引](/post/systemdesign/full-text-search/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 3-3 B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)、[Part 2-3 Cache 深入](/post/systemdesign/caching/)、[Part 1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
+> 建議先讀：[Part 2-3 Cache 深入](/post/systemdesign/caching/)、[Part 3-3 B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)。
 
 ## 情境與問題
 

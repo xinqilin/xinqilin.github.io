@@ -9,8 +9,6 @@ tags: ["System Design", "Notification", "Kafka", "Email", "Push", "Security"]
 ---
 
 > **System Design 系列** Part 9-5｜上一篇：[秒殺搶票](/post/systemdesign/flash-sale-ticketing/)｜下一篇：[排行榜](/post/systemdesign/leaderboard/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
->
-> 建議先讀：[Part 9-3 實戰題](/post/systemdesign/chat-system/)、[Part 8-5 濫用防護](/post/systemdesign/abuse-prevention/)、[Part 6-4 Rate Limiting](/post/systemdesign/rate-limiting/)。
 
 ## 情境與問題
 

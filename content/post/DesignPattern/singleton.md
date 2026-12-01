@@ -3,7 +3,7 @@ title: "Singleton — 單例模式：確保唯一實例"
 author: Bill.Lin
 date: 2018-08-06T23:05:44+08:00
 draft: false
-tags: ["DesignPattern", "Creational", "Singleton"]
+tags: ["Design Pattern", "Creational", "Singleton"]
 description: "GoF Singleton 模式四種實作比較：Enum、Holder、DCL、Eager，說明 Spring Bean Singleton 與 GoF 的本質差異"
 categories: ["DesignPattern"]
 aliases:

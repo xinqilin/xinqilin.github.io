@@ -10,7 +10,7 @@ tags: ["System Design", "Distributed Lock", "Fencing Token", "Redis", "Redisson"
 
 > **System Design 系列** Part 4-7｜上一篇：[共識與 Raft](/post/systemdesign/consensus-raft/)｜下一篇：[REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 4-6 共識與 Raft](/post/systemdesign/consensus-raft/)、[Part 3-4 交易與隔離等級](/post/systemdesign/transaction-isolation/)、[Part 2-3 Cache 深入](/post/systemdesign/caching/)。
+> 建議先讀：[Part 3-4 交易與隔離等級](/post/systemdesign/transaction-isolation/)、[Part 4-6 共識與 Raft](/post/systemdesign/consensus-raft/)。
 
 ## 情境與問題
 

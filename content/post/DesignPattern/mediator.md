@@ -3,7 +3,7 @@ title: "Mediator — 中介者模式：以中介者解耦多方互動"
 author: Bill.Lin
 date: 2018-08-07T22:36:43+08:00
 draft: false
-tags: ["DesignPattern", "Behavioral", "Mediator"]
+tags: ["Design Pattern", "Behavioral", "Mediator"]
 description: "Mediator 模式透過中介者集中管理物件間通訊，將網狀耦合降為星狀結構，Spring ApplicationEventPublisher 是其典型實踐。"
 categories: ["DesignPattern"]
 aliases:

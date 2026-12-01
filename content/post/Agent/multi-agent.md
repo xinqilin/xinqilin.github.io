@@ -10,7 +10,7 @@ tags: ["AI Agent", "Multi-Agent", "Orchestrator-Workers", "Spring AI", "Agentic 
 
 > **Agent 系列** Part 4-1｜上一篇：[學習與探索](/post/agent/learning-exploration/)｜下一篇：[MCP](/post/agent/mcp/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 3-4 學習與探索](/post/agent/learning-exploration/)、[Part 3-2 目標、優先順序與長任務](/post/agent/goals-long-tasks/)；概念上也建議先讀 [Part 1-3 Context 與記憶](/post/agent/context-memory/)與 [Part 2-3 平行化](/post/agent/parallelization/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-3 Context 與記憶](/post/agent/context-memory/)、[Part 2-3 平行化](/post/agent/parallelization/)、[Part 3-2 目標、優先順序與長任務](/post/agent/goals-long-tasks/)。故事接在 [Part 3-4 學習與探索](/post/agent/learning-exploration/) 之後，只看概念可以略過。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

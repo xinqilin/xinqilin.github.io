@@ -10,7 +10,7 @@ tags: ["System Design", "Saga", "Outbox", "Distributed Transaction", "Spring", "
 
 > **System Design 系列** Part 7-3｜上一篇：[Service Discovery](/post/systemdesign/service-discovery/)｜下一篇：[Batch 與 Stream](/post/systemdesign/batch-vs-stream/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 6-5 Observability](/post/systemdesign/observability/)、[Part 5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)、[Part 6-4 Rate Limiting](/post/systemdesign/rate-limiting/)。
+> 建議先讀：[Part 5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)。
 
 ## 情境與問題
 

@@ -10,7 +10,7 @@ tags: ["AI Agent", "Error Handling", "Resilience", "Spring AI", "Agentic Design 
 
 > **Agent 系列** Part 5-1｜上一篇：[A2A](/post/agent/a2a/)｜下一篇：[Human-in-the-loop](/post/agent/human-in-the-loop/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 4-3 A2A](/post/agent/a2a/)、[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Part 2-3 平行化](/post/agent/parallelization/)。故事接在 [Part 4-3 A2A](/post/agent/a2a/) 之後，只看概念可以略過。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -81,7 +81,7 @@ Google《Site Reliability Engineering》談連鎖故障時，對重試有幾條�
 開頭那晚就是這個乘法：SDK 的 3 次嘗試，乘上平台組包裝的 4 次，一輪對話 12 個請求。平台組拿掉了自己的那一層，只保留 SDK 的重試（Spring AI 的 Anthropic 選項 `maxRetries` 預設為 2，和 SDK 一致），另外加上兩個 SDK 不管的東西：
 
 - **每一輪的時間上限**：一輪對話最多 90 秒，超過就放棄這一輪並告訴值班工程師
-- **連續失敗就降級**：連續 3 輪失敗，進入降級模式 5 分鐘，期間不再呼叫模型
+- **連續失敗就降級**：連續 3 輪失敗，進入降級模式 5 分鐘，期間不再呼叫模型。這就是 circuit breaker 的開啟狀態；完整的狀態轉換見 System Design 系列的 [Circuit Breaker 與 Bulkhead](/post/systemdesign/circuit-breaker-bulkhead/)
 
 ### 降級，而不是沉默
 

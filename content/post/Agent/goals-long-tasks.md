@@ -10,7 +10,7 @@ tags: ["AI Agent", "Goal Setting", "Long-running Agents", "Spring AI", "Agentic 
 
 > **Agent 系列** Part 3-2｜上一篇：[Planning](/post/agent/planning/)｜下一篇：[推理技術](/post/agent/reasoning/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 3-1 Planning](/post/agent/planning/)、[Part 1-3 Context 與記憶](/post/agent/context-memory/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-3 Context 與記憶](/post/agent/context-memory/)、[Part 3-1 Planning](/post/agent/planning/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

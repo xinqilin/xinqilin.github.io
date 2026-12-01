@@ -10,7 +10,7 @@ tags: ["System Design", "Scheduler", "Delayed Task", "MySQL", "SKIP LOCKED", "Se
 
 > **System Design 系列** Part 9-7｜上一篇：[排行榜](/post/systemdesign/leaderboard/)｜下一篇：[大規模系統的測試](/post/systemdesign/testing-at-scale/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
 >
-> 建議先讀：[Part 4-7 分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/)、[Part 9-4 實戰題](/post/systemdesign/flash-sale-ticketing/)、[Part 9-6 實戰題](/post/systemdesign/leaderboard/)。
+> 建議先讀：[Part 4-7 分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/)。
 
 ## 情境與問題
 
