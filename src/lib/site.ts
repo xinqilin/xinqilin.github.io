@@ -62,7 +62,7 @@ export const sectionPath = (category: string) => `/post/${category.toLowerCase()
 export const MERGED_TAGS: Record<string, string[]> = {
   'Algorithm': ['Algorithms'],
   'Union-Find': ['Union Find', 'UnionFind', 'DisjointSet'],
-  'DesignPattern': ['Design Patterns'],
+  'Design Pattern': ['Design Patterns', 'DesignPattern'],
   'Spring Boot': ['SpringBoot', 'Spring-Boot'],
   'File Transfer': ['FileTransfer'],
   'Cache': ['Caching'],
@@ -87,6 +87,16 @@ export const MERGED_TAGS: Record<string, string[]> = {
   'Idempotency': ['Idempotency-Key'],
   'Software Architecture': ['架構設計'],
   'Distributed ID': ['ID生成'],
+  'Best Practices': ['Best-Practices'],
+  'Shell': ['shell'],
+  'macOS': ['macos'],
+  'Environment': ['environment'],
+  'Chain of Responsibility': ['ChainOfResponsibility'],
+  'Factory Method': ['FactoryMethod'],
+  'Template Method': ['TemplateMethod'],
+  'Topological Sort': ['TopologicalSort'],
+  // Redis sorted set, not java.util.SortedSet (which keeps the tag SortedSet).
+  'Redis Sorted Set': ['Sorted Set'],
 };
 const mergedInto = new Map(Object.entries(MERGED_TAGS).flatMap(([tag, olds]) => olds.map((o) => [o, tag])));
 
@@ -133,8 +143,16 @@ export function readingMinutes(body = '') {
 export const headingsOf = (body = '') =>
   [...body.replace(/^```[\s\S]*?^```$/gm, '').matchAll(/^#{2,3} (.+)$/gm)].map((m) => plainText(m[1]));
 
-/** Rough plain text for the search index. */
+/** Rough plain text for the search index. Code blocks keep every character, so TRANSACTION_READ_COMMITTED or `jq '.[]' | grep` read as written. */
 export function plainText(body = '') {
+  const prose = (s: string) => s
+    .replace(/^\s*```[^\n]*$/gm, '')   // fences the split below leaves (indented inside a list item)
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/^[#>\-*|\s]+/gm, '')
+    .replace(/[*`]/g, '')
+    .replace(/\|/g, ' ');
   return body
     // The series nav line (prev / next) and the "read first" line name other posts; indexing them makes searches hit the neighbours.
     .replace(/^> \*\*[^*\n]*系列\*\* Part [^\n]*$/gm, '')
@@ -147,12 +165,10 @@ export function plainText(body = '') {
         .map((l) => l.replace(/^(title|step):/, ''))
         .join('\n'),
     )
-    .replace(/```[^\n]*\n/g, '')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
-    .replace(/^[#>\-*|\s]+/gm, '')
-    .replace(/[*_`|]/g, '')
+    // Odd pieces are the contents of code blocks.
+    .split(/^```[^\n]*\n([\s\S]*?)^```$/m)
+    .map((piece, i) => (i % 2 ? piece : prose(piece)))
+    .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

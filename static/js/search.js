@@ -5,13 +5,18 @@
 // English matches whole words: a word that only starts with the query counts half (4+ letters), and a
 // 5+ letter word also matches across separators, so oncall finds on-call. camelCase, kebab-case and
 // snake_case are split into words, so connectionTimeout finds connection-timeout. Chinese matches
-// substrings, and a 3+ character Chinese word is also tried in two-character pieces; entries found only
-// that way are listed after every entry that matches the whole word. Ties keep index order.
+// substrings; a 4+ character Chinese word also matches with up to two characters between its two-character
+// pieces (交易隔離 finds 交易與隔離, at 3/4 of the score), and a 3+ character Chinese word is also tried as
+// separate pieces; entries found only that way are listed after every entry that matches the whole word.
+// Connectives such as vs and 與 are dropped, and words that form a phrase in the synonym list (named volume)
+// are one term. When no entry matches every term, entries matching some of them are listed, most terms first.
+// Ties keep index order.
 const SEARCH_FIELDS = [['title', 8], ['tags', 4], ['headings', 3], ['description', 2], ['content', 1]];
+const SEARCH_STOP = new Set(['vs', 'vs.', 'versus', 'and', 'or', '和', '與', '跟', '或', '的']);
 const SEARCH_SYNONYMS = [
     ['熔斷', '斷路器', 'circuit breaker'],
     ['逾時', '超時', 'timeout'],
-    ['限流', 'rate limit', 'rate limiting'],
+    ['限流', 'rate limit', 'rate limiting', 'throttling'],
     ['交易', '事務', 'transaction'],
     ['設計模式', 'design pattern', 'gof'],
     ['快取', '緩存', 'cache'],
@@ -21,6 +26,39 @@ const SEARCH_SYNONYMS = [
     ['重試', 'retry'],
     ['連線池', '連接池', 'connection pool'],
     ['值班', 'on call', 'oncall'],
+    ['事故', 'incident'],
+    ['事故檢討', 'postmortem', 'post mortem'],
+    ['故障轉移', 'failover'],
+    ['可靠性', 'reliability'],
+    ['降級', 'degradation', 'fallback'],
+    ['持久化', 'persistence', 'persistent'],
+    ['具名 volume', 'named volume'],
+    ['提示注入', '提示詞注入', 'prompt injection'],
+    ['隔離等級', '隔離級別', 'isolation level'],
+    // GoF patterns: the Chinese names in the Design Pattern titles, common alternatives, and the English name.
+    ['抽象工廠模式', '抽象工廠', 'abstract factory'],
+    ['工廠方法模式', '工廠方法', 'factory method'],
+    ['建造者模式', '建造者', '生成器模式', 'builder'],
+    ['原型模式', 'prototype'],
+    ['單例模式', '單例', 'singleton'],
+    ['轉接器模式', '轉接器', '適配器模式', '適配器', 'adapter'],
+    ['橋接模式', '橋接', 'bridge'],
+    ['組合模式', 'composite'],
+    ['裝飾者模式', '裝飾者', '裝飾器模式', '裝飾器', 'decorator'],
+    ['外觀模式', '門面模式', 'facade'],
+    ['享元模式', '享元', 'flyweight'],
+    ['代理模式', 'proxy'],
+    ['責任鏈模式', '責任鏈', '職責鏈', 'chain of responsibility'],
+    ['命令模式', 'command'],
+    ['直譯器模式', '解釋器模式', 'interpreter'],
+    ['迭代器模式', '迭代器', 'iterator'],
+    ['中介者模式', '中介者', 'mediator'],
+    ['備忘錄模式', '備忘錄', 'memento'],
+    ['觀察者模式', '觀察者', 'observer'],
+    ['狀態模式', 'state'],
+    ['策略模式', 'strategy'],
+    ['樣板方法模式', '樣板方法', '模板方法模式', '模板方法', 'template method'],
+    ['訪問者模式', '訪問者', 'visitor'],
 ];
 const CJK = /[一-鿿]/;
 
@@ -42,7 +80,10 @@ const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function searchHit(field, term) {
     if (CJK.test(term)) {
         const count = field.raw.split(term).length - 1;
-        return { hit: count ? 1 : 0, count, at: field.raw.indexOf(term) };
+        if (count || !/^[一-鿿]{4,}$/.test(term)) return { hit: count ? 1 : 0, count, at: field.raw.indexOf(term) };
+        const loose = new RegExp(term.match(/.{1,2}/gu).join('.{0,2}'), 'g');
+        const near = (field.raw.match(loose) || []).length;
+        return { hit: near ? 0.75 : 0, count: near, at: field.raw.search(loose) };
     }
     const whole = new RegExp(`(?<![a-z0-9])${escapeRegExp(term)}(?![a-z0-9])`, 'g');
     const count = (field.words.match(whole) || []).length;
@@ -58,8 +99,23 @@ function searchHit(field, term) {
 
 // A query word normalised the same way as the text: connectionTimeout and connection-timeout both become "connection timeout".
 const searchTerm = (word) => (CJK.test(word) ? word.toLowerCase() : searchWords(word).trim());
-const searchTerms = (query) => query.split(/\s+/).filter(Boolean).map(searchTerm);
 const SEARCH_GROUPS = SEARCH_SYNONYMS.map((group) => group.map(searchTerm));
+const SEARCH_PHRASES = new Set(SEARCH_GROUPS.flat().filter((v) => v.includes(' ')));
+
+// The query as terms: connectives dropped (unless nothing else is left), and neighbouring words that
+// form a known phrase joined into one term.
+function searchTerms(query) {
+    const all = query.split(/\s+/).filter(Boolean).map(searchTerm);
+    const words = all.filter((w) => !SEARCH_STOP.has(w));
+    const terms = [];
+    for (let i = 0, list = words.length ? words : all; i < list.length; i++) {
+        let j = list.length;
+        while (j > i + 1 && !SEARCH_PHRASES.has(list.slice(i, j).join(' '))) j--;
+        terms.push(list.slice(i, j).join(' '));
+        i = j - 1;
+    }
+    return terms;
+}
 
 // A normalised query word and its synonyms.
 const searchVariants = (term) => SEARCH_GROUPS.find((g) => g.includes(term)) || [term];
@@ -117,24 +173,43 @@ function searchRank(data, query) {
         ? [...scores(words.flatMap(split).map((p) => [searchVariants(p), 1]))].filter(([index]) => !whole.has(index))
         : [];
     const ranked = (list) => list.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
-    return [...ranked([...whole]), ...ranked(pieces)].map(([index]) => data[index]);
+    if (whole.size || pieces.length || words.length < 2) return [...ranked([...whole]), ...ranked(pieces)].map(([index]) => data[index]);
+
+    // Nothing matches every term: list entries that match some, most terms first, and say which terms
+    // appear nowhere on the site.
+    const hits = entries.map((entry) => words.map((w) => termScore(entry, searchVariants(w))));
+    const results = hits
+        .map((s, index) => [index, s.filter(Boolean).length, s.reduce((a, b) => a + b, 0)])
+        .filter(([, n]) => n > 0)
+        .sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[0] - b[0])
+        .map(([index]) => data[index]);
+    results.partial = true;
+    results.missing = words.filter((w, i) => hits.every((s) => !s[i]));
+    return results;
 }
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// Summary under a result, as HTML: the description when the title or description matches, otherwise
-// about 40 characters either side of the first body hit, with the hit marked.
+// Summary under a result, as HTML: the description when the title, tags or description match, otherwise
+// about 40 characters either side of the first body hit (of the whole query as a phrase, if it appears),
+// with the hit marked.
 function searchSnippet(item, query) {
-    const variants = searchTerms(query).flatMap(searchVariants);
-    const inHead = variants.some((v) => searchHit(searchField(item.title), v).hit || searchHit(searchField(item.description), v).hit);
+    const terms = searchTerms(query);
+    const variants = terms.flatMap(searchVariants);
+    const head = [item.title, (item.tags || []).join(', '), item.description].map(searchField);
+    const inHead = variants.some((v) => head.some((field) => searchHit(field, v).hit));
     const content = item.content || '';
     if (inHead || !content) return escapeHtml(item.description || content.substring(0, 80));
     const lower = content.toLowerCase();
     // A phrase may be written with spaces, hyphens or as one camelCase word in the body.
-    const spellings = variants.flatMap((v) => [...new Set([v, v.replace(/ /g, '-'), v.replace(/ /g, '')])]);
-    const hits = spellings.map((v) => ({ v, at: lower.indexOf(v) })).filter((h) => h.at >= 0).sort((a, b) => a.at - b.at);
-    if (!hits.length) return escapeHtml(item.description || content.substring(0, 80));
-    const { v, at } = hits[0];
+    const first = (list) => list
+        .flatMap((v) => [...new Set([v, v.replace(/ /g, '-'), v.replace(/ /g, '')])])
+        .map((v) => ({ v, at: lower.indexOf(v) }))
+        .filter((h) => h.at >= 0)
+        .sort((a, b) => a.at - b.at)[0];
+    const hit = (terms.length > 1 && first([terms.join(' ')])) || first(variants);
+    if (!hit) return escapeHtml(item.description || content.substring(0, 80));
+    const { v, at } = hit;
     const start = Math.max(0, at - 40);
     const end = Math.min(content.length, at + v.length + 40);
     return (start > 0 ? '…' : '') + escapeHtml(content.slice(start, at)) + '<mark>' + escapeHtml(content.slice(at, at + v.length)) + '</mark>'
@@ -172,11 +247,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function displayResults(results, query, limit) {
         if (results.length === 0) {
-            resultsContainer.style.display = 'none';
+            resultsContainer.innerHTML = `<p class="search-note">找不到「${escapeHtml(query.trim())}」相關的文章。試試其他關鍵字，或到<a href="/categories/">分類</a>瀏覽。</p>`;
+            resultsContainer.style.display = 'block';
             return;
         }
 
-        const html = results.slice(0, limit).map(item => `
+        const missing = (results.missing || []).length ? `全站找不到「${escapeHtml(results.missing.join('、'))}」，` : '';
+        const note = results.partial ? `<p class="search-note">${missing}沒有文章同時符合所有關鍵字，以下是符合部分關鍵字的結果。</p>` : '';
+        const html = note + results.slice(0, limit).map(item => `
             <a href="${item.permalink}" class="search-result-link">
                 <div class="search-result-title">${escapeHtml(item.title)}</div>
                 <p class="search-result-summary">${searchSnippet(item, query)}</p>
