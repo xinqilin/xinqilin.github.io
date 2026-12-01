@@ -1,10 +1,10 @@
 ---
-title: "Java TreeMap 完整實作指南：紅黑樹有序映射與 NavigableMap 介面詳解"
+title: "Java TreeMap：紅黑樹有序映射與 NavigableMap 的範圍查詢"
 author: Bill.Lin
 date: 2021-10-31T19:16:31+08:00
 draft: false
-tags: ["Java", "TreeMap", "NavigableMap", "Red-Black Tree", "Data Structure", "Sorting", "SortedMap", "Binary Search Tree", "Performance", "Algorithms", "Collections", "Enterprise", "Best Practices", "Thread Safety", "Concurrency"]
-description: "深入探討 Java TreeMap 的完整實作指南，包含紅黑樹內部結構、NavigableMap 介面、排序機制、效能分析與企業級應用最佳實踐"
+tags: ["Java", "TreeMap", "NavigableMap", "Red-Black Tree", "Data Structure", "Sorting", "SortedMap", "Binary Search Tree", "Performance", "Algorithm", "Collections", "Enterprise", "Best Practices", "Thread Safety", "Concurrency"]
+description: "Java TreeMap 的紅黑樹內部結構、NavigableMap 的 floorKey、subMap 等範圍查詢、自訂排序規則與效能，以及適合用 TreeMap 的情境"
 categories: ["Java"]
 aliases:
   - /post/Backend/TreeMap/
@@ -16,7 +16,7 @@ aliases:
 
 ### 簡介
 
-TreeMap 是 Java 集合框架中實現有序映射的核心類別，基於紅黑樹（Red-Black Tree）數據結構實現。它提供了 O(log n) 的時間複雜度進行搜索、插入和刪除操作，並保證鍵的有序性。本文將深入探討 TreeMap 的內部實現、各種方法使用、效能特性以及在企業級開發中的最佳實踐。
+TreeMap 是 Java 集合框架中實現有序映射的核心類別，基於紅黑樹（Red-Black Tree）資料結構實現。它提供了 O(log n) 的時間複雜度進行搜索、插入和刪除操作，並保證鍵的有序性。本文將深入探討 TreeMap 的內部實現、各種方法使用、效能特性以及在企業級開發中的最佳實踐。
 
 ### TreeMap 架構與繼承關係
 
@@ -129,7 +129,7 @@ customOrder.put("Alice", 1);
 customOrder.put("Bob", 2);
 // 結果：{Charlie=3, Bob=2, Alice=1}
 
-// 複雜對象比較器
+// 複雜物件比較器
 TreeMap<Student, String> studentMap = new TreeMap<>(
     Comparator.comparing(Student::getGrade)
         .thenComparing(Student::getName)
@@ -198,7 +198,7 @@ public class TreeMapNavigableExample {
     public static void main(String[] args) {
         TreeMap<Integer, String> treeMap = new TreeMap<>();
         
-        // 添加測試數據
+        // 添加測試資料
         treeMap.put(1, "One");
         treeMap.put(3, "Three");
         treeMap.put(5, "Five");
@@ -275,7 +275,7 @@ public class TreeMapNavigableExample {
 
 ### 企業級應用實例
 
-#### 1. 時間序列數據管理
+#### 1. 時間序列資料管理
 
 ```java
 public class TimeSeriesDataManager {
@@ -286,28 +286,28 @@ public class TimeSeriesDataManager {
         this.timeSeriesData = new TreeMap<>();
     }
     
-    // 添加數據點
+    // 添加資料點
     public void addDataPoint(LocalDateTime timestamp, Double value) {
         timeSeriesData.put(timestamp, value);
     }
     
-    // 獲取指定時間範圍的數據
+    // 獲取指定時間範圍的資料
     public NavigableMap<LocalDateTime, Double> getDataInRange(
             LocalDateTime startTime, LocalDateTime endTime) {
         return timeSeriesData.subMap(startTime, true, endTime, true);
     }
     
-    // 獲取最新數據
+    // 獲取最新資料
     public Map.Entry<LocalDateTime, Double> getLatestData() {
         return timeSeriesData.lastEntry();
     }
     
-    // 獲取指定時間之前的最新數據
+    // 獲取指定時間之前的最新資料
     public Map.Entry<LocalDateTime, Double> getLatestDataBefore(LocalDateTime time) {
         return timeSeriesData.lowerEntry(time);
     }
     
-    // 獲取指定時間之後的最早數據
+    // 獲取指定時間之後的最早資料
     public Map.Entry<LocalDateTime, Double> getEarliestDataAfter(LocalDateTime time) {
         return timeSeriesData.higherEntry(time);
     }
@@ -321,12 +321,12 @@ public class TimeSeriesDataManager {
                 .orElse(0.0);
     }
     
-    // 清理舊數據
+    // 清理舊資料
     public void cleanupOldData(LocalDateTime cutoffTime) {
         timeSeriesData.headMap(cutoffTime, false).clear();
     }
     
-    // 獲取數據統計信息
+    // 獲取資料統計資訊
     public DataStatistics getStatistics() {
         if (timeSeriesData.isEmpty()) {
             return new DataStatistics();
@@ -396,7 +396,7 @@ public class RangeQuerySystem<T extends Comparable<T>, V> {
         this.writeLock = lock.writeLock();
     }
     
-    // 線程安全的插入操作
+    // 執行緒安全的插入操作
     public void put(T key, V value) {
         writeLock.lock();
         try {
@@ -406,7 +406,7 @@ public class RangeQuerySystem<T extends Comparable<T>, V> {
         }
     }
     
-    // 線程安全的獲取操作
+    // 執行緒安全的獲取操作
     public V get(T key) {
         readLock.lock();
         try {
@@ -494,7 +494,7 @@ public class RangeQuerySystem<T extends Comparable<T>, V> {
         }
     }
     
-    // 獲取統計信息
+    // 獲取統計資訊
     public RangeStatistics getStatistics() {
         readLock.lock();
         try {
@@ -600,7 +600,7 @@ public class PriorityTaskScheduler {
         }
     }
     
-    // 獲取隊列統計信息
+    // 獲取隊列統計資訊
     public QueueStatistics getQueueStatistics() {
         Map<Priority, Integer> queueSizes = new EnumMap<>(Priority.class);
         int totalTasks = 0;
@@ -683,7 +683,7 @@ public class PriorityTaskScheduler {
         }
     }
     
-    // 隊列統計信息
+    // 隊列統計資訊
     public static class QueueStatistics {
         private final Map<Priority, Integer> queueSizes;
         private final int totalTasks;
@@ -788,7 +788,7 @@ public class TreeMapPerformanceAnalysis {
         TreeMap<Integer, String> treeMap = new TreeMap<>();
         ConcurrentSkipListMap<Integer, String> concurrentMap = new ConcurrentSkipListMap<>();
         
-        // 填充初始數據
+        // 填充初始資料
         for (int i = 0; i < 10000; i++) {
             treeMap.put(i, "value" + i);
             concurrentMap.put(i, "value" + i);
@@ -870,7 +870,7 @@ public class TreeMapOptimizationTips {
             return expensiveCalculation(s1) - expensiveCalculation(s2);
         });
         
-        // 好例子：預先計算或使用緩存
+        // 好例子：預先計算或使用快取
         Map<String, Integer> cache = new ConcurrentHashMap<>();
         TreeMap<String, Integer> goodExample = new TreeMap<>((s1, s2) -> {
             int val1 = cache.computeIfAbsent(s1, TreeMapOptimizationTips::expensiveCalculation);
@@ -902,7 +902,7 @@ public class TreeMapOptimizationTips {
         
         // 避免不必要的對象創建
         for (int i = 0; i < 1000; i++) {
-            map.put(i, i * 2); // 會創建 Integer 對象
+            map.put(i, i * 2); // 會創建 Integer 物件
         }
         
         // 考慮使用專門的原始類型集合庫（如 Eclipse Collections）
@@ -1144,7 +1144,7 @@ public class TreeMapBestPractices {
         // 對於需要自定義排序的情況，使用比較器
         TreeMap<String, Integer> customOrder = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         
-        // 複雜對象的多字段排序
+        // 複雜物件的多字段排序
         TreeMap<Person, String> personMap = new TreeMap<>(
             Comparator.comparing(Person::getAge)
                 .thenComparing(Person::getName)
@@ -1160,7 +1160,7 @@ public class TreeMapBestPractices {
         // 但允許 null 值
         map.put("key", null);
         
-        // 如果需要支持 null 鍵，使用自定義比較器
+        // 如果需要支援 null 鍵，使用自定義比較器
         TreeMap<String, Integer> nullSafeMap = new TreeMap<>((s1, s2) -> {
             if (s1 == null && s2 == null) return 0;
             if (s1 == null) return -1;
@@ -1169,7 +1169,7 @@ public class TreeMapBestPractices {
         });
     }
     
-    // 3. 線程安全處理
+    // 3. 執行緒安全處理
     public static void threadSafety() {
         TreeMap<Integer, String> treeMap = new TreeMap<>();
         
@@ -1289,10 +1289,10 @@ public class TreeMapCommonMistakes {
 
 TreeMap 是 Java 集合框架中功能強大的有序映射實現，基於紅黑樹提供了 O(log n) 的高效操作。通過本文的深入分析，我們了解了：
 
-1. **核心特性**：基於紅黑樹的有序存儲，支持自然排序和自定義比較器
+1. **核心特性**：基於紅黑樹的有序存儲，支援自然排序和自定義比較器
 2. **介面層次**：從 Map 到 SortedMap 再到 NavigableMap 的完整功能
 3. **實用方法**：豐富的範圍查詢、導航操作和視圖方法
-4. **企業應用**：時間序列數據、範圍查詢、任務調度等實際場景
+4. **企業應用**：時間序列資料、範圍查詢、任務調度等實際場景
 5. **效能優化**：比較器優化、批量操作、並發處理等最佳實踐
 6. **常見陷阱**：並發修改、比較器一致性、子映射使用等需要注意的問題
 

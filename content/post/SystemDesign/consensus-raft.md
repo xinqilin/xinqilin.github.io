@@ -9,6 +9,8 @@ tags: ["System Design", "Consensus", "Raft", "etcd", "Leader Election", "jetcd",
 ---
 
 > **System Design 系列** Part 4-6｜上一篇：[CAP 與 PACELC](/post/systemdesign/cap-pacelc/)｜下一篇：[分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 4-5 CAP 與 PACELC](/post/systemdesign/cap-pacelc/)、[Part 4-2 Sharding](/post/systemdesign/sharding/)。
 
 ## 情境與問題
 

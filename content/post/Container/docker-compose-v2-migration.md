@@ -8,6 +8,8 @@ categories: ["Container"]
 tags: ["Docker", "Docker Compose", "Container", "Migration", "DevOps"]
 ---
 
+> Compose 的基本指令與 docker-compose.yml 寫法見 [Docker Compose](/post/container/docker-compose/)；這篇只談從 V1（`docker-compose`）換到 V2（`docker compose`）時要改的地方。
+
 ## V1 vs V2 的本質差異
 
 | | V1 | V2 |
@@ -53,46 +55,7 @@ depends_on:
   - db
 ```
 
-V2 支援 `condition`，搭配 `healthcheck` 確保服務真的就緒：
-
-```yaml
-services:
-  app:
-    build: .
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-
-  db:
-    image: mysql:8.0
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: mydb
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-      start_period: 30s  # 給 MySQL 初始化的緩衝時間
-
-  redis:
-    image: redis:7-alpine
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 3s
-      timeout: 2s
-      retries: 5
-```
-
-`condition` 值：
-
-| condition | 含義 |
-|-----------|------|
-| `service_started` | container 已啟動（預設，等同 V1 行為）|
-| `service_healthy` | healthcheck 回報 healthy |
-| `service_completed_successfully` | container 正常退出（code 0），用於初始化容器 |
+V2 支援 `condition: service_healthy`，搭配 `healthcheck` 等服務真的就緒才啟動。寫法與 `condition` 的三個值見 [Docker Compose 的 Healthcheck 與 depends_on condition](/post/container/docker-compose/#healthcheck-與-depends_on-condition)，本篇最後的完整範例也用了這個寫法。
 
 ---
 
@@ -143,7 +106,7 @@ services:
     # 無 profiles → 預設啟動
 
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     # 無 profiles → 預設啟動
 
   adminer:
@@ -243,7 +206,7 @@ services:
           path: ./src/main/resources
 
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     environment:
       MYSQL_DATABASE: mydb
       MYSQL_USER: app

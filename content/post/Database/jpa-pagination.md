@@ -1,5 +1,5 @@
 ---
-title: "Spring Data JPA Pageable 分頁查詢：完整實作與效能優化指南"
+title: "Spring Data JPA Pageable 分頁：Specification 動態查詢、Slice 與 Keyset 深分頁"
 author: Bill.Lin
 date: 2020-01-07T13:26:41+08:00
 draft: false
@@ -16,19 +16,19 @@ aliases:
 
 ## 概述
 
-在處理大量資料時，分頁查詢是必不可少的功能。Spring Data JPA 提供了強大的 `Pageable` 接口，配合 `Specification` 可以輕鬆實現靈活的分頁查詢功能。本文將深入介紹如何使用這些功能來構建高效的分頁系統。
+在處理大量資料時，分頁查詢是必不可少的功能。Spring Data JPA 的 `Pageable` 介面負責分頁參數，搭配 `Specification` 組出動態條件。本文從基本設定寫到 Service、Controller 的分層實作，再說明 OFFSET 深分頁的效能問題與替代方案。
 
 ### 核心概念
 
-- **Pageable**：分頁參數接口，定義頁面大小、頁碼和排序規則
-- **Page**：分頁結果接口，包含資料和分頁資訊
-- **Specification**：查詢規格接口，用於動態構建查詢條件
+- **Pageable**：分頁參數介面，定義頁面大小、頁碼和排序規則
+- **Page**：分頁結果介面，包含資料和分頁資訊
+- **Specification**：查詢規格介面，用於動態建構查詢條件
 - **Criteria API**：JPA 標準的類型安全查詢 API
 
 ### 架構優勢
 
 1. **類型安全**：Criteria API 提供編譯時檢查
-2. **動態查詢**：根據條件動態構建 SQL
+2. **動態查詢**：根據條件動態建構 SQL
 3. **自動計數**：自動執行 COUNT 查詢計算總數
 4. **靈活排序**：支援多欄位排序
 5. **效能優化**：支援各種優化策略
@@ -167,7 +167,7 @@ enum UserStatus {
 }
 ```
 
-### 3. Repository 接口
+### 3. Repository 介面
 
 ```java
 package com.example.pagination.repository;
@@ -1008,13 +1008,9 @@ List<User> content = slice.getContent();
 
 ### 自訂 countQuery 優化 COUNT 查詢
 
-當 JOIN 讓 COUNT 查詢很慢，可以單獨指定簡化的 count SQL：
+`Page` 需要總數，Spring Data 會從 `@Query` 推導出 count 查詢。內建的推導只處理簡單的查詢；原生 SQL 比較複雜時，要把 JSqlParser 放進 classpath，或像前面的 `findByEmailDomain` 一樣用 `countQuery` 自己寫一條，只留下計數需要的條件。
 
-```java
-@Query(value = "SELECT u FROM User u LEFT JOIN FETCH u.roles WHERE u.status = :status",
-       countQuery = "SELECT COUNT(u) FROM User u WHERE u.status = :status")
-Page<User> findActiveUsersWithRoles(@Param("status") String status, Pageable pageable);
-```
+`countQuery` 只影響計數那一條。資料查詢若對集合做 `JOIN FETCH`（例如 `LEFT JOIN FETCH u.roles`）再加上 `Pageable`，Hibernate 會先載入全部資料、在記憶體裡分頁（警告 HHH90003004），countQuery 改變不了這件事。需要一起載入集合時，先分頁查 id 再用 id 載入，寫法見 [JPA N+1 偵測與解法的記憶體分頁陷阱](/post/database/jpa-n-plus-1/#陷阱entitygraph--pageable--記憶體分頁)。
 
 ### Keyset（Cursor）分頁
 
@@ -1725,10 +1721,10 @@ public class ConsistentPaginationService {
 ### 核心優勢
 
 1. **類型安全**：Criteria API 提供編譯時檢查
-2. **動態查詢**：根據條件靈活構建查詢
+2. **動態查詢**：根據條件靈活建構查詢
 3. **自動分頁**：自動處理分頁邏輯和計數
 4. **效能優化**：支援索引、快取和查詢優化
-5. **易於維護**：結構化的查詢構建方式
+5. **易於維護**：結構化的查詢建構方式
 
 ### 最佳實踐
 
@@ -1738,7 +1734,7 @@ public class ConsistentPaginationService {
 4. **快取熱門查詢**：快取頻繁查詢的結果
 5. **驗證輸入參數**：防止 SQL 注入和無效查詢
 6. **監控查詢效能**：定期檢查慢查詢
-7. **使用連接池**：合理配置資料庫連接池
+7. **使用連線池**：合理配置資料庫連線池
 
 ### 常用模式速查
 

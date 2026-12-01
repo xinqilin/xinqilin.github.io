@@ -9,6 +9,8 @@ tags: ["System Design", "Flash Sale", "Redis", "Waiting Room", "Inventory", "Sec
 ---
 
 > **System Design 系列** Part 9-4｜上一篇：[聊天系統](/post/systemdesign/chat-system/)｜下一篇：[通知系統](/post/systemdesign/notification-system/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 8-5 濫用防護](/post/systemdesign/abuse-prevention/)、[Part 8-4 傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)、[Part 7-3 Saga 與 Outbox](/post/systemdesign/saga-outbox/)。
 
 ## 情境與問題
 

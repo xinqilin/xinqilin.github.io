@@ -49,7 +49,7 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 - **預備知識**：會寫 Java 與 Spring Boot（DI、設定檔、`RestClient`）。用過 LLM 的 API 會更容易上手，但不是必要
 - **順序**：照 Part 順序讀，故事最完整，全系列 23 篇、每篇約 11 到 18 分鐘。只想看某一篇時，先讀那篇開頭「建議先讀」列的文章；Part 5 的程式大量沿用 Part 1 與 Part 4-1 的類別
 - **時間不夠時**：先讀 Part 0、1-1、1-2、2-2、5-2、5-3，對 agent 能做什麼、要怎麼管住它就有完整的輪廓
-- **相關系列**：事故助手處理的那些問題（逾時與重試、Circuit Breaker、可觀測性）在 [System Design 系列](/post/systemdesign/system-design-thinking/)的 Part 6 有完整說明；連線池見 [HikariCP 連線池調校](/post/database/hikaricp-tuning/)
+- **相關系列**：事故助手處理的那些問題在 System Design 系列的 Part 6 有完整說明：[逾時與重試](/post/systemdesign/timeout-retry-backoff/)、[Circuit Breaker](/post/systemdesign/circuit-breaker-bulkhead/)、[可觀測性](/post/systemdesign/observability/)；連線池見 [HikariCP 連線池調校](/post/database/hikaricp-tuning/)
 
 ## 情境與問題
 

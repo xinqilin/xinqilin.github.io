@@ -1,10 +1,10 @@
 ---
-title: "Reactive Programming 完整指南：Spring WebFlux 與 Project Reactor"
+title: "Spring WebFlux 與 Project Reactor：Mono、Flux 操作符、背壓與排程器"
 author: Bill.Lin
 date: 2021-12-01T22:13:40+08:00
 draft: false
 tags: ["Java", "Spring", "WebFlux", "Reactor", "Reactive", "Async", "Mono", "Flux"]
-description: "深入探討 Reactive Programming 概念，包含 Mono、Flux 操作符詳解與 Spring WebFlux 實戰應用"
+description: "Reactive Programming 的概念、Project Reactor 的 Mono 與 Flux 操作符、背壓與排程器、Spring WebFlux 的實作與測試，以及為什麼 Reactive 不等於快"
 categories: ["Spring"]
 aliases:
   - /post/Backend/ReactiveJava/
@@ -122,10 +122,10 @@ Flux<String> flux4 = Flux.fromStream(Stream.of("Stream1", "Stream2"));
 // 基本訂閱
 Flux<Integer> numbers = Flux.range(1, 5);
 
-// 只處理數據
+// 只處理資料
 numbers.subscribe(System.out::println);
 
-// 處理數據和錯誤
+// 處理資料和錯誤
 numbers.subscribe(
     data -> System.out.println("Data: " + data),
     error -> System.err.println("Error: " + error)
@@ -1020,7 +1020,7 @@ WebFlux 和 reactive pipeline 在以下場景**不一定**比傳統 MVC 更快�
 
 ## 參考資料
 
-- [Project Reactor 官方文檔](https://projectreactor.io/docs)
+- [Project Reactor 官方文件](https://projectreactor.io/docs)
 - [Spring WebFlux 參考指南](https://docs.spring.io/spring-framework/docs/current/reference/html/web-reactive.html)
 - [Reactive Streams 規範](https://www.reactive-streams.org/)
 - [R2DBC 響應式資料庫存取](https://r2dbc.io/)

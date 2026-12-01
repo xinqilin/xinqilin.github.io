@@ -9,6 +9,8 @@ tags: ["System Design", "Transaction", "Isolation Level", "MVCC", "MySQL", "Post
 ---
 
 > **System Design 系列** Part 3-4｜上一篇：[B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)｜下一篇：[檔案與物件儲存](/post/systemdesign/object-storage/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)、[Part 2-3 Cache 深入](/post/systemdesign/caching/)、[Part 2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)。
 
 ## 情境與問題
 
@@ -772,6 +774,8 @@ Facade 被呼叫時不在交易中；第 1 次嘗試讀到 `version=0`，在它�
 - **跨多列、難以化成約束、量不大的規則**：SERIALIZABLE 加重試，PostgreSQL 的 SSI 比 MySQL 的鎖實作更適合
 - **別用**：在交易裡呼叫外部服務、用 `synchronized` 解決資料庫的並行問題、不限定例外就重試
 - **跨多個服務或資料庫**：單一資料庫的交易已經不夠，需要[分散式鎖](/post/systemdesign/distributed-lock/)或 Saga（[Part 7](/post/systemdesign/saga-outbox/)）
+
+> 走[系列地圖](/post/systemdesign/system-design-thinking/)新手路線的話，下一篇讀 [Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)。
 
 ## 參考資料
 

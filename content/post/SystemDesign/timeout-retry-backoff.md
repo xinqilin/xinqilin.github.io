@@ -9,6 +9,8 @@ tags: ["System Design", "Timeout", "Retry", "Backoff", "Spring", "Security", "On
 ---
 
 > **System Design 系列** Part 6-2｜上一篇：[備援、故障轉移與災難復原](/post/systemdesign/redundancy-failover-dr/)｜下一篇：[Circuit Breaker 與 Bulkhead](/post/systemdesign/circuit-breaker-bulkhead/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)、[Part 5-2 Message Queue](/post/systemdesign/message-queue/)、[Part 5-1 REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)。
 
 ## 情境與問題
 
@@ -342,6 +344,8 @@ public class PaymentStatusClient {
 - **一定要做**：每一個跨網路的呼叫都設逾時，而且內層比外層短
 - **重試**：暫時性的錯誤、冪等的操作（或有 Idempotency Key），搭配指數退避、jitter 與重試預算，只在一層重試
 - **別重試**：4xx、程式錯誤、非冪等且沒有 Idempotency Key 的操作；使用者已經放棄等待的請求；下游明確已經故障時（交給 circuit breaker）
+
+> 延伸閱讀：LLM agent 呼叫模型服務時的逾時、重試與降級，見 Agent 系列 [Part 5-1 例外處理與復原](/post/agent/exception-recovery/)。
 
 ## 參考資料
 

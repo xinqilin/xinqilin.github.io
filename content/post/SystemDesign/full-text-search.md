@@ -9,6 +9,8 @@ tags: ["System Design", "Full-Text Search", "Inverted Index", "BM25", "Elasticse
 ---
 
 > **System Design 系列** Part 3-7｜上一篇：[Bloom Filter 與 HyperLogLog](/post/systemdesign/bloom-filter-hyperloglog/)｜下一篇：[Geohash 與地理索引](/post/systemdesign/geohash/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 3-3 B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)、[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)、[Part 3-1 SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)。
 
 ## 情境與問題
 

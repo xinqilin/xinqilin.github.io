@@ -1,10 +1,10 @@
 ---
-title: "Spring RestTemplate 完整實戰指南：HTTP 客戶端最佳實踐"
+title: "Spring HTTP 客戶端：RestTemplate 設定、錯誤處理、攔截器，以及 RestClient 與 WebClient 選型"
 author: Bill.Lin
 date: 2021-06-30T19:39:44+08:00
 draft: false
-tags: ["Spring", "RestTemplate", "HTTP Client", "WebClient", "REST API", "Microservices", "Error Handling", "Testing", "Performance"]
-description: "深入解析 Spring RestTemplate 的完整使用方法，包含配置優化、錯誤處理、攔截器、測試策略與現代化替代方案"
+tags: ["Spring", "RestTemplate", "HTTP Client", "WebClient", "REST", "Microservices", "Error Handling", "Testing", "Performance"]
+description: "Spring RestTemplate 的設定、基本 HTTP 操作、錯誤處理、攔截器與測試，以及新程式改用 RestClient 或 WebClient 時怎麼選"
 categories: ["Spring"]
 aliases:
   - /post/Backend/RestTemplate/
@@ -16,7 +16,7 @@ aliases:
 
 ## 概述
 
-RestTemplate 是 Spring Framework 提供的同步 HTTP 客戶端，用於簡化 RESTful Web 服務的調用。雖然在 Spring 5.0 之後被標記為維護模式（推薦使用 WebClient），但在許多現有項目中仍廣泛使用。本文將深入介紹 RestTemplate 的完整使用方法和最佳實踐。
+RestTemplate 是 Spring Framework 提供的同步 HTTP 客戶端，用於簡化 RESTful Web 服務的呼叫。雖然在 Spring 5.0 之後被標記為維護模式（推薦使用 WebClient），但在許多現有項目中仍廣泛使用。本文將深入介紹 RestTemplate 的完整使用方法和最佳實踐。
 
 ### 核心特性
 
@@ -24,12 +24,12 @@ RestTemplate 是 Spring Framework 提供的同步 HTTP 客戶端，用於簡化 
 - **自動序列化**：支援 JSON、XML 等格式的自動轉換
 - **異常處理**：統一的異常處理機制
 - **攔截器支援**：請求和響應攔截器
-- **靈活配置**：連接池、超時、重試等配置
+- **靈活配置**：連線池、超時、重試等配置
 
 ### 適用場景
 
-1. **微服務通信**：服務間的 HTTP 調用
-2. **第三方 API 整合**：調用外部 REST API
+1. **微服務通信**：服務間的 HTTP 呼叫
+2. **第三方 API 整合**：呼叫外部 REST API
 3. **資料同步**：不同系統間的資料交換
 4. **輕量級 HTTP 客戶端**：簡單的 HTTP 請求需求
 
@@ -45,7 +45,7 @@ RestTemplate 是 Spring Framework 提供的同步 HTTP 客戶端，用於簡化 
         <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
     
-    <!-- Apache HttpClient（可選，提供更好的連接池支援） -->
+    <!-- Apache HttpClient（可選，提供更好的連線池支援） -->
     <dependency>
         <groupId>org.apache.httpcomponents</groupId>
         <artifactId>httpclient</artifactId>
@@ -112,7 +112,7 @@ public class RestTemplateConfig {
     }
     
     /**
-     * 使用 RestTemplateBuilder 構建（推薦方式）
+     * 使用 RestTemplateBuilder 建構（推薦方式）
      */
     @Bean("standardRestTemplate")
     public RestTemplate standardRestTemplate(RestTemplateBuilder builder) {
@@ -124,11 +124,11 @@ public class RestTemplateConfig {
     }
     
     /**
-     * 高性能 RestTemplate（使用 Apache HttpClient）
+     * 高效能 RestTemplate（使用 Apache HttpClient）
      */
     @Bean("highPerformanceRestTemplate")
     public RestTemplate highPerformanceRestTemplate() {
-        // 連接池管理器
+        // 連線池管理器
         PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
         connectionManager.setMaxTotal(200);          // 最大連接數
         connectionManager.setDefaultMaxPerRoute(50); // 每個路由的最大連接數
@@ -369,7 +369,7 @@ public class PostRequestService {
     }
     
     /**
-     * 表單數據 POST 請求
+     * 表單資料 POST 請求
      */
     public String submitForm(String email, String password) {
         String url = "https://api.example.com/login";
@@ -387,7 +387,7 @@ public class PostRequestService {
     }
     
     /**
-     * JSON 數據 POST 請求
+     * JSON 資料 POST 請求
      */
     public ApiResponse<User> createUserWithResponse(CreateUserRequest request) {
         String url = "https://api.example.com/users";
@@ -837,7 +837,7 @@ public class RateLimitException extends ClientErrorException {
     }
 }
 
-// 服務器錯誤異常
+// 伺服器錯誤異常
 public class ServerErrorException extends RestClientException {
     public ServerErrorException(String message) {
         super(message);
@@ -1176,7 +1176,7 @@ public class DataSyncService {
 
 ## 效能優化與監控
 
-### 1. 連接池優化
+### 1. 連線池優化
 
 ```java
 /**
@@ -1187,19 +1187,19 @@ public class HighPerformanceRestTemplateConfig {
     
     @Bean("pooledRestTemplate")
     public RestTemplate pooledRestTemplate() {
-        // 連接池管理器配置
+        // 連線池管理器配置
         PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
         connectionManager.setMaxTotal(300);              // 最大連接數
         connectionManager.setDefaultMaxPerRoute(100);    // 每個路由的最大連接數
         connectionManager.setValidateAfterInactivity(2000); // 連接空閒檢查時間
         
-        // 連接池清理策略
+        // 連線池清理策略
         connectionManager.closeExpiredConnections();
         connectionManager.closeIdleConnections(30, TimeUnit.SECONDS);
         
         // 請求配置
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectionRequestTimeout(5000)    // 從連接池獲取連接的超時時間
+                .setConnectionRequestTimeout(5000)    // 從連線池獲取連接的超時時間
                 .setConnectTimeout(5000)              // 連接超時時間
                 .setSocketTimeout(30000)              // 讀取超時時間
                 .build();
@@ -1219,7 +1219,7 @@ public class HighPerformanceRestTemplateConfig {
     }
     
     /**
-     * 連接池監控
+     * 連線池監控
      */
     @Component
     public class ConnectionPoolMonitor {
@@ -1232,7 +1232,7 @@ public class HighPerformanceRestTemplateConfig {
             this.connectionManager = connectionManager;
             this.meterRegistry = meterRegistry;
             
-            // 註冊連接池指標
+            // 註冊連線池指標
             Gauge.builder("http.connections.total")
                     .description("Total connections in pool")
                     .register(meterRegistry, this, monitor -> monitor.connectionManager.getTotalStats().getMax());
@@ -1556,7 +1556,7 @@ class RestClientServiceTest {
     }
     
     @Test
-    @DisplayName("服務器錯誤時的重試機制")
+    @DisplayName("伺服器錯誤時的重試機制")
     void testRetryOnServerError() {
         // Given
         Long userId = 1L;
@@ -1657,7 +1657,7 @@ class RestClientIntegrationTest {
         // 刪除用戶
         assertDoesNotThrow(() -> restClientService.deleteUser(1L));
         
-        // 驗證所有請求都被調用
+        // 驗證所有請求都被呼叫
         verify(postRequestedFor(urlEqualTo("/api/users")));
         verify(getRequestedFor(urlEqualTo("/api/users/1")));
         verify(putRequestedFor(urlEqualTo("/api/users/1")));
@@ -1667,7 +1667,7 @@ class RestClientIntegrationTest {
     @Test
     @DisplayName("錯誤處理和重試機制")
     void testErrorHandlingAndRetry() {
-        // 模擬服務器錯誤，然後成功
+        // 模擬伺服器錯誤，然後成功
         stubFor(get(urlEqualTo("/api/users/1"))
                 .inScenario("Retry Scenario")
                 .whenScenarioStateIs(STARTED)
@@ -1719,7 +1719,7 @@ public class ModernRestClientService {
     }
     
     /**
-     * 異步 GET 請求
+     * 非同步 GET 請求
      */
     public Mono<User> getUserByIdAsync(Long userId) {
         return webClient.get()
@@ -1769,7 +1769,7 @@ public class ModernRestClientService {
 
 | 特性 | RestTemplate | WebClient |
 |------|-------------|-----------|
-| API 風格 | 同步阻塞 | 異步非阻塞 |
+| API 風格 | 同步阻塞 | 非同步非阻塞 |
 | 響應式支援 | 不支援 | 完整支援 |
 | 效能 | 中等 | 高 |
 | 記憶體使用 | 較高 | 較低 |
@@ -1794,7 +1794,7 @@ public class RestTemplateBestPractices {
     @Bean
     @Primary
     public RestTemplate productionRestTemplate() {
-        // 1. 使用連接池
+        // 1. 使用連線池
         PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
         connectionManager.setMaxTotal(200);
         connectionManager.setDefaultMaxPerRoute(50);
@@ -1850,10 +1850,10 @@ public class RestTemplateBestPractices {
         factory.setReadTimeout(30000);
         RestTemplate goodTemplate = new RestTemplate(factory);
         
-        // ❌ 錯誤：未使用連接池
+        // ❌ 錯誤：未使用連線池
         // 每次請求都創建新連接
         
-        // ✅ 正確：使用連接池復用連接
+        // ✅ 正確：使用連線池復用連接
         // 見上面的生產環境配置
         
         // ❌ 錯誤：未處理異常
@@ -1963,8 +1963,8 @@ RestTemplate 作為 Spring 生態系統中的經典 HTTP 客戶端，提供了�
 ### 適用場景
 
 - **傳統 Spring 應用**：非響應式應用的 HTTP 客戶端需求
-- **微服務通信**：服務間的同步調用
-- **第三方 API 整合**：調用外部 REST API
+- **微服務通信**：服務間的同步呼叫
+- **第三方 API 整合**：呼叫外部 REST API
 - **遺留系統維護**：現有系統的維護和升級
 
 ### 遷移建議

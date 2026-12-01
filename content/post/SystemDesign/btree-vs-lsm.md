@@ -9,6 +9,8 @@ tags: ["System Design", "LSM-Tree", "B+Tree", "Storage Engine", "Compaction", "R
 ---
 
 > **System Design 系列** Part 3-3｜上一篇：[Index 與 B+Tree](/post/systemdesign/index-btree/)｜下一篇：[交易與隔離等級](/post/systemdesign/transaction-isolation/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)、[Part 3-1 SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)。
 
 ## 情境與問題
 

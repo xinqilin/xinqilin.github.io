@@ -10,7 +10,7 @@ tags: ["AI Agent", "Guardrails", "Prompt Injection", "Security", "Agentic Design
 
 > **Agent 系列** Part 5-3｜上一篇：[Human-in-the-loop](/post/agent/human-in-the-loop/)｜下一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[Part 2-3 平行化](/post/agent/parallelization/)、[Part 1-1 工具使用](/post/agent/tool-use/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[Part 2-3 平行化](/post/agent/parallelization/)、[Part 1-1 工具使用](/post/agent/tool-use/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 

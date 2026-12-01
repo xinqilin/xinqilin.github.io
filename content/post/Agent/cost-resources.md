@@ -10,7 +10,7 @@ tags: ["AI Agent", "Cost Optimization", "Prompt Caching", "Spring AI", "Agentic 
 
 > **Agent 系列** Part 5-5｜上一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜下一篇：[拆解 coding agent](/post/agent/coding-agent/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 3-3 推理技術](/post/agent/reasoning/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 3-3 推理技術](/post/agent/reasoning/)；程式沿用 [Part 1-1 工具使用](/post/agent/tool-use/)與 [Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)的寫法。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -333,6 +333,8 @@ void onAlert(Alert alert) {
   - 定價改變時：重新算一次各角色的模型選擇
 
 ## 參考資料
+
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
 
 - Claude Docs — Prompt caching（tools → system → messages 的階層與失效規則、價格倍數、5 分鐘存活並在使用時重新計時、最小長度、平行請求、快取的 usage 欄位、2026-11-30 查證的定價）：<https://platform.claude.com/docs/en/build-with-claude/prompt-caching>
 - Claude Docs — Batch processing（成本降低 50%、大多數一小時內完成、24 小時期限）：<https://platform.claude.com/docs/en/build-with-claude/batch-processing>

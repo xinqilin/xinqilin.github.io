@@ -1,5 +1,5 @@
 ---
-title: "JPA Enum 型別處理完整指南：映射策略與最佳實踐"
+title: "JPA Enum 映射：STRING 與 ORDINAL 的取捨、AttributeConverter 與踩坑紀錄"
 author: Bill.Lin
 date: 2023-01-05T23:18:48+08:00
 draft: false

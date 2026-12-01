@@ -9,6 +9,8 @@ tags: ["System Design", "Message Queue", "RabbitMQ", "Spring AMQP", "Dead Letter
 ---
 
 > **System Design 系列** Part 5-2｜上一篇：[REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)｜下一篇：[Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 4-7 分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/)、[Part 4-6 共識與 Raft](/post/systemdesign/consensus-raft/)、[Part 3-5 檔案與物件儲存](/post/systemdesign/object-storage/)。
 
 ## 情境與問題
 

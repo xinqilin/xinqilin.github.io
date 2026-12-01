@@ -9,6 +9,8 @@ tags: ["System Design", "REST", "gRPC", "GraphQL", "API Design", "Spring", "Secu
 ---
 
 > **System Design 系列** Part 5-1｜上一篇：[分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/)｜下一篇：[Message Queue](/post/systemdesign/message-queue/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)。
 
 ## 情境與問題
 

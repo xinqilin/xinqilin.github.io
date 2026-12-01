@@ -1,10 +1,10 @@
 ---
-title: "Kotlin lateinit 完整實作指南：延遲初始化與企業級開發最佳實踐"
+title: "Kotlin lateinit 與 by lazy：延遲初始化的機制、差異與常見陷阱"
 author: Bill.Lin
 date: 2021-08-05T21:07:54+08:00
 draft: false
 tags: ["Kotlin", "lateinit", "lazy", "Property Initialization", "Android", "Spring Boot", "Dependency Injection", "Performance", "Memory Management", "Best Practices", "Enterprise", "Thread Safety", "Reflection", "Testing"]
-description: "深入探討 Kotlin lateinit 關鍵字的完整實作指南，包含延遲初始化機制、與 lazy 的比較、企業級應用場景、效能優化與最佳實踐"
+description: "Kotlin lateinit 的延遲初始化機制、與 by lazy 的差異、在 Spring 注入與測試中的用法、型別限制，以及未初始化就存取等常見陷阱"
 categories: ["Java"]
 aliases:
   - /post/Backend/lateinit/
@@ -348,7 +348,7 @@ class ConfigurationManager {
 | 特性 | lateinit | lazy |
 |------|----------|------|
 | 初始化時機 | 手動控制 | 首次訪問時 |
-| 線程安全 | 否 | 是（預設） |
+| 執行緒安全 | 否 | 是（預設） |
 | 可變性 | var（可重新賦值） | val（不可變） |
 | 初始化檢查 | ::property.isInitialized | 無需檢查 |
 | 記憶體開銷 | 低 | 略高（Lazy包裝） |
@@ -375,7 +375,7 @@ class ComparisonExample {
         currentUser = newUser // 可以重新賦值
     }
     
-    // lazy：線程安全的單例初始化
+    // lazy：執行緒安全的單例初始化
     private val singleton: ServiceManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         ServiceManager.create()
     }
@@ -727,7 +727,7 @@ class MemoryOptimizedService {
 }
 ```
 
-#### 2. 線程安全考量
+#### 2. 執行緒安全考量
 
 ```kotlin
 class ThreadSafeService {
@@ -741,7 +741,7 @@ class ThreadSafeService {
         initializationLock.withLock {
             if (!::sharedResource.isInitialized) {
                 sharedResource = SharedResource.create(config)
-                condition.signalAll() // 通知等待的線程
+                condition.signalAll() // 通知等待的執行緒
                 logger.info("Shared resource initialized")
             }
         }
@@ -1080,8 +1080,8 @@ class LateinitPerformanceBenchmark {
 
 1. **總是檢查初始化狀態**：使用 `::property.isInitialized` 進行安全檢查
 2. **提供錯誤處理**：妥善處理 `UninitializedPropertyAccessException`
-3. **文檔化初始化需求**：清楚說明何時和如何初始化屬性
-4. **考慮線程安全**：在多線程環境中使用適當的同步機制
+3. **文件化初始化需求**：清楚說明何時和如何初始化屬性
+4. **考慮執行緒安全**：在多執行緒環境中使用適當的同步機制
 5. **監控和診斷**：在生產環境中監控初始化狀態和效能
 
 選擇 `lateinit` 還是 `lazy` 取決於具體需求：使用 `lateinit` 進行手動控制的延遲初始化，使用 `lazy` 進行自動的懶加載。正確使用這些機制可以顯著改善應用程式的效能和記憶體使用效率。

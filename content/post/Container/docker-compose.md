@@ -1,10 +1,10 @@
 ---
-title: "Docker Compose 完整指南：多容器應用程式的定義與執行"
+title: "Docker Compose：常用指令、docker-compose.yml 寫法、資料持久化與 healthcheck"
 author: "Bill.Lin"
 date: 2021-07-26T02:21:13+08:00
 draft: false
-tags: ["Docker", "Docker Compose", "DevOps", "Containerization", "Microservices", "YAML"]
-description: "深入解析 Docker Compose 的核心概念、常用指令與 `docker-compose.yml` 設定檔的撰寫方式，幫助您輕鬆定義與管理多容器應用程式的生命週期。"
+tags: ["Docker", "Docker Compose", "DevOps", "Container", "Microservices", "YAML"]
+description: "Docker Compose 的常用指令、docker-compose.yml 的 services、volumes 與 networks 寫法，具名 volume 與 external network，以及 healthcheck"
 categories: ["Container"]
 aliases:
   - /post/DevOps/Docker-compose/
@@ -13,7 +13,7 @@ aliases:
 
 ## 概述
 
-> **版本說明**：`docker-compose`（帶連字號，v1 Python 實作）自 2023 年 7 月已停止維護（EOL）。現行版本為 `docker compose`（空格，v2 Go 實作，已整合進 Docker Desktop 與 Docker Engine）。本文使用 `docker compose` 指令。
+> **版本說明**：`docker-compose`（帶連字號，v1 Python 實作）自 2023 年 7 月已停止維護（EOL）。現行版本為 `docker compose`（空格，v2 Go 實作，已整合進 Docker Desktop 與 Docker Engine）。本文使用 `docker compose` 指令；從 V1 升級要改哪些地方，見 [Docker Compose V2 遷移指南](/post/container/docker-compose-v2-migration/)。
 
 在現代應用程式開發中，一個專案往往由多個服務組成，例如前端、後端 API、資料庫、快取等。這些服務各自運行在不同的容器中，而 Docker Compose 正是為了解決這種多容器應用程式的定義與管理而生。
 
@@ -27,9 +27,10 @@ Docker Compose 允許您使用一個 YAML 檔案 (`docker-compose.yml`) 來定�
 | :--- | :--- | :--- |
 | `docker compose version` | 顯示 Docker Compose 的版本資訊。 | `docker compose version` |
 | `docker compose --help` | 顯示 Docker Compose 的幫助訊息。 | `docker compose --help` |
-| `docker compose up` | 啟動並建立所有服務的容器。如果容器已存在，則會重新建立。 | `docker compose up` |
+| `docker compose up` | 建立並啟動所有服務的容器。容器已存在時，只重新建立設定或 image 變更過的服務（掛載的 volume 保留）。 | `docker compose up` |
 | `docker compose up -d` | 在背景模式 (detached mode) 啟動並建立所有服務的容器。 | `docker compose up -d` |
-| `docker compose down` | 停止並移除所有服務的容器、網路和預設儲存卷。 | `docker compose down` |
+| `docker compose down` | 停止並移除容器與 Compose 建立的網路；volume 預設保留。 | `docker compose down` |
+| `docker compose down -v` | 同上，並刪除 Compose 檔宣告的具名 volume 與容器的匿名 volume，資料會消失。 | `docker compose down -v` |
 | `docker compose exec <service_name> <command>` | 在指定服務的容器中執行指令。 | `docker compose exec microService /bin/bash` |
 | `docker compose ps` | 列出所有服務的容器狀態。 | `docker compose ps` |
 | `docker compose top` | 顯示服務容器的運行進程。 | `docker compose top` |
@@ -94,7 +95,7 @@ services:
         command: redis-server /etc/redis/redis.conf
 
     mysql:
-        image: mysql:8.0 # 5.7 已 EOL（2023-10-31）
+        image: mysql:8.4 # LTS 版本；5.7 已 EOL（2023-10-31）
         # 設定 MySQL 容器的環境變數
         environment:
             MYSQL_ROOT_PASSWORD: '123456' # 設定 root 使用者的密碼
@@ -113,8 +114,8 @@ services:
             - /app/mysql/init:/docker-entrypoint-initdb.d
         networks:
             - my_network
-        # 解決 MySQL 8.0 之後預設認證插件導致外部客戶端無法連接的問題
-        command: --default-authentication-plugin=mysql_native_password
+        # 8.0 常見的 command: --default-authentication-plugin=mysql_native_password 在 8.4 已移除，
+        # 加上去 MySQL 會無法啟動。外部客戶端連不上時，改用支援 caching_sha2_password 的新版客戶端或驅動程式
 
 # 定義應用程式使用的網路
 networks:
@@ -150,7 +151,7 @@ networks:
 
 - `docker compose down` 只移除容器與這個檔案建立的網路，具名 volume 會保留；加上 `-v`（`--volumes`）才會一起刪除
 - external network 的生命週期不歸這個專案管：Compose 不會建立或刪除它，網路不存在時 `up` 直接失敗
-- MySQL 的資料目錄、設定檔與初始化腳本怎麼掛載，見 [Docker MySQL](/post/container/docker-mysql/)；bridge、host 等網路模式與容器之間的 DNS，見 [Docker 網路模式詳解](/post/container/docker-network/)
+- MySQL 的資料目錄、設定檔與初始化腳本怎麼掛載，見 [Docker MySQL](/post/container/docker-mysql/)；bridge、host 等網路模式與容器之間的 DNS，見 [Docker 網路模式](/post/container/docker-network/)
 
 ## Healthcheck 與 depends_on condition
 
@@ -159,7 +160,7 @@ networks:
 ```yaml
 services:
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
     healthcheck:
@@ -176,8 +177,18 @@ services:
         condition: service_healthy  # 等 DB healthcheck 通過再啟動
 ```
 
+`condition` 有三個值：
+
+| condition | 意思 |
+|-----------|------|
+| `service_started` | 容器已啟動（只寫服務名稱時的行為） |
+| `service_healthy` | healthcheck 回報 healthy |
+| `service_completed_successfully` | 容器執行完畢且結束碼為 0，適合初始化用的一次性容器 |
+
 ## 參考資料
 
 - Docker Docs — Compose file reference, Networks（`external`：網路由外部管理，不存在時回報錯誤）：<https://docs.docker.com/reference/compose-file/networks/>
 - Docker Docs — Compose file reference, Services（`networks` 底下的 `aliases`）：<https://docs.docker.com/reference/compose-file/services/>
 - Docker Docs — docker compose down（預設不刪具名 volume，`--volumes` 才會刪；external 的網路與 volume 永遠不刪）：<https://docs.docker.com/reference/cli/docker/compose/down/>
+- Docker Docs — docker compose up（設定或 image 變更過的服務才會重建，掛載的 volume 保留）：<https://docs.docker.com/reference/cli/docker/compose/up/>
+- MySQL — Option and Variable Changes for MySQL 8.4（`default_authentication_plugin` 在 8.4.0 移除）：<https://dev.mysql.com/doc/mysqld-version-reference/en/optvar-changes-8-4.html>

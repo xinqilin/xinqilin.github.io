@@ -5,7 +5,7 @@ draft: false
 author: Bill.Lin
 description: "Agent 系列 Part 5-4：從一次改了 prompt、兩週後才發現結論變差的事出發，說明怎麼用過去的事故建立評估集、程式與模型評分、pass^k，以及 Spring AI 的 trace 與指標"
 categories: ["Agent"]
-tags: ["AI Agent", "Evaluation", "Observability", "Spring AI", "Agentic Design Patterns"]
+tags: ["AI Agent", "Evaluation", "Observability", "Spring AI", "Agentic Design Patterns", "On-call"]
 ---
 
 > **Agent 系列** Part 5-4｜上一篇：[護欄與安全](/post/agent/guardrails/)｜下一篇：[成本與資源](/post/agent/cost-resources/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
@@ -442,6 +442,8 @@ trace 和指標上線一個月後，平台組第一次能回答「助手到底�
   - 能力評估接近滿分：任務太簡單了，加入更難的真實案例
 
 ## 參考資料
+
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
 
 - Anthropic, "Demystifying evals for AI agents", 2026-01-09（任務／試驗／評分器／紀錄／結果的定義、20 到 50 個真實失敗、平衡的題組、評結果不評路徑、部分分數、校準模型評審、pass@k 與 pass^k、能力與回歸評估、讀紀錄、隔離試驗、瑞士起司模型）：<https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents>
 - Spring AI Reference — Observability（`gen_ai.client.operation`、`gen_ai.client.token.usage`、trace 屬性、內容預設不記錄與警告）：<https://docs.spring.io/spring-ai/reference/observability/index.html>

@@ -9,6 +9,8 @@ tags: ["System Design", "Sharding", "Partitioning", "MySQL", "Spring", "Outbox",
 ---
 
 > **System Design 系列** Part 4-2｜上一篇：[Replication 與 Replication Lag](/post/systemdesign/replication-lag/)｜下一篇：[Consistent Hashing](/post/systemdesign/consistent-hashing/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 4-1 Replication 與 Replication Lag](/post/systemdesign/replication-lag/)、[Part 3-7 全文搜尋與倒排索引](/post/systemdesign/full-text-search/)、[Part 3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)。
 
 ## 情境與問題
 

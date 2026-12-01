@@ -5,10 +5,12 @@ draft: false
 author: Bill.Lin
 description: "System Design 系列 Part 9-1：從容量估算開始設計短網址服務，比較代碼產生方式、301 與 302、快取與點擊統計的寫入路徑、跨區域的複寫延遲，並以 STRIDE 分析釣魚與列舉的威脅"
 categories: ["SystemDesign"]
-tags: ["System Design", "URL Shortener", "Caching", "Kafka", "Threat Modeling", "Security"]
+tags: ["System Design", "URL Shortener", "Cache", "Kafka", "Threat Modeling", "Security"]
 ---
 
 > **System Design 系列** Part 9-1｜上一篇：[濫用防護](/post/systemdesign/abuse-prevention/)｜下一篇：[News Feed](/post/systemdesign/news-feed/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)、[Part 8-5 濫用防護](/post/systemdesign/abuse-prevention/)、[Part 7-4 Batch 與 Stream](/post/systemdesign/batch-vs-stream/)。
 
 Part 9 是實戰題：每一題都從需求與估算開始，把前面八個 Part 的元件組起來，並在最後用[系列導讀](/post/systemdesign/system-design-thinking/)的 STRIDE 做一次威脅模型。
 

@@ -5,7 +5,7 @@ date: 2024-01-15
 draft: false
 description: "從 0/1 背包、完全背包到 LIS 與編輯距離，拆解 DP 三要素並提供可直接套用的 Java 模板與 LeetCode 對應題"
 categories: ["Algorithm"]
-tags: ["Algorithm", "Dynamic Programming", "LeetCode", "DP", "Backpack"]
+tags: ["Algorithm", "Dynamic Programming", "LeetCode", "Backpack"]
 ---
 
 ## DP 三要素

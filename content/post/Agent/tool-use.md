@@ -389,6 +389,8 @@ ToolExecutionExceptionProcessor toolExecutionExceptionProcessor() {
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Anthropic, "Writing effective tools for agents — with agents", 2025-09-11：<https://www.anthropic.com/engineering/writing-tools-for-agents>（不要一對一包 API、工具重疊、命名空間、精簡與詳細回應、截斷與錯誤訊息、描述的寫法）
 - Anthropic, "Building effective agents", 2024-12-19：<https://www.anthropic.com/engineering/building-effective-agents>（附錄二 Prompt engineering your tools：工具定義的內容、poka-yoke 與絕對路徑的例子）
 - Claude API Docs — Tool use：<https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview>（`tool_use`、`tool_result`、`is_error`、平行呼叫、`strict: true`）

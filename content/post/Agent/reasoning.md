@@ -248,6 +248,8 @@ Claude 的文件建議在自己的評估資料上比較不同的 effort，品質
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Jason Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", arXiv:2201.11903：<https://arxiv.org/abs/2201.11903>
 - Charlie Snell et al., "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters", arXiv:2408.03314：<https://arxiv.org/abs/2408.03314>
 - Luyu Gao et al., "PAL: Program-aided Language Models", arXiv:2211.10435：<https://arxiv.org/abs/2211.10435>

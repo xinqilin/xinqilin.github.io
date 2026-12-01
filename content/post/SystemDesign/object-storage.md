@@ -9,6 +9,8 @@ tags: ["System Design", "Object Storage", "S3", "Multipart Upload", "AWS SDK", "
 ---
 
 > **System Design 系列** Part 3-5｜上一篇：[交易與隔離等級](/post/systemdesign/transaction-isolation/)｜下一篇：[Bloom Filter 與 HyperLogLog](/post/systemdesign/bloom-filter-hyperloglog/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 3-4 交易與隔離等級](/post/systemdesign/transaction-isolation/)、[Part 2-4 CDN 與 HTTP 快取](/post/systemdesign/cdn/)、[Part 2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)。
 
 ## 情境與問題
 

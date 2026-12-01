@@ -9,6 +9,8 @@ tags: ["System Design", "Chat", "WebSocket", "STOMP", "Messaging", "Security"]
 ---
 
 > **System Design 系列** Part 9-3｜上一篇：[News Feed](/post/systemdesign/news-feed/)｜下一篇：[秒殺搶票](/post/systemdesign/flash-sale-ticketing/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 5-5 即時更新](/post/systemdesign/realtime-updates/)、[Part 8-5 濫用防護](/post/systemdesign/abuse-prevention/)、[Part 8-2 授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)。
 
 ## 情境與問題
 

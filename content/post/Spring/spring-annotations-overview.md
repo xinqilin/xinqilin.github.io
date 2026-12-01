@@ -1,10 +1,10 @@
 ---
-title: "Spring Framework 註解完整指南：從基礎到進階應用"
+title: "Spring 註解總覽：核心容器、Web、資料存取、排程、快取與測試"
 author: Bill.Lin
 date: 2019-09-05T23:50:29+08:00
 draft: false
-tags: ["Java", "Spring", "Annotation", "Spring-Boot", "Configuration", "Web", "Data", "Security"]
-description: "全面整理 Spring Framework 中的重要註解，包含核心容器、Web、資料存取、安全、測試等各個領域的註解使用指南"
+tags: ["Java", "Spring", "Annotation", "Spring Boot", "Configuration", "Web", "Data", "Security"]
+description: "整理 Spring Framework 的常用註解：核心容器、Web、資料存取、排程與非同步、Spring Boot、快取、測試與事件處理，各自的用途與範例"
 categories: ["Spring"]
 aliases:
   - /post/Backend/SpringAnnotation/

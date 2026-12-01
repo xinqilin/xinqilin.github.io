@@ -1,9 +1,9 @@
 ---
-title: "UML 統一建模語言完整指南：軟體設計與架構建模最佳實踐"
+title: "UML（統一建模語言）：類別圖的六種關係、序列圖、狀態圖與 C4 Model"
 author: Bill.Lin
 date: 2021-07-12T23:33:14+08:00
 draft: false
-tags: ["UML", "Unified Modeling Language", "Software Design", "Architecture", "Class Diagram", "Sequence Diagram", "Use Case Diagram", "Design Patterns", "Object-Oriented Design", "Software Modeling", "Enterprise Architecture", "System Design"]
+tags: ["UML", "Software Design", "Architecture", "Class Diagram", "Sequence Diagram", "Use Case Diagram", "DesignPattern", "Object-Oriented Design", "Software Modeling", "Enterprise Architecture", "System Design"]
 description: "UML 類別圖的六種關係（依賴、關聯、聚合、組合、實現、繼承）詳解，搭配序列圖、使用案例圖、活動圖、狀態圖範例，以及單例、工廠、觀察者等設計模式的 UML 表示法。"
 categories: ["Architecture"]
 aliases:
@@ -15,7 +15,7 @@ aliases:
 
 ### 概述
 
-UML（Unified Modeling Language，統一建模語言）是一種標準化的建模語言，用於軟體系統的視覺化、規範、建構和文檔化。UML 提供了多種圖形表示法，幫助開發人員理解系統結構、行為和互動關係。
+UML（Unified Modeling Language，統一建模語言）是一種標準化的建模語言，用於軟體系統的視覺化、規範、建構和文件化。UML 提供了多種圖形表示法，幫助開發人員理解系統結構、行為和互動關係。
 
 ### UML 圖形分類
 
@@ -41,7 +41,7 @@ UML（Unified Modeling Language，統一建模語言）是一種標準化的建�
 
 **符號：** 虛線箭頭 `A -----> B`
 
-**意義：** A 類別使用 B 類別，通常是臨時性的使用關係，如方法參數、局部變數或靜態方法調用。
+**意義：** A 類別使用 B 類別，通常是臨時性的使用關係，如方法參數、局部變數或靜態方法呼叫。
 
 **Java 實現範例：**
 
@@ -855,7 +855,7 @@ public class AdminController {
  *     ●（開始）
  *     │
  *  ┌─────────────┐
- *  │  輸入用戶信息 │
+ *  │  輸入用戶資訊 │
  *  └─────────────┘
  *     │
  *  ┌─────────────┐
@@ -906,7 +906,7 @@ public class UserRegistrationService {
     }
     
     public RegistrationResult registerUser(UserRegistrationRequest request) {
-        // 1. 輸入用戶信息（由前端提供）
+        // 1. 輸入用戶資訊（由前端提供）
         
         // 2. 驗證輸入
         ValidationResult validationResult = validator.validate(request);
@@ -1145,7 +1145,7 @@ public class GatewayConfig {
     }
 }
 
-// 服務間通信接口
+// 服務間通信介面
 @FeignClient(name = "user-service")
 public interface UserServiceClient {
     
@@ -1272,11 +1272,11 @@ public class CreditCardPaymentService implements PaymentService {
 }
 ```
 
-### 3. 文檔化標準
+### 3. 文件化標準
 
 ```java
 /**
- * 類別文檔模板
+ * 類別文件模板
  * 
  * 類別名稱: OrderProcessor
  * 職責: 處理訂單相關的業務邏輯
@@ -1314,7 +1314,7 @@ public class OrderProcessor {
      * 前置條件:
      * - 訂單必須存在
      * - 商品庫存充足
-     * - 付款信息有效
+     * - 付款資訊有效
      * 
      * 後置條件:
      * - 訂單狀態更新
@@ -1361,7 +1361,7 @@ UML 統一建模語言是軟體開發中的重要工具：
 
 1. **視覺化溝通**：提供清晰的視覺表示，促進團隊溝通
 2. **設計驗證**：在編碼前驗證設計的正確性
-3. **文檔化**：為系統提供完整的文檔
+3. **文件化**：為系統提供完整的文件
 4. **標準化**：統一的符號和語義，便於理解
 
 ### 最佳實踐
@@ -1433,4 +1433,4 @@ void servicesShouldNotDependOnControllers() {
 - [UML 2.5 官方規範](https://www.omg.org/spec/UML/2.5.1/)
 - [Martin Fowler - UML Distilled](https://martinfowler.com/books/uml.html)
 - [Object-Oriented Analysis and Design with Applications](https://www.amazon.com/Object-Oriented-Analysis-Design-Applications-3rd/dp/020189551X)
-- [Spring Boot 官方文檔](https://spring.io/projects/spring-boot)
+- [Spring Boot 官方文件](https://spring.io/projects/spring-boot)

@@ -9,6 +9,8 @@ tags: ["System Design", "Replication", "MySQL", "PostgreSQL", "Spring", "Consist
 ---
 
 > **System Design 系列** Part 4-1｜上一篇：[Geohash 與地理索引](/post/systemdesign/geohash/)｜下一篇：[Sharding](/post/systemdesign/sharding/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 3-4 交易與隔離等級](/post/systemdesign/transaction-isolation/)。
 
 ## 情境與問題
 

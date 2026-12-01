@@ -1,10 +1,10 @@
 ---
-title: "Docker 網路模式詳解：容器間通訊與外部連接"
+title: "Docker 網路模式：bridge、host、none、container 與自訂網路"
 author: "Bill.Lin"
 date: 2021-07-26T02:21:13+08:00
 draft: false
-tags: ["Docker", "Network", "DevOps", "Containerization", "Bridge", "Host"]
-description: "深入解析 Docker 提供的各種網路模式，包括 Bridge、Host、None 和 Container 模式，並詳細說明如何建立自訂網路以實現容器間的順暢通訊與外部連接。"
+tags: ["Docker", "Network", "DevOps", "Container", "Bridge", "Host"]
+description: "Docker 的 bridge、host、none、container 四種網路模式，如何建立自訂網路讓容器用名稱互相連線，常用網路指令，以及 Docker Desktop 上的跨平台差異"
 categories: ["Container"]
 aliases:
   - /post/DevOps/Docker-Network/

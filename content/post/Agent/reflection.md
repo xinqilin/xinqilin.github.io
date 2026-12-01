@@ -251,6 +251,8 @@ workflow 的流程是平台組寫好的，順序合理；agent 的順序卻是�
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Anthropic, "Building effective agents", 2024-12-19：<https://www.anthropic.com/engineering/building-effective-agents>（evaluator-optimizer 的定義、清楚的評估標準、人給回饋能改善且模型也能給出回饋）
 - Aman Madaan et al., "Self-Refine: Iterative Refinement with Self-Feedback", arXiv:2303.17651：<https://arxiv.org/abs/2303.17651>
 - Jie Huang et al., "Large Language Models Cannot Self-Correct Reasoning Yet", ICLR 2024, arXiv:2310.01798：<https://arxiv.org/abs/2310.01798>

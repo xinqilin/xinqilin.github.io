@@ -1,10 +1,10 @@
 ---
-title: "Spring Boot SFTP 工具類：企業級安全文件傳輸系統實作指南"
+title: "Spring Boot SFTP 工具類：JSch（mwiede 分支）的連線池、上傳與下載"
 author: Bill.Lin
 date: 2021-01-05T19:18:59+08:00
 draft: false
 tags: ["SFTP", "Spring Boot", "File Transfer", "JSch", "Security", "Java", "Connection Pool", "Enterprise", "File Management", "SSH", "Secure Transfer", "Best Practices", "Error Handling", "Performance", "Monitoring", "Configuration"]
-description: "深入介紹在 Spring Boot 中實作企業級 SFTP 文件傳輸工具類，包含連線池管理、檔案操作、安全性配置、錯誤處理、效能優化與監控機制"
+description: "在 Spring Boot 中用 JSch（mwiede 分支）實作 SFTP 工具類：連線池管理、上傳與下載等檔案操作、安全性設定、錯誤處理與監控"
 categories: ["Java"]
 aliases:
   - /post/Backend/SftpUtil/
@@ -523,7 +523,7 @@ public class SftpUtil {
     }
 
     /**
-     * 獲取文件內容為字符串
+     * 獲取文件內容為字串
      */
     public String getFileContent(String remoteFilePath) {
         return executeWithRetry(channelSftp -> {
@@ -750,7 +750,7 @@ public class FileTransferRequest {
 }
 ```
 
-#### SFTP 文件信息類
+#### SFTP 文件資訊類
 
 ```java
 import lombok.Data;
@@ -812,7 +812,7 @@ public class SftpService {
             // 創建臨時文件
             tempFilePath = createTempFile(file);
             
-            // 構建遠端路徑
+            // 建構遠端路徑
             String remoteFilePath = remoteDirectory + "/" + file.getOriginalFilename();
             
             // 上傳文件
@@ -1244,7 +1244,7 @@ class SftpIntegrationTest {
 
     @Test
     void testSftpServiceIntegration() {
-        // 整合測試應該使用測試 SFTP 服務器
+        // 整合測試應該使用測試 SFTP 伺服器
         // 這裡只是展示測試結構
         
         // Given
@@ -1266,7 +1266,7 @@ class SftpIntegrationTest {
 ```yaml
 # 生產環境配置
 sftp:
-  # 使用環境變數或 Vault 管理敏感信息
+  # 使用環境變數或 Vault 管理敏感資訊
   username: ${SFTP_USERNAME}
   password: ${SFTP_PASSWORD}
   private-key-path: ${SFTP_PRIVATE_KEY_PATH}

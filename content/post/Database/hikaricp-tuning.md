@@ -66,6 +66,18 @@ spring:
       pool-name: HikariPool-Main
 ```
 
+Spring Boot 的設定是 kebab-case；HikariCP 自己的屬性名稱（`HikariConfig` 的 setter、DEBUG log 印出的設定）是 camelCase，兩者對應如下：
+
+| Spring Boot（`spring.datasource.hikari.*`） | HikariCP 屬性 |
+|---|---|
+| `maximum-pool-size` | `maximumPoolSize` |
+| `minimum-idle` | `minimumIdle` |
+| `connection-timeout` | `connectionTimeout` |
+| `idle-timeout` | `idleTimeout` |
+| `max-lifetime` | `maxLifetime` |
+| `leak-detection-threshold` | `leakDetectionThreshold` |
+| `pool-name` | `poolName` |
+
 ---
 
 ## maximumPoolSize 公式

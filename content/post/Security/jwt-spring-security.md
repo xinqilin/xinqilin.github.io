@@ -1,16 +1,18 @@
 ---
-title: "JWT 認證機制完整實作：Spring Security 整合與最佳實踐"
+title: "用 Spring Security 自己簽發 JWT：Token 產生、驗證 Filter 與 Refresh Token"
 author: Bill.Lin
 date: 2021-07-01T23:39:52+08:00
 draft: false
-tags: ["JWT", "Spring Security", "Authentication", "Java", "Spring Boot", "Security", "REST API", "Token"]
-description: "深入解析 JWT 認證機制在 Spring Boot 中的完整實作，包含 Token 生成、驗證、Filter 配置與安全性最佳實踐"
+tags: ["JWT", "Spring Security", "Authentication", "Java", "Spring Boot", "Security", "REST", "Token"]
+description: "用 Spring Security 自己簽發與驗證 JWT 的實作：Token 產生、驗證 Filter、Refresh Token 與安全設定，以及這種寫法在 2026 年要注意的限制"
 categories: ["Security"]
 aliases:
   - /post/Backend/JWT/
   - /post/backend/jwt-spring-security/
 
 ---
+
+> **寫於 2021 年**：本篇示範自己簽發與驗證 JWT，前端範例把 token 放在 `localStorage`，一旦有 XSS 就會被偷走。新專案建議 API 改用 Spring Security 的 OAuth2 Resource Server 驗證 IdP 簽發的 token，處理個資或金流的網頁應用改用 BFF；取捨見 System Design 系列的[身分驗證：Session、Token 與 OAuth 2.0／OIDC](/post/systemdesign/authentication-session-token-oidc/)。JWT 的演算法攻擊與金鑰輪替見 [JWT、JWS、JWK 一次看懂](/post/security/jose-jwt-jwk/)，讓 token 綁定金鑰見 [DPoP 實戰](/post/security/dpop-proof-of-possession/)。
 
 ## 概述
 

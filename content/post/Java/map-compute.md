@@ -1,10 +1,10 @@
 ---
-title: "Java Map 計算方法完整指南：高效能數據操作與最佳實踐"
+title: "Java Map 計算方法：putIfAbsent、compute、computeIfAbsent、merge 的差異與執行緒安全"
 author: Bill.Lin
 date: 2019-03-20T20:58:17+08:00
 draft: false
 tags: ["Java", "Map", "HashMap", "ConcurrentHashMap", "Collections", "Performance", "Lambda", "Atomic Operations", "Thread Safety"]
-description: "深入解析 Java Map 介面的所有計算方法，包含 putIfAbsent、compute、computeIfAbsent、computeIfPresent、merge 等，並提供效能優化與執行緒安全實踐"
+description: "Java Map 的 putIfAbsent、compute、computeIfAbsent、computeIfPresent、merge 五個計算方法的差異與範例，以及在 ConcurrentHashMap 上的執行緒安全"
 categories: ["Java"]
 aliases:
   - /post/Backend/MapCompute/
@@ -114,7 +114,7 @@ public class CacheInitializationExample {
             return existing;
         }
         
-        // 創建昂貴對象
+        // 創建昂貴物件
         ExpensiveObject newObject = new ExpensiveObject(key);
         
         // 原子性插入，避免重複創建
@@ -295,7 +295,7 @@ public static void demonstrateComputeIfAbsent(Map<String, Integer> map) {
 
 ```java
 /**
- * 延遲初始化應用：動態創建集合和複雜對象
+ * 延遲初始化應用：動態創建集合和複雜物件
  */
 public class LazyInitializationExample {
     
@@ -325,7 +325,7 @@ public class LazyInitializationExample {
     }
     
     /**
-     * 複雜對象的延遲初始化
+     * 複雜物件的延遲初始化
      */
     private final Map<String, DatabaseConnection> connectionPool = new ConcurrentHashMap<>();
     
@@ -399,7 +399,7 @@ public class LazyInitializationExample {
         example.addToGroup("users", "charlie");
         System.out.println("群組: " + example.groupMap);
         
-        // 測試連接池
+        // 測試連線池
         DatabaseConnection conn1 = example.getConnection("user_db");
         DatabaseConnection conn2 = example.getConnection("user_db"); // 同一個實例
         System.out.println("連接1: " + conn1);
@@ -650,7 +650,7 @@ public class AdvancedMergeExample {
     }
     
     /**
-     * 複雜對象合併：銷售資料聚合
+     * 複雜物件合併：銷售資料聚合
      */
     public static class SalesData {
         private double revenue;
@@ -1134,7 +1134,7 @@ public class WebTrafficAnalyzer {
     }
     
     /**
-     * 清理低活躍度頁面數據
+     * 清理低活躍度頁面資料
      */
     public int cleanupLowActivityPages(long minViews) {
         int removed = 0;
@@ -1457,7 +1457,7 @@ public class CommonPitfalls {
             }
         });
         
-        // ✅ 正確做法：預先計算或使用異步載入
+        // ✅ 正確做法：預先計算或使用非同步載入
         CompletableFuture<String> futureResult = CompletableFuture.supplyAsync(() -> {
             try {
                 Thread.sleep(1000); // 模擬耗時操作

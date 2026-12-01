@@ -47,7 +47,7 @@ note ATK: 自己簽的、給別人的 [danger]
 
 這些問題的答案都不在 JWT 的「內容」裡，而在「驗證方怎麼驗」。這篇從 JOSE 整個家族講起，說明每個 header 與 claim 該由誰、用什麼規則檢查，公鑰怎麼發布與輪替，最後評估什麼時候該用 JWT、什麼時候該用 opaque token。
 
-七個 registered claims 的定義、NumericDate 是秒數而不是毫秒這些基礎，在 [JWT 認證機制完整實作](/post/security/jwt-spring-security/) 已經整理過，這篇不重複，重點放在驗證。
+七個 registered claims 的定義、NumericDate 是秒數而不是毫秒這些基礎，在 [用 Spring Security 自己簽發 JWT](/post/security/jwt-spring-security/) 已經整理過，這篇不重複，重點放在驗證。
 
 ## JOSE 家族：五份規格各管一件事
 

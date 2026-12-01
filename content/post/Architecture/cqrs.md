@@ -1,10 +1,10 @@
 ---
-title: "CQRS (Command Query Responsibility Segregation) 完整實作指南：命令與查詢職責分離的企業架構模式"
+title: "CQRS（命令查詢職責分離）：讀寫模型分離、Event Sourcing 整合與何時不該用"
 author: Bill.Lin
 date: 2021-05-16T21:18:11+08:00
 draft: false
-tags: ["Architecture", "CQRS", "Command Query Responsibility Segregation", "Event Sourcing", "Microservices", "Domain-Driven Design", "Spring Boot", "Enterprise Architecture", "Scalability", "Performance", "Event-Driven Architecture", "Eventual Consistency", "Read Write Separation"]
-description: "CQRS 把寫入（Command）與讀取（Query）拆成不同模型，各自最佳化。本文以 Spring Boot 實作，涵蓋事件溯源、用 Outbox 確保事務一致性、最終一致性的使用者體驗問題，以及何時不該使用 CQRS。"
+tags: ["Architecture", "CQRS", "Event Sourcing", "Microservices", "DDD", "Spring Boot", "Enterprise Architecture", "Scalability", "Performance", "Event-Driven", "Eventual Consistency", "Read Write Separation"]
+description: "CQRS 把寫入（Command）與讀取（Query）拆成不同模型，各自最佳化。本文以 Spring Boot 實作，涵蓋事件溯源、用 Outbox 確保交易一致性、最終一致性的使用者體驗問題，以及何時不該使用 CQRS。"
 categories: ["Architecture"]
 aliases:
   - /post/Architecture/CQRS/
@@ -15,7 +15,7 @@ aliases:
 
 ### 模式概述
 
-CQRS (Command Query Responsibility Segregation，命令查詢職責分離) 是一種架構模式，將讀取操作（Query）和寫入操作（Command）分離到不同的模型中。這種分離允許每個模型針對其特定用途進行優化，提高系統的擴展性和性能。
+CQRS (Command Query Responsibility Segregation，命令查詢職責分離) 是一種架構模式，將讀取操作（Query）和寫入操作（Command）分離到不同的模型中。這種分離允許每個模型針對其特定用途進行優化，提高系統的擴展性和效能。
 
 ### 核心概念
 
@@ -39,31 +39,31 @@ CQS (Command Query Separation) 原則是 CQRS 的理論基礎：
 
 CQRS 將 CQS 原則從方法級別擴展到架構級別：
 
-- **寫入模型（Write Model）**：專注於業務邏輯和數據一致性
-- **讀取模型（Read Model）**：專注於查詢性能和數據展示
-- **分離的數據存儲**：不同的存儲可以針對讀寫操作進行優化
+- **寫入模型（Write Model）**：專注於業務邏輯和資料一致性
+- **讀取模型（Read Model）**：專注於查詢效能和資料展示
+- **分離的資料存儲**：不同的存儲可以針對讀寫操作進行優化
 
 ### 傳統 CQRS 實現
 
 #### 1. 基本架構
 
 ```java
-// 命令接口
+// 命令介面
 public interface Command {
-    // 命令標記接口
+    // 命令標記介面
 }
 
-// 查詢接口
+// 查詢介面
 public interface Query<T> {
-    // 查詢標記接口
+    // 查詢標記介面
 }
 
-// 命令處理器接口
+// 命令處理器介面
 public interface CommandHandler<T extends Command> {
     void handle(T command);
 }
 
-// 查詢處理器接口
+// 查詢處理器介面
 public interface QueryHandler<T extends Query<R>, R> {
     R handle(T query);
 }
@@ -316,7 +316,7 @@ public class UpdateUserCommandHandler implements CommandHandler<UpdateUserComman
         User user = userRepository.findById(command.getUserId())
             .orElseThrow(() -> new IllegalArgumentException("用戶不存在: " + command.getUserId()));
         
-        // 更新用戶信息
+        // 更新用戶資訊
         if (command.getEmail() != null) {
             user.setEmail(command.getEmail());
         }
@@ -1379,7 +1379,7 @@ class CqrsIntegrationTest {
         assertThat(user.get().getEmail()).isEqualTo("test@example.com");
         assertThat(user.get().getStatus()).isEqualTo(UserStatus.ACTIVE);
         
-        // 等待異步投影完成
+        // 等待非同步投影完成
         await().atMost(5, TimeUnit.SECONDS).until(() -> {
             return userViewRepository.findByUserId(user.get().getId()).isPresent();
         });
@@ -1497,7 +1497,7 @@ class UserControllerTest {
 }
 ```
 
-### 性能優化與最佳實踐
+### 效能優化與最佳實踐
 
 #### 1. 事件處理優化
 
@@ -1554,7 +1554,7 @@ public class BatchEventProcessor {
     }
 }
 
-// 異步事件處理
+// 非同步事件處理
 @Component
 public class AsyncEventHandler {
     private final ThreadPoolTaskExecutor executor;
@@ -1572,7 +1572,7 @@ public class AsyncEventHandler {
     public void handleUserCreated(UserCreatedEvent event) {
         executor.submit(() -> {
             try {
-                // 異步處理用戶創建事件
+                // 非同步處理用戶創建事件
                 processUserCreatedEvent(event);
             } catch (Exception e) {
                 // 錯誤處理和重試邏輯
@@ -1615,7 +1615,7 @@ public class DatabaseRouter {
     }
 }
 
-// 動態數據源切換
+// 動態資料來源切換
 @Component
 public class DynamicDataSourceContextHolder {
     private static final ThreadLocal<Boolean> contextHolder = new ThreadLocal<>();
@@ -1750,8 +1750,8 @@ CQRS 是一種強大的架構模式，特別適用於：
 
 1. **高併發系統**：分離讀寫操作，提高系統並發能力
 2. **複雜業務邏輯**：將複雜的業務邏輯與查詢邏輯分離
-3. **事件驅動架構**：與事件溯源結合，構建事件驅動的系統
-4. **可擴展系統**：支持讀寫模型的獨立擴展
+3. **事件驅動架構**：與事件溯源結合，建構事件驅動的系統
+4. **可擴展系統**：支援讀寫模型的獨立擴展
 
 #### 關鍵最佳實踐
 
@@ -1759,12 +1759,12 @@ CQRS 是一種強大的架構模式，特別適用於：
 2. **最終一致性**：接受並處理最終一致性的挑戰
 3. **監控告警**：實施完善的監控和告警機制
 4. **錯誤處理**：設計健壯的錯誤處理和重試機制
-5. **性能優化**：實施讀寫分離、批量處理等優化策略
+5. **效能優化**：實施讀寫分離、批量處理等優化策略
 6. **測試策略**：建立全面的測試策略，包括事件重播測試
 
-CQRS 結合事件溯源為企業級應用提供了強大的架構基礎，能夠有效處理複雜的業務場景和高並發需求。正確實施 CQRS 可以大幅提升系統的可維護性、可擴展性和性能。
+CQRS 結合事件溯源為企業級應用提供了強大的架構基礎，能夠有效處理複雜的業務場景和高並發需求。正確實施 CQRS 可以大幅提升系統的可維護性、可擴展性和效能。
 
-## Outbox Pattern（事務一致性）
+## Outbox Pattern（交易一致性）
 
 CQRS 最常見的雙寫問題：Command handler 在同一個 transaction 中寫 DB 又發 Event，網路故障時兩者不一致。
 

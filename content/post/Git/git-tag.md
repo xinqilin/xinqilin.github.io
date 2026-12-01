@@ -1,5 +1,5 @@
 ---
-title: "Git Tag 使用指南"
+title: "Git Tag：Annotated 與 Lightweight、推送到遠端與 CI/CD 部署"
 author: Bill.Lin
 date: 2021-03-01T21:16:29+08:00
 draft: false

@@ -1,5 +1,5 @@
 ---
-title: "回溯演算法（Backtracking）完整指南"
+title: "回溯演算法（Backtracking）：選擇、遞迴、撤銷的解題模板與剪枝"
 author: Bill.Lin
 date: 2022-05-10T23:34:53+08:00
 draft: false

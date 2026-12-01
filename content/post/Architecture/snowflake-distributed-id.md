@@ -3,8 +3,8 @@ title: "分散式 ID 生成系統：Snowflake 演算法與實作"
 author: Bill.Lin
 date: 2022-09-13T23:05:38+08:00
 draft: false
-tags: ["Snowflake", "分散式系統", "ID生成", "Spring Boot", "微服務", "高併發", "架構設計"]
-description: "深入探討 Twitter Snowflake 分散式 ID 生成演算法，包含多種實現方式、Spring Boot 整合、企業級應用場景與最佳實踐"
+tags: ["Snowflake", "Distributed Systems", "Distributed ID", "Spring Boot", "Microservices", "高併發", "Software Architecture"]
+description: "Twitter Snowflake 分散式 ID 的組成與產生演算法，包含多種實作方式、Spring Boot 整合、時鐘回撥的處理，以及適用與不適用的場景"
 categories: ["Architecture"]
 aliases:
   - /post/Architecture/SnowFlake-DistributionKey/
@@ -131,7 +131,7 @@ public class TimestampCalculator {
 /**
  * 機器 ID 管理
  * 10 位可支援 2^10 = 1024 個節點
- * 通常分為：5 位數據中心 ID + 5 位工作節點 ID
+ * 通常分為：5 位資料中心 ID + 5 位工作節點 ID
  */
 public class MachineIdManager {
     
@@ -251,7 +251,7 @@ public class BasicSnowflakeIdGenerator {
     }
     
     /**
-     * 生成下一個 ID（線程安全）
+     * 生成下一個 ID（執行緒安全）
      */
     public synchronized long nextId() {
         long timestamp = timeGen();
@@ -612,7 +612,7 @@ public class EnterpriseSnowflakeIdGenerator implements IdGenerator {
         }
     }
     
-    // 內部類和接口定義
+    // 內部類和介面定義
     public static class GenerationContext {
         public static final GenerationContext DEFAULT = new GenerationContext(false);
         public static final GenerationContext HEALTH_CHECK = new GenerationContext(true);
@@ -650,7 +650,7 @@ public class EnterpriseSnowflakeIdGenerator implements IdGenerator {
 }
 
 /**
- * 時鐘服務接口
+ * 時鐘服務介面
  */
 public interface ClockService {
     long currentTimeMillis();
@@ -710,7 +710,7 @@ public class SnowflakeProperties {
     private long workerId = 0;
     
     /**
-     * 數據中心 ID (0-31)
+     * 資料中心 ID (0-31)
      */
     private long datacenterId = 0;
     
@@ -757,7 +757,7 @@ public class SnowflakeProperties {
         private String redisConnect;
         
         /**
-         * 數據庫配置
+         * 資料庫配置
          */
         private String databaseUrl;
     }
@@ -861,7 +861,7 @@ public class SnowflakeConfig {
 }
 
 /**
- * 工作節點 ID 提供者接口
+ * 工作節點 ID 提供者介面
  */
 public interface WorkerIdProvider {
     WorkerIdInfo getWorkerIdInfo();
@@ -978,7 +978,7 @@ public class IdGenerationController {
     }
     
     /**
-     * 獲取生成器統計信息
+     * 獲取生成器統計資訊
      */
     @GetMapping("/stats")
     public ResponseEntity<StatsResponse> getStats() {
@@ -1425,7 +1425,7 @@ public class UserTrackingService {
                 .ipAddress(request.getIpAddress())
                 .build();
         
-        // 異步保存到數據庫
+        // 非同步保存到資料庫
         actionRepository.save(action);
         
         // 更新實時統計（Redis）
@@ -1697,7 +1697,7 @@ public class LeafSegmentIdGenerator implements IdGenerator {
             SegmentBuffer buffer = new SegmentBuffer(allocation);
             segmentBuffers.put(allocation.getBizType(), buffer);
             
-            // 異步更新機制
+            // 非同步更新機制
             updateExecutor.scheduleWithFixedDelay(
                 () -> buffer.asyncUpdateSegment(segmentRepository),
                 0, 1, TimeUnit.MINUTES
@@ -1828,7 +1828,7 @@ public interface SegmentRepository extends JpaRepository<SegmentAllocation, Stri
 
 ```java
 /**
- * 百度 UidGenerator 緩存實現
+ * 百度 UidGenerator 快取實現
  * 解決 Snowflake 效能問題
  */
 @Component
@@ -2026,8 +2026,8 @@ class SnowflakeIdGeneratorTest {
     void shouldThrowExceptionOnClockBackwards() {
         // Given
         when(clockService.currentTimeMillis())
-                .thenReturn(1420041700000L)  // 第一次調用
-                .thenReturn(1420041699000L); // 第二次調用（時鐘回撥）
+                .thenReturn(1420041700000L)  // 第一次呼叫
+                .thenReturn(1420041699000L); // 第二次呼叫（時鐘回撥）
         
         // When & Then
         generator.generateId(); // 第一次正常
@@ -2073,7 +2073,7 @@ class SnowflakeIdGeneratorTest {
 }
 
 /**
- * 性能測試
+ * 效能測試
  */
 @ExtendWith(MockitoExtension.class)
 class SnowflakePerformanceTest {
@@ -2097,7 +2097,7 @@ class SnowflakePerformanceTest {
     }
     
     @Test
-    @DisplayName("單線程性能測試")
+    @DisplayName("單執行緒效能測試")
     void singleThreadPerformanceTest() {
         int iterations = 100_000;
         
@@ -2119,7 +2119,7 @@ class SnowflakePerformanceTest {
     }
     
     @Test
-    @DisplayName("多線程併發測試")
+    @DisplayName("多執行緒併發測試")
     void multiThreadConcurrencyTest() throws InterruptedException {
         int threadCount = 10;
         int idsPerThread = 10_000;
@@ -2158,7 +2158,7 @@ class SnowflakePerformanceTest {
         // 驗證唯一性
         assertThat(allIds).hasSize(totalIds);
         
-        // 多線程性能應該更高
+        // 多執行緒效能應該更高
         assertThat(idsPerSecond).isGreaterThan(200_000);
     }
     
@@ -2520,7 +2520,7 @@ public class EnhancedSnowflakeMetrics implements SnowflakeMetrics {
     private final Timer clockBackwardsRecoveryTimer;
     private final DistributionSummary sequenceDistribution;
     
-    // 統計數據
+    // 統計資料
     private final AtomicLong lastMinuteGenerated = new AtomicLong(0);
     private final AtomicLong currentQps = new AtomicLong(0);
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
@@ -2613,7 +2613,7 @@ public class EnhancedSnowflakeMetrics implements SnowflakeMetrics {
         }, 1, 1, TimeUnit.SECONDS);
     }
     
-    // 實現接口的其他方法...
+    // 實現介面的其他方法...
     @Override
     public long getGeneratedCount() {
         return (long) generatedCounter.count();
@@ -2768,11 +2768,11 @@ Snowflake 演算法是分散式系統中生成唯一 ID 的經典解決方案，
 1. **全域唯一性**：64 位結構保證 ID 的全域唯一性
 2. **高效能**：本地生成，無網路依賴，支援高併發
 3. **時間有序性**：ID 包含時間戳，具有自然的時間順序
-4. **可擴展性**：支援多數據中心、多節點部署
+4. **可擴展性**：支援多資料中心、多節點部署
 
 ### 適用場景
 1. **高併發系統**：電商訂單、用戶追踪、消息 ID
-2. **分散式數據庫**：分庫分表場景的主鍵生成
+2. **分散式資料庫**：分庫分表場景的主鍵生成
 3. **微服務架構**：服務間通信的請求 ID
 4. **大數據系統**：事件追踪、日誌聚合
 
@@ -2814,5 +2814,5 @@ Snowflake 需要唯一 Worker ID（通常 10 bits = 1024 個節點）。在容�
 - [Twitter Snowflake 原始論文](https://github.com/twitter-archive/snowflake)
 - [美團 Leaf 分散式 ID 生成系統](https://tech.meituan.com/2017/04/21/mt-leaf.html)
 - [百度 UidGenerator](https://github.com/baidu/uid-generator)
-- [Spring Boot 官方文檔](https://spring.io/projects/spring-boot)
+- [Spring Boot 官方文件](https://spring.io/projects/spring-boot)
 - [Micrometer 監控框架](https://micrometer.io/)

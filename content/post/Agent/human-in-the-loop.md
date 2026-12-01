@@ -5,7 +5,7 @@ draft: false
 author: Bill.Lin
 description: "Agent 系列 Part 5-2：從一次半夜在手機上核准、結果重啟了整個服務出發，說明哪些動作需要人核准、核准卡片要由程式產生、Spring AI 的工具確認機制、可恢復的等待，以及核准疲勞與被說服的風險"
 categories: ["Agent"]
-tags: ["AI Agent", "Human-in-the-loop", "Tool Confirmation", "Spring AI", "Agentic Design Patterns"]
+tags: ["AI Agent", "Human-in-the-loop", "Tool Confirmation", "Spring AI", "Agentic Design Patterns", "On-call"]
 ---
 
 > **Agent 系列** Part 5-2｜上一篇：[例外處理與復原](/post/agent/exception-recovery/)｜下一篇：[護欄與安全](/post/agent/guardrails/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
@@ -355,6 +355,8 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI09 Human-Agent Trus
   - 同一種動作總是被核准、從未出問題：可以考慮改成事後通知，但要先有足夠的紀錄
 
 ## 參考資料
+
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
 
 - Spring AI Reference — Tool Call Confirmation（`requiresConfirmation`、`ToolCallConfirmationPolicy`、`ToolCallDecisions`、`executeToolCalls`、接續的規則、一輪裡有多次工具呼叫時記憶要放在迴圈內）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/tools/confirmation.adoc>
 - Spring AI Reference — Session Memory 與 ChatClient（`SessionAdvisors`、Tool-call integrity：新訊息會補上暫停中呼叫的結果、一個 session 一次一個呼叫）：<https://github.com/spring-projects/spring-ai/blob/main/spring-ai-docs/src/main/antora/modules/ROOT/pages/memory/session/chat-client.adoc>

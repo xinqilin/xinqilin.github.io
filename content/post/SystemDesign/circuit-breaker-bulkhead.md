@@ -3,12 +3,14 @@ title: "Circuit Breaker 與 Bulkhead：讓一個壞掉的下游不會拖垮整�
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 6-3：用 circuit breaker 讓故障的下游快速失敗並設計降級，用 bulkhead 隔離資源避免連鎖故障，並以 Resilience4j 與 @ConcurrencyLimit 落地"
+description: "System Design 系列 Part 6-3：用 circuit breaker（熔斷器）讓故障下游快速失敗並降級，用 bulkhead 隔離資源避免連鎖故障，以 Resilience4j 與 @ConcurrencyLimit 落地"
 categories: ["SystemDesign"]
 tags: ["System Design", "Circuit Breaker", "Bulkhead", "Resilience4j", "Spring", "Security", "On-call"]
 ---
 
 > **System Design 系列** Part 6-3｜上一篇：[Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)｜下一篇：[Rate Limiting](/post/systemdesign/rate-limiting/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)、[Part 5-2 Message Queue](/post/systemdesign/message-queue/)、[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)。
 
 ## 情境與問題
 
@@ -301,6 +303,8 @@ public class CheckoutService {
 - **用 circuit breaker**：呼叫外部服務或其他團隊的服務，下游可能長時間故障，而且有合理的降級方案或快速失敗比等待更好
 - **用 bulkhead**：一個服務依賴多個下游，或同時有便宜與昂貴的端點，特別是使用虛擬執行緒、執行緒數不再是天然上限的時候
 - **別用**：呼叫同一個程序內的程式碼；只有一個依賴而且沒有降級方案時，斷路器的價值有限（仍然可以快速失敗，但要評估增加的複雜度）；資料庫這類本來就有連線池上限的資源，先調好連線池與逾時
+
+> 延伸閱讀：模型服務故障時 agent 怎麼降級與停手，見 Agent 系列 [Part 5-1 例外處理與復原](/post/agent/exception-recovery/)。
 
 ## 參考資料
 

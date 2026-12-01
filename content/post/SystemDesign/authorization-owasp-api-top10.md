@@ -9,6 +9,8 @@ tags: ["System Design", "Authorization", "OWASP", "BOLA", "SSRF", "Spring Securi
 ---
 
 > **System Design 系列** Part 8-2｜上一篇：[身分驗證](/post/systemdesign/authentication-session-token-oidc/)｜下一篇：[BOLA 穿過 BFF 之後](/post/systemdesign/identity-propagation/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 8-1 身分驗證](/post/systemdesign/authentication-session-token-oidc/)、[Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)、[Part 5-1 REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)。
 
 ## 情境與問題
 

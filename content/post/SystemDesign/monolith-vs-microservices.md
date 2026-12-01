@@ -9,10 +9,12 @@ tags: ["System Design", "Microservices", "Modular Monolith", "Spring Modulith", 
 ---
 
 > **System Design 系列** Part 7-1｜上一篇：[Observability](/post/systemdesign/observability/)｜下一篇：[Service Discovery](/post/systemdesign/service-discovery/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 6-5 Observability](/post/systemdesign/observability/)、[Part 6-2 Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)、[Part 5-5 即時更新](/post/systemdesign/realtime-updates/)。
 
 ## 情境與問題
 
-講座平台上線兩年，工程團隊從 4 個人變成 30 個人，分成四個小組：報名與付款、講者後台、直播互動、推薦與數據。整個平台仍然是一個 Spring Boot 應用程式、一個 MySQL 資料庫。
+講座平台上線兩年，工程團隊從 4 個人變成 30 個人，分成四個小組：報名與付款、講者後台、直播互動、推薦與資料。整個平台仍然是一個 Spring Boot 應用程式、一個 MySQL 資料庫。
 
 最近的抱怨越來越多：
 
@@ -26,7 +28,7 @@ tags: ["System Design", "Microservices", "Modular Monolith", "Spring Modulith", 
 ```diagram
 title: 30 個人共用一個應用程式
 row: T1 報名與付款 | T2 講者後台 | T3 直播互動
-row: T4 推薦與數據 | APP 單體應用程式 | DB 單一 MySQL
+row: T4 推薦與資料 | APP 單體應用程式 | DB 單一 MySQL
 step: 四個小組，一個應用程式
   工程團隊從 4 個人變成 30 個人，分成四個小組，但整個平台仍然是一個 Spring Boot 應用程式、一個 MySQL 資料庫。
 T1 -> APP: 改程式

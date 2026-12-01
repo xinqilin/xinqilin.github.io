@@ -1,9 +1,9 @@
 ---
-title: "Ubuntu 系統管理完整指南：Linux 入門到進階實戰"
+title: "Ubuntu Server 管理：安裝、套件、Docker、網路、安全加固與備份"
 author: Bill.Lin
 date: 2022-10-29T00:10:56+08:00
 draft: false
-tags: ["Ubuntu", "Linux", "System Administration", "Package Management", "Docker", "Server", "Command Line"]
+tags: ["Ubuntu", "Linux", "System Administration", "Package Management", "Docker", "Server", "CLI"]
 description: "Ubuntu 伺服器從安裝到維運：系統更新與時區設定、APT 套件管理、Docker 安裝、使用者與權限、服務與日誌管理、網路與防火牆、SSH 與安全加固，以及效能調整與備份還原。"
 categories: ["Linux"]
 aliases:
@@ -514,10 +514,10 @@ sudo logrotate -f /etc/logrotate.conf
 
 ## 網路配置
 
-### 網路接口管理
+### 網路介面管理
 
 ```bash
-# 檢查網路接口
+# 檢查網路介面
 ip addr show
 ip link show
 ifconfig
@@ -932,7 +932,7 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches
 ### 核心優勢
 
 1. **穩定可靠**：企業級穩定性和長期支援
-2. **易於使用**：友好的使用者介面和豐富的文檔
+2. **易於使用**：友好的使用者介面和豐富的文件
 3. **套件豐富**：強大的 APT 套件管理系統
 4. **社群支援**：活躍的開發者和使用者社群
 5. **容器化友好**：優秀的 Docker 和雲端支援
@@ -943,7 +943,7 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches
 2. **安全加固**：配置防火牆、fail2ban 和適當的使用者權限
 3. **監控系統**：定期檢查系統效能和資源使用情況
 4. **備份重要資料**：建立定期備份策略
-5. **文檔記錄**：記錄系統配置和變更
+5. **文件記錄**：記錄系統配置和變更
 
 ### 學習路徑
 
@@ -964,7 +964,7 @@ systemctl edit service-name            # 服務自定義
 crontab -e                             # 自動化任務
 ```
 
-Ubuntu 是現代 Linux 發行版的代表，掌握其使用技巧能夠大幅提升系統管理和開發效率。記住：理解 Linux 基礎概念是有效使用 Ubuntu 的關鍵，善用社群資源和文檔可以解決大部分問題。
+Ubuntu 是現代 Linux 發行版的代表，掌握其使用技巧能夠大幅提升系統管理和開發效率。記住：理解 Linux 基礎概念是有效使用 Ubuntu 的關鍵，善用社群資源和文件可以解決大部分問題。
 
 ## 參考資料
 

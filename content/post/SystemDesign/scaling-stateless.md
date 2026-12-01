@@ -9,6 +9,8 @@ tags: ["System Design", "Scalability", "Stateless", "Spring Session", "ShedLock"
 ---
 
 > **System Design 系列** Part 2-1｜上一篇：[Napkin Math 容量估算](/post/systemdesign/napkin-math/)｜下一篇：[Load Balancing 深入](/post/systemdesign/load-balancing/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
 
 ## 情境與問題
 
@@ -204,7 +206,7 @@ sequenceDiagram
 
 ## Java 落地
 
-以 Spring Boot 3.x 為例。
+以 Spring Boot 3.x 為例（系列其他篇以 Spring Boot 4.1 為準，Boot 4 不同的地方在文中標出）。
 
 ### 1. Spring Session + Redis
 

@@ -12,8 +12,8 @@ description: "應用程式安全的實作：JWT 與 JOSE、DPoP、TLS 憑證信�
 - [傳輸與資料加密及 Secrets 管理](/post/systemdesign/encryption-secrets/)（System Design 系列 Part 8-4）
 - [護欄與安全](/post/agent/guardrails/)（Agent 系列 Part 5-3，LLM agent 的 prompt injection 與資料外洩）
 
-## 即將推出
+## 預計撰寫（尚未排定時間）
 
-- OAuth2 + Spring Security 6 實戰
+- OAuth2 搭配 Spring Security 實戰
 - OWASP Top 10 for Java 後端（SQL Injection、XSS、SSRF）
 - Spring Boot Actuator 安全設定（避免 /env 洩漏 secrets）

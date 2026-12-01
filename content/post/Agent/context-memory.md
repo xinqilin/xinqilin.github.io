@@ -286,6 +286,8 @@ session id 改成事故編號之後就沒再發生過。教訓是：**記憶的�
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Anthropic, "Effective context engineering for AI agents", 2025-09-29：<https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents>（context rot、最小的高訊號 token、compaction、清除工具結果、結構化筆記、子代理）
 - Nelson F. Liu et al., "Lost in the Middle: How Language Models Use Long Contexts", TACL, arXiv:2307.03172：<https://arxiv.org/abs/2307.03172>
 - Theodore R. Sumers et al., "Cognitive Architectures for Language Agents", TMLR, arXiv:2309.02427：<https://arxiv.org/abs/2309.02427>（工作記憶、情節、語意、程序記憶）

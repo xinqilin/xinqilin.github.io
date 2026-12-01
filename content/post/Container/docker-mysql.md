@@ -3,7 +3,7 @@ title: "Docker MySQL：容器化部署與設定"
 author: "Bill.Lin"
 date: 2022-01-18T23:56:44+08:00
 draft: false
-tags: ["Docker", "MySQL", "DevOps", "Database", "Containerization"]
+tags: ["Docker", "MySQL", "DevOps", "Database", "Container"]
 description: "本指南詳細介紹如何使用 Docker 容器化部署 MySQL 資料庫，包含常用啟動指令、資料持久化、字元集設定及連接方式，助您快速建立開發與測試環境。"
 categories: ["Container"]
 aliases:
@@ -28,7 +28,7 @@ docker run \
     -e MYSQL_ROOT_PASSWORD=your_strong_password \
     -p 3306:3306 \
     -d \
-    mysql:8.0 \
+    mysql:8.4 \
     --character-set-server=utf8mb4 \
     --collation-server=utf8mb4_unicode_ci \
     --skip-character-set-client-handshake
@@ -40,7 +40,7 @@ docker run \
 *   `-e MYSQL_ROOT_PASSWORD=your_strong_password`: 設定 MySQL `root` 使用者的密碼。**請務必將 `your_strong_password` 替換為您自己的強密碼**。
 *   `-p 3306:3306`: 將主機的 3306 埠映射到容器的 3306 埠。這樣您就可以從主機透過 3306 埠連接到容器內的 MySQL 服務。
 *   `-d`: 以背景模式 (detached mode) 運行容器，讓容器在背景執行。
-*   `mysql:8.0`: 指定要使用的 Docker 映像檔。使用 Docker Hub 官方 `mysql` 鏡像。
+*   `mysql:8.4`: 指定要使用的 Docker 映像檔。使用 Docker Hub 官方 `mysql` 鏡像；8.4 是 LTS 版本，預設停用舊的 `mysql_native_password` 認證，太舊的客戶端可能連不上。
 *   `--character-set-server=utf8mb4`: 設定 MySQL 伺服器的預設字元集為 `utf8mb4`，以支援更廣泛的字元，包括表情符號。
 *   `--collation-server=utf8mb4_unicode_ci`: 設定伺服器的預設排序規則為 `utf8mb4_unicode_ci`，這是一種不區分大小寫和重音的排序規則。
 *   `--skip-character-set-client-handshake`: 禁用客戶端字元集握手。這有助於確保客戶端和伺服器之間的字元集一致性，避免亂碼問題。
@@ -76,7 +76,7 @@ docker run \
     -p 3306:3306 \
     -d \
     -v mysql_data:/var/lib/mysql \
-    mysql:8.0 \
+    mysql:8.4 \
     --character-set-server=utf8mb4 \
     --collation-server=utf8mb4_unicode_ci \
     --skip-character-set-client-handshake
@@ -97,7 +97,7 @@ docker run \
     -p 3306:3306 \
     -d \
     -v /path/to/your/mysql_data:/var/lib/mysql \
-    mysql:8.0 \
+    mysql:8.4 \
     --character-set-server=utf8mb4 \
     --collation-server=utf8mb4_unicode_ci \
     --skip-character-set-client-handshake
@@ -139,7 +139,7 @@ MySQL 官方鏡像自 8.0.27+ 提供多架構支援（`linux/amd64` + `linux/arm
 若使用較舊版本或遇到相容性問題：
 
 ```bash
-docker run --platform linux/amd64 mysql:8.0 ...
+docker run --platform linux/amd64 mysql:8.4 ...
 ```
 
 M1/M2 上也可考慮使用 ARM 原生版本：
@@ -147,30 +147,13 @@ M1/M2 上也可考慮使用 ARM 原生版本：
 ```yaml
 services:
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     platform: linux/arm64  # M1/M2 原生效能較好
 ```
 
 ## Docker Compose 搭配 healthcheck
 
-```yaml
-services:
-  mysql:
-    image: mysql:8.0
-    environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: mydb
-    volumes:
-      - mysql_data:/var/lib/mysql  # 資料持久化
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  mysql_data:  # named volume，由 Docker 管理
-```
+用 Docker Compose 管理 MySQL 時，替 MySQL 加上 `healthcheck`（例如 `mysqladmin ping`），應用程式在 `depends_on` 寫 `condition: service_healthy`，等資料庫就緒才啟動。完整寫法與 `condition` 的三個值見 [Docker Compose 的 Healthcheck 與 depends_on condition](/post/container/docker-compose/#healthcheck-與-depends_on-condition)；資料目錄的持久化見上面的[資料持久化](#資料持久化-data-persistence)一節。
 
 ## 最佳實踐與考量
 
@@ -180,3 +163,9 @@ volumes:
 *   **Docker Compose**：對於多服務應用程式，強烈建議使用 Docker Compose 來定義和管理 MySQL 服務，這會讓整個應用程式的部署和管理更加便捷。
 
 透過 Docker 容器化部署 MySQL，您可以更高效、更靈活地管理您的資料庫環境。
+
+## 參考資料
+
+- Docker Hub — mysql 官方映像檔：<https://hub.docker.com/_/mysql>
+- MySQL — Option and Variable Changes for MySQL 8.4（`default_authentication_plugin` 在 8.4.0 移除）：<https://dev.mysql.com/doc/mysqld-version-reference/en/optvar-changes-8-4.html>
+- MySQL 8.4 Reference Manual — Native Pluggable Authentication（`mysql_native_password` 在 8.4 預設停用）：<https://dev.mysql.com/doc/refman/8.4/en/native-pluggable-authentication.html>

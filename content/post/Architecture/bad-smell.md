@@ -1,9 +1,9 @@
 ---
-title: "程式碼壞味道 (Code Smells) 完整識別與重構指南：軟體品質改善最佳實踐"
+title: "程式碼壞味道（Code Smells）：Fowler 的 22 種壞味道、重構手法與 SonarQube 規則對應"
 author: Bill.Lin
 date: 2022-03-17T22:50:11+08:00
 draft: false
-tags: ["Code Smells", "Code Quality", "Refactoring", "Clean Code", "Software Architecture", "Best Practices", "Technical Debt", "Software Maintenance", "Code Review", "Design Patterns", "SOLID Principles", "Java", "Enterprise Development"]
+tags: ["Code Smells", "Code Quality", "Refactoring", "Clean Code", "Software Architecture", "Best Practices", "Technical Debt", "Software Maintenance", "Code Review", "DesignPattern", "SOLID", "Java", "Enterprise Development"]
 description: "程式碼壞味道（Code Smells）不會讓功能出錯，卻會讓程式越改越難改。本文整理 Fowler 的 22 種壞味道速查與對應的重構手法，以及 SonarQube、SpotBugs 規則與程式碼品質監控方式。"
 categories: ["Architecture"]
 aliases:
@@ -274,7 +274,7 @@ public class UserEventHandler {
 // 不可移植的報告生成器
 public class SalesReportGenerator {
     public void generateDailySalesReport() {
-        // 硬編碼的數據庫查詢
+        // 硬編碼的資料庫查詢
         Connection conn = DriverManager.getConnection(
             "jdbc:mysql://localhost:3306/sales_db", "admin", "password");
         
@@ -450,7 +450,7 @@ public class ConfigManager {
             props.load(new FileInputStream("config.properties"));
             initialized = true;
         } catch (IOException e) {
-            // 臨時解決方案：使用硬編碼默認值
+            // 臨時解決方案：使用硬編碼預設值
             props.setProperty("db.host", "localhost");
             props.setProperty("db.port", "3306");
             props.setProperty("db.timeout", "30");

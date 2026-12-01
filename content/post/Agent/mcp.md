@@ -5,7 +5,7 @@ draft: false
 author: Bill.Lin
 description: "Agent 系列 Part 4-2：從同一組資料庫診斷工具出現三份實作出發，說明 MCP 2026-07-28 版的無狀態設計、用 Spring AI 建 server 與接 client、OAuth 授權，以及工具清單會在沒部署時改變"
 categories: ["Agent"]
-tags: ["AI Agent", "MCP", "Model Context Protocol", "Spring AI", "Agentic Design Patterns"]
+tags: ["AI Agent", "MCP", "Spring AI", "Agentic Design Patterns"]
 ---
 
 > **Agent 系列** Part 4-2｜上一篇：[多代理協作](/post/agent/multi-agent/)｜下一篇：[A2A](/post/agent/a2a/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
@@ -287,6 +287,8 @@ MCP 讓工具有了標準的交付方式。但資安團隊提出的需求不是�
   - 同一個 server 同時服務唯讀與管理用途：考慮拆成兩個 server，讓權限邊界更清楚
 
 ## 參考資料
+
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
 
 - Model Context Protocol Specification 2026-07-28：<https://modelcontextprotocol.io/specification/2026-07-28>（Versioning：目前版本為 2026-07-28）
 - MCP Specification — Changelog（相對於 2025-11-25 的變更：移除 session 與初始化握手、`server/discover`、多次往返請求）：<https://modelcontextprotocol.io/specification/2026-07-28/changelog>

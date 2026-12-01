@@ -135,7 +135,7 @@ n2.notify("+886912345678");
 
 **`java.util.logging` / SLF4J**：`Logger` 是 Abstraction，底層的 Logback、Log4j、JUL 是 Implementation。SLF4J API 層與實作層完全分離，可在部署時替換。
 
-**Spring `PlatformTransactionManager`**：`@Transactional` 的抽象與 `DataSourceTransactionManager`、`JpaTransactionManager` 等實作解耦，業務程式碼不需感知底層事務機制。
+**Spring `PlatformTransactionManager`**：`@Transactional` 的抽象與 `DataSourceTransactionManager`、`JpaTransactionManager` 等實作解耦，業務程式碼不需感知底層交易機制。
 
 ## 6. 與相近 Pattern 的差異
 

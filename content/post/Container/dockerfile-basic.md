@@ -3,8 +3,8 @@ title: "Dockerfile 基礎：建構 Docker 映像檔的核心指令"
 author: "Bill.Lin"
 date: 2021-07-24T02:21:13+08:00
 draft: false
-tags: ["Docker", "Dockerfile", "DevOps", "Containerization", "Image Build"]
-description: "本指南深入介紹 Dockerfile 的基本指令與最佳實踐，從基礎映像檔選擇到多階段建構，助您高效、安全地建構 Docker 映像檔。"
+tags: ["Docker", "Dockerfile", "DevOps", "Container", "Image Build"]
+description: "Dockerfile 的基本指令、基礎映像檔的選擇、多階段建構，以及用非 root 使用者執行等讓映像檔更小、更安全的寫法"
 categories: ["Container"]
 aliases:
   - /post/DevOps/Dockerfile-basic/

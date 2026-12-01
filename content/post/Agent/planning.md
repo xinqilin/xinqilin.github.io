@@ -285,6 +285,8 @@ OWASP Top 10 for LLM Applications 2025 把這類風險列為 LLM06:2025 Excessiv
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Lei Wang et al., "Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models", ACL 2023, arXiv:2305.04091：<https://arxiv.org/abs/2305.04091>
 - Binfeng Xu et al., "ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models", arXiv:2305.18323：<https://arxiv.org/abs/2305.18323>
 - Anthropic, "Building effective agents", 2024-12-19：<https://www.anthropic.com/engineering/building-effective-agents>（orchestrator-workers：子任務由中央模型依輸入決定）

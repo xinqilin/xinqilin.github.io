@@ -3,7 +3,7 @@ title: "最短路三兄弟：Dijkstra / Bellman-Ford / Floyd-Warshall"
 author: Bill.Lin
 date: 2024-01-15
 draft: false
-description: "帶實作程式碼深入比較 Dijkstra、Bellman-Ford、Floyd-Warshall 三種最短路演算法的原理、複雜度與適用場景"
+description: "比較 Dijkstra、Bellman-Ford、Floyd-Warshall 三種最短路徑演算法的原理、Java 實作、時間複雜度、負權邊的處理與各自適用的場景"
 categories: ["Algorithm"]
 tags: ["Algorithm", "Graph", "Shortest Path", "Dijkstra", "LeetCode"]
 ---
@@ -266,3 +266,17 @@ public int findTheCity(int n, int[][] edges, int distanceThreshold) {
 **Bellman-Ford 忘記複製前一輪陣列**：在限制 relax 次數（如 LC 787）的場景中，必須基於上一輪的 dist 更新，否則一輪內的連鎖更新會讓路徑超過 K 跳。
 
 **Floyd-Warshall 初始化用 `Integer.MAX_VALUE`**：加法 overflow。`MAX_VALUE / 2` 是安全值，足夠大且不 overflow。
+
+## 延伸閱讀
+
+- [拓撲排序（Topological Sort）](/post/algorithm/topological-sort/)：有向無環圖可以依拓撲順序 relax 一輪就求出最短路徑
+- [並查集（Union-Find）](/post/algorithm/union-find/)：Kruskal 最小生成樹用它判斷邊的兩端是否已經連通
+- [帳戶合併（Accounts Merge）](/post/algorithm/graph-account-merge/)：同一張圖分別用 Union-Find 與 DFS 求連通分量
+
+## 參考資料
+
+- Thomas H. Cormen 等，*Introduction to Algorithms*（第 4 版，MIT Press，2022），第 22 章 Single-Source Shortest Paths、第 23 章 All-Pairs Shortest Paths
+- E. W. Dijkstra, "A note on two problems in connexion with graphs", *Numerische Mathematik* 1, 269–271 (1959)
+- Richard Bellman, "On a routing problem", *Quarterly of Applied Mathematics* 16(1), 87–90 (1958)
+- Robert W. Floyd, "Algorithm 97: Shortest path", *Communications of the ACM* 5(6), 345 (1962)
+- Stephen Warshall, "A theorem on Boolean matrices", *Journal of the ACM* 9(1), 11–12 (1962)

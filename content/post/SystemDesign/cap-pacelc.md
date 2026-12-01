@@ -9,6 +9,8 @@ tags: ["System Design", "CAP", "PACELC", "Consistency", "Cassandra", "Quorum", "
 ---
 
 > **System Design 系列** Part 4-5｜上一篇：[分散式 ID](/post/systemdesign/distributed-id/)｜下一篇：[共識與 Raft](/post/systemdesign/consensus-raft/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 4-1 Replication 與 Replication Lag](/post/systemdesign/replication-lag/)。
 
 ## 情境與問題
 

@@ -3,7 +3,7 @@ title: "jq — 命令列 JSON 處理"
 author: Bill.Lin
 date: 2024-01-15
 draft: false
-description: "jq 完整使用指南：從基本過濾器到 map、select、string interpolation，以及 CI/CD 實戰範例與常見陷阱"
+description: "jq 的基本過濾器、map 與 select、字串插值與 --arg 傳入變數，以及在 CI/CD 中處理 JSON 的範例與常見陷阱"
 categories: ["CLI"]
 tags: ["CLI", "jq", "JSON", "Shell", "DevOps"]
 ---
@@ -83,6 +83,10 @@ jq '[.[] | .name]'
 jq '.[] | select(.age > 18)'
 jq '.[] | select(.status == "active")'
 jq '.[] | select(.role == "admin" or .role == "superuser")'
+
+# .[] | select(...) 輸出的是一筆一筆的值，不是陣列；要保留陣列（例如再接 length）用 map(select(...))
+jq 'map(select(.age > 18))'            # 等同於 [.[] | select(.age > 18)]
+jq 'map(select(.age > 18)) | length'   # 符合條件的筆數
 
 # length：陣列長度 / 字串長度 / 物件 key 數
 jq 'length'

@@ -3,7 +3,7 @@ title: "dig — DNS 查詢與網路診斷"
 author: Bill.Lin
 date: 2021-01-08T21:39:14+08:00
 draft: false
-tags: ["Linux", "Dig", "DNS", "Network", "Debugging", "System Administration", "Command Line"]
+tags: ["Linux", "Dig", "DNS", "Network", "Debugging", "System Administration", "CLI"]
 description: "dig 是查詢 DNS 的命令列工具。本文說明如何解讀查詢結果，查詢 A、MX、NS、TXT、CNAME、PTR 等記錄，追蹤解析過程、驗證 DNSSEC，並以郵件伺服器與網站可用性診斷為例。"
 categories: ["CLI"]
 aliases:
@@ -167,7 +167,7 @@ dig _dmarc.example.com TXT
 dig google.com SOA
 dig google.com SOA +short
 
-# 詳細 SOA 信息
+# 詳細 SOA 資訊
 dig google.com SOA +noall +answer +multiline
 ```
 
@@ -835,7 +835,7 @@ generate_dns_metrics() {
 2. **輸出詳細**：提供完整的 DNS 響應資訊
 3. **診斷能力**：強大的網路故障排除功能
 4. **腳本友好**：適合自動化和批次處理
-5. **標準工具**：廣泛支援和良好的文檔
+5. **標準工具**：廣泛支援和良好的文件
 
 ### 最佳實踐
 

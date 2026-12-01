@@ -299,6 +299,8 @@ final class RootCauseChecks {
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Anthropic, "Building effective agents", 2024-12-19：<https://www.anthropic.com/engineering/building-effective-agents>（prompt chaining 的定義、gate、以延遲換準確度；routing 對不同輸入的最佳化互相影響）
 - Anthropic, Claude Prompting best practices — Chain complex prompts：<https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>（多步驟推理多半可在一次呼叫內完成；需要檢查中間結果或強制流程時才拆；自我修正鏈）
 - Tongshuang Wu, Michael Terry, Carrie J. Cai, "AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts", CHI 2022, arXiv:2110.01691：<https://arxiv.org/abs/2110.01691>

@@ -9,6 +9,8 @@ tags: ["System Design", "Leaderboard", "Redis", "Sorted Set", "Ranking", "Securi
 ---
 
 > **System Design 系列** Part 9-6｜上一篇：[通知系統](/post/systemdesign/notification-system/)｜下一篇：[分散式排程](/post/systemdesign/distributed-scheduler/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 7-4 Batch 與 Stream](/post/systemdesign/batch-vs-stream/)、[Part 9-4 實戰題](/post/systemdesign/flash-sale-ticketing/)、[Part 9-2 實戰題](/post/systemdesign/news-feed/)。
 
 ## 情境與問題
 

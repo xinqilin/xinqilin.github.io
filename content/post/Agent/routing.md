@@ -284,6 +284,8 @@ class CertificateFlow implements TriageFlow {
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Anthropic, "Building effective agents", 2024-12-19：<https://www.anthropic.com/engineering/building-effective-agents>（routing 的定義、關注點分離、對一類輸入的最佳化會傷害其他輸入、分類要能做得準、依難度分流到不同模型）
 - Isaac Ong et al., "RouteLLM: Learning to Route LLMs with Preference Data", arXiv:2406.18665：<https://arxiv.org/abs/2406.18665>
 - OWASP, LLM01:2025 Prompt Injection：<https://genai.owasp.org/llmrisk/llm01-prompt-injection/>

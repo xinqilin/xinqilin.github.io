@@ -327,6 +327,8 @@ class IncidentInvestigator {
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Shunyu Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models", ICLR 2023, arXiv:2210.03629：<https://arxiv.org/abs/2210.03629>（Thought／Action／Observation 格式、ALFWorld 與 WebShop 的成功率、想的頻率、HotpotQA 錯誤分析、步數內答不出時改用 CoT-SC）
 - Anthropic, "Building effective agents", 2024-12-19：<https://www.anthropic.com/engineering/building-effective-agents>（每一步從環境取得真實回饋、以最大迭代次數等停止條件維持控制）
 - Claude API Docs — Extended thinking：<https://platform.claude.com/docs/en/build-with-claude/extended-thinking>（interleaved thinking：在工具呼叫之間思考）

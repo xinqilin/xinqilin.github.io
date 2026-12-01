@@ -1,9 +1,9 @@
 ---
-title: "並查集（Union-Find）演算法完整指南"
+title: "並查集（Union-Find）：路徑壓縮、按秩合併與經典題型"
 author: Bill.Lin
 date: 2022-09-26T22:15:44+08:00
 draft: false
-tags: ["Algorithm", "UnionFind", "Union Find", "DisjointSet", "Graph", "Java"]
+tags: ["Algorithm", "Union-Find", "Graph", "Java"]
 description: "並查集（Union-Find）處理不相交集合的合併與查詢。本文從基本實作出發，加上路徑壓縮、按秩或按大小合併等優化，並套用到朋友圈、島嶼數量、冗餘連接、帳戶合併與 Kruskal 最小生成樹。"
 categories: ["Algorithm"]
 aliases:
@@ -194,7 +194,7 @@ public class UnionFindBySize {
 }
 ```
 
-## 路徑壓縮 + 按秩合併
+### 4. 路徑壓縮 + 按秩合併
 
 完整的 Union-Find 實作應同時包含路徑壓縮（Path Compression）和按秩合併（Union by Rank）以達到接近 O(α(n)) 攤銷複雜度：
 
@@ -242,13 +242,13 @@ class UnionFind {
 
 α(n) 是反阿克曼函數，實際場景中永遠 ≤ 4。
 
-## 時間複雜度
+### 時間複雜度
 
 | 操作 | 時間複雜度 | 說明 |
 |------|-----------|------|
 | 初始化 | O(n) | 建立 n 個獨立集合 |
 | Find（無優化） | O(n) | 最壞情況下需要遍歷整條鏈 |
-| Union（無優化） | O(n) | 需要調用 Find 操作 |
+| Union（無優化） | O(n) | 需要呼叫 Find 操作 |
 | Find（路徑壓縮） | O(α(n)) | α(n) 是阿克曼函數的反函數 |
 | Union（按秩合併） | O(α(n)) | 近似常數時間 |
 
@@ -434,7 +434,7 @@ class Solution {
             groups.computeIfAbsent(root, k -> new ArrayList<>()).add(email);
         }
         
-        // 構建最終結果
+        // 建構最終結果
         List<List<String>> result = new ArrayList<>();
         for (List<String> emails : groups.values()) {
             Collections.sort(emails);
@@ -491,7 +491,7 @@ public class KruskalMST {
 
 ## 實作技巧與注意事項
 
-1. **路徑壓縮**：在 `find` 操作中使用路徑壓縮可以顯著提升性能
+1. **路徑壓縮**：在 `find` 操作中使用路徑壓縮可以顯著提升效能
 2. **按秩合併**：避免樹變得過高，保持操作的高效性
 3. **元素映射**：當元素不是連續整數時，需要建立映射關係
 4. **連通分量計數**：維護連通分量的數量可以快速回答相關查詢

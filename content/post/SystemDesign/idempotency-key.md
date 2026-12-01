@@ -5,10 +5,12 @@ draft: false
 author: Bill.Lin
 description: "System Design 系列 Part 5-4：說明重試為何造成重複報名與重複扣款，比較唯一鍵、條件式更新與 Idempotency-Key，處理並行請求、請求指紋、保存期限與 key 的範圍等安全問題"
 categories: ["SystemDesign"]
-tags: ["System Design", "Idempotency", "Idempotency-Key", "REST", "Spring", "Security"]
+tags: ["System Design", "Idempotency", "REST", "Spring", "Security"]
 ---
 
 > **System Design 系列** Part 5-4｜上一篇：[Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)｜下一篇：[即時更新](/post/systemdesign/realtime-updates/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)、[Part 5-2 Message Queue](/post/systemdesign/message-queue/)、[Part 5-1 REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)。
 
 ## 情境與問題
 

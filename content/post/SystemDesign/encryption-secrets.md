@@ -9,6 +9,8 @@ tags: ["System Design", "Encryption", "KMS", "Secrets Management", "TLS", "Secur
 ---
 
 > **System Design 系列** Part 8-4｜上一篇：[BOLA 穿過 BFF 之後](/post/systemdesign/identity-propagation/)｜下一篇：[濫用防護](/post/systemdesign/abuse-prevention/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 8-3 BOLA 穿過 BFF 之後](/post/systemdesign/identity-propagation/)、[Part 8-1 身分驗證](/post/systemdesign/authentication-session-token-oidc/)、[Part 6-5 Observability](/post/systemdesign/observability/)。
 
 ## 情境與問題
 

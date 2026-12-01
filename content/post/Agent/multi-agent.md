@@ -10,7 +10,7 @@ tags: ["AI Agent", "Multi-Agent", "Orchestrator-Workers", "Spring AI", "Agentic 
 
 > **Agent 系列** Part 4-1｜上一篇：[學習與探索](/post/agent/learning-exploration/)｜下一篇：[MCP](/post/agent/mcp/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 3-4 學習與探索](/post/agent/learning-exploration/)、[Part 3-2 目標、優先順序與長任務](/post/agent/goals-long-tasks/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 3-4 學習與探索](/post/agent/learning-exploration/)、[Part 3-2 目標、優先順序與長任務](/post/agent/goals-long-tasks/)；概念上也建議先讀 [Part 1-3 Context 與記憶](/post/agent/context-memory/)與 [Part 2-3 平行化](/post/agent/parallelization/)。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
@@ -301,7 +301,7 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI03 Identity and Pri
 ## 何時用／何時別用
 
 - **適合多代理**：子問題能獨立回答、能濃縮成結論；原始資料量大，會擠壓主要的 context；不同的子任務需要不同的權限
-- **不適合**：子任務之間高度相依、需要共享同一份 context；任務的價值不足以支付多出來的 token（Anthropic 的數據是約 15 倍於一般對話）
+- **不適合**：子任務之間高度相依、需要共享同一份 context；任務的價值不足以支付多出來的 token（Anthropic 的資料是約 15 倍於一般對話）
 - **委派的基本要求**：具體的問題、不需要查的部分、由程式決定的範圍、共享的事故狀態、固定的回報格式
 - **決定留在一個地方**：專家回答問題，協調者與人做決定
 - **權限跟著工具走**：每個專家只拿得到它需要的工具，不靠 prompt 限制
@@ -310,6 +310,8 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI03 Identity and Pri
   - 專家之間需要頻繁地互相詢問：切分的方式可能不對，或這件事本來就不適合拆
 
 ## 參考資料
+
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
 
 - Anthropic, "How we built our multi-agent research system", 2025-06-13：<https://www.anthropic.com/engineering/multi-agent-research-system>（90.2%、token 用量解釋 80% 的差異、約 4 倍與 15 倍的 token、不適合的領域、委派需要的四項內容）
 - Cognition, "Don't Build Multi-Agents", 2025-06-12：<https://cognition.ai/blog/dont-build-multi-agents>（共享 context、動作隱含決定、Claude Code 子 agent 的例子）

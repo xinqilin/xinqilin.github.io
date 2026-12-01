@@ -9,6 +9,8 @@ tags: ["System Design", "Observability", "OpenTelemetry", "Micrometer", "SLO", "
 ---
 
 > **System Design 系列** Part 6-5｜上一篇：[Rate Limiting](/post/systemdesign/rate-limiting/)｜下一篇：[單體 vs 微服務](/post/systemdesign/monolith-vs-microservices/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 6-4 Rate Limiting](/post/systemdesign/rate-limiting/)、[Part 2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)、[Part 1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
 
 ## 情境與問題
 
@@ -330,6 +332,8 @@ groups:
 - **一定要做**：結構化 log 加上 trace ID、RED 指標的 histogram、至少一個面向使用者的 SLO 與燃燒率告警、稽核紀錄與一般 log 分開
 - **依規模決定**：分散式追蹤在只有一兩個服務時價值有限，服務數量增加、呼叫鏈變長之後幾乎不可或缺；tail sampling 在流量大到成本成為問題時再導入
 - **別做**：把每一個 metrics 都設告警；在 metrics 裡放無上限的標籤；在沒有遮罩機制之前，把完整的請求內容寫進 log
+
+> 延伸閱讀：用 trace 與重播的事故評估 LLM agent，見 Agent 系列 [Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)。
 
 ## 參考資料
 

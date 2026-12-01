@@ -5,7 +5,7 @@ draft: false
 author: Bill.Lin
 description: "Agent 系列 Part 5-1：從模型服務故障時重試疊加、助手沉默、恢復後重複發訊息出發，說明失敗的分類、只在一層重試、有副作用的動作只做一次、截斷的回答不當成答案，以及護欄失敗時不放行"
 categories: ["Agent"]
-tags: ["AI Agent", "Error Handling", "Resilience", "Spring AI", "Agentic Design Patterns"]
+tags: ["AI Agent", "Error Handling", "Resilience", "Spring AI", "Agentic Design Patterns", "On-call"]
 ---
 
 > **Agent 系列** Part 5-1｜上一篇：[A2A](/post/agent/a2a/)｜下一篇：[Human-in-the-loop](/post/agent/human-in-the-loop/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
@@ -296,6 +296,8 @@ String recordFinding(@ToolParam(description = "發現的內容，包含時間與
   - 截斷的比例上升：effort、`max_tokens` 與 context 的大小需要一起調整
 
 ## 參考資料
+
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
 
 - Claude Docs — Errors（529 overloaded、429 與支出上限、`x-should-retry`、SDK 預設重試兩次與退避方式）：<https://platform.claude.com/docs/en/api/errors>
 - Claude Docs — Handling stop reasons（`max_tokens`、`model_context_window_exceeded`、`refusal`）：<https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons>

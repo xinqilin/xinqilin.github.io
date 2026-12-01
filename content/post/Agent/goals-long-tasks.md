@@ -5,7 +5,7 @@ draft: false
 author: Bill.Lin
 description: "Agent 系列 Part 3-2：從一次換班後被推翻的「不回滾」決定出發，說明怎麼把目標、優先順序與決定寫成 agent 每一輪都讀得到的狀態，用程式檢查目標是否達成，以及長任務的交接"
 categories: ["Agent"]
-tags: ["AI Agent", "Goal Setting", "Long-running Agents", "Spring AI", "Agentic Design Patterns"]
+tags: ["AI Agent", "Goal Setting", "Long-running Agents", "Spring AI", "Agentic Design Patterns", "On-call"]
 ---
 
 > **Agent 系列** Part 3-2｜上一篇：[Planning](/post/agent/planning/)｜下一篇：[推理技術](/post/agent/reasoning/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
@@ -312,6 +312,8 @@ OWASP Top 10 for Agentic Applications（2026 年版）把這類風險列為第�
   - 狀態文件長到沒人讀：決定的期限與交接時的確認沒有落實
 
 ## 參考資料
+
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
 
 - Google, *Site Reliability Engineering*, Chapter 12 "Effective Troubleshooting"：<https://sre.google/sre-book/effective-troubleshooting/>（忽略先找根因的直覺、止血是第一優先、保留證據）
 - Google, *Site Reliability Engineering*, Chapter 14 "Managing Incidents"：<https://sre.google/sre-book/managing-incidents/>（即時的事故狀態文件、最重要的資訊放最上面、明確的交接）

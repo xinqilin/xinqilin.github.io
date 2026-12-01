@@ -1,10 +1,10 @@
 ---
-title: "Swagger/OpenAPI 完整指南：API 文檔化與測試最佳實踐"
+title: "springdoc-openapi：在 Spring Boot 產生 Swagger／OpenAPI 文件、註解與安全設定"
 author: Bill.Lin
 date: 2021-07-01T20:47:27+08:00
 draft: false
-tags: ["Java", "Spring", "Swagger", "OpenAPI", "API", "Documentation", "SpringBoot", "REST"]
-description: "深入探討 Swagger/OpenAPI 在 Spring Boot 中的完整應用，包含進階配置、安全整合、自動化測試與最佳實踐"
+tags: ["Java", "Spring", "Swagger", "OpenAPI", "API", "Documentation", "Spring Boot", "REST"]
+description: "在 Spring Boot 用 springdoc-openapi 產生 OpenAPI 3 文件：版本選擇與依賴、Controller 註解、安全設定整合、測試，以及在 CI/CD 中輸出文件"
 categories: ["Spring"]
 aliases:
   - /post/Backend/Swagger2/
@@ -16,7 +16,7 @@ aliases:
 
 ## 概述
 
-Swagger（現稱為 OpenAPI）是目前最流行的 REST API 文檔化工具之一。它不僅能自動生成美觀的 API 文檔，還提供互動式測試介面，支援多種程式語言的客戶端程式碼生成。本文將全面介紹如何在 Spring Boot 專案中整合和使用 Swagger，從基礎配置到進階功能的完整實戰指南。
+Swagger（現稱為 OpenAPI）是目前最流行的 REST API 文件化工具之一。它不僅能自動生成美觀的 API 文件，還提供互動式測試介面，支援多種程式語言的客戶端程式碼生成。本文將全面介紹如何在 Spring Boot 專案中整合和使用 Swagger，從基礎配置到進階功能的完整實戰指南。
 
 ## 版本選擇與依賴配置
 
@@ -732,7 +732,7 @@ public class WebhookController {
 
 ## 進階功能配置
 
-### 1. 自訂文檔分組
+### 1. 自訂文件分組
 
 ```java
 @Configuration
@@ -932,7 +932,7 @@ public class CustomModelConverter implements ModelConverter {
 
 ## 測試整合
 
-### 1. API 文檔測試
+### 1. API 文件測試
 
 ```java
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -1052,7 +1052,7 @@ class ApiContractTest {
     
     @Test
     void testActualApiMatchesContract() throws Exception {
-        // 根據文檔測試實際 API
+        // 根據文件測試實際 API
         String requestJson = """
             {
               "username": "test_user",
@@ -1073,7 +1073,7 @@ class ApiContractTest {
         String url = "http://localhost:" + port + "/api/v1/users";
         ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
         
-        // 根據文檔，應該返回 201 或 401（如果沒有有效 token）
+        // 根據文件，應該返回 201 或 401（如果沒有有效 token）
         assertThat(response.getStatusCode())
             .isIn(HttpStatus.CREATED, HttpStatus.UNAUTHORIZED);
     }
@@ -1087,7 +1087,7 @@ class ApiContractTest {
 
 ## 部署與 CI/CD 整合
 
-### 1. 文檔生成腳本
+### 1. 文件生成腳本
 
 ```bash
 #!/bin/bash
@@ -1095,7 +1095,7 @@ class ApiContractTest {
 
 set -e
 
-echo "🚀 生成 API 文檔..."
+echo "🚀 生成 API 文件..."
 
 # 啟動應用程式
 echo "啟動 Spring Boot 應用程式..."
@@ -1116,11 +1116,11 @@ done
 echo "下載 OpenAPI 規範..."
 curl -o docs/openapi.json http://localhost:8080/api-docs
 
-# 生成不同格式的文檔
-echo "生成 HTML 文檔..."
+# 生成不同格式的文件
+echo "生成 HTML 文件..."
 npx @redocly/openapi-cli build-docs docs/openapi.json --output docs/api.html
 
-echo "生成 Markdown 文檔..."
+echo "生成 Markdown 文件..."
 npx widdershins docs/openapi.json -o docs/api.md
 
 # 生成客戶端 SDK
@@ -1136,7 +1136,7 @@ npx @openapitools/openapi-generator-cli generate \
 echo "停止應用程式..."
 kill $APP_PID
 
-echo "✅ API 文檔生成完成"
+echo "✅ API 文件生成完成"
 ```
 
 ### 2. GitHub Actions 工作流程
@@ -1219,13 +1219,13 @@ FROM node:18-alpine as docs-generator
 
 WORKDIR /app
 
-# 安裝文檔生成工具
+# 安裝文件生成工具
 RUN npm install -g @redocly/openapi-cli widdershins @openapitools/openapi-generator-cli
 
 # 複製應用程式
 COPY --from=builder /app/target/*.jar app.jar
 
-# 生成文檔的腳本
+# 生成文件的腳本
 COPY scripts/generate-docs-docker.sh .
 RUN chmod +x generate-docs-docker.sh
 
@@ -1236,7 +1236,7 @@ CMD ["./generate-docs-docker.sh"]
 
 ## 效能優化與最佳實踐
 
-### 1. 大型 API 的文檔優化
+### 1. 大型 API 的文件優化
 
 ```java
 @Configuration
@@ -1351,7 +1351,7 @@ public class CachedApiDocsController {
         String cacheKey = group + "_" + getVersionHash();
         
         String cachedDocs = apiDocsCache.get(cacheKey, key -> {
-            // 生成文檔的邏輯
+            // 生成文件的邏輯
             return generateApiDocs(group);
         });
         
@@ -1478,11 +1478,11 @@ public class ApiAnalyticsController {
 
 ## 總結
 
-Swagger/OpenAPI 是現代 API 開發的必備工具，提供了從文檔生成到測試、監控的完整解決方案。透過本文的深入介紹，我們了解到：
+Swagger/OpenAPI 是現代 API 開發的必備工具，提供了從文件生成到測試、監控的完整解決方案。透過本文的深入介紹，我們了解到：
 
 ### 核心價值
 
-1. **自動化文檔**：減少手動維護成本，確保文檔與程式碼同步
+1. **自動化文件**：減少手動維護成本，確保文件與程式碼同步
 2. **互動式測試**：提供友善的 API 測試介面
 3. **團隊協作**：統一的 API 規範促進前後端協作
 4. **程式碼生成**：支援多種語言的客戶端 SDK 自動生成
@@ -1492,8 +1492,8 @@ Swagger/OpenAPI 是現代 API 開發的必備工具，提供了從文檔生成�
 1. **選擇 OpenAPI 3.0**：使用最新標準和工具鏈
 2. **完整的註解**：提供詳細的描述、範例和驗證規則
 3. **安全整合**：正確配置認證和授權機制
-4. **效能優化**：適當的快取和文檔分組策略
-5. **CI/CD 整合**：自動化文檔生成和部署流程
+4. **效能優化**：適當的快取和文件分組策略
+5. **CI/CD 整合**：自動化文件生成和部署流程
 
 ### 進階應用
 

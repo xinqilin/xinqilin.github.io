@@ -1,10 +1,10 @@
 ---
-title: "Side Project 企業級專案配置指南：完整開發環境設定與最佳實踐"
+title: "Spring Boot 3 Side Project 起手式：專案結構、依賴、容器化、監控與 CI/CD"
 author: Bill.Lin
 date: 2020-01-01T20:31:25+08:00
 draft: false
 tags: ["Project Setup", "Configuration", "Development", "Best Practices", "Spring Boot", "Docker", "DevOps", "Microservices", "CI/CD", "Production", "Architecture", "Infrastructure", "Environment", "Deployment"]
-description: "完整的 Side Project 企業級專案配置指南，包含現代化開發環境設定、專案結構規劃、容器化部署、監控系統與 CI/CD 流程的最佳實踐"
+description: "Spring Boot 3 Side Project 的起手設定：專案結構、核心依賴、應用程式設定、容器化、監控、CI/CD 與部署腳本，以及 Testcontainers 整合測試"
 categories: ["Spring"]
 aliases:
   - /post/Backend/SideProjectConfig/
@@ -501,7 +501,7 @@ spring:
     time-zone: Asia/Taipei
     default-property-inclusion: non_null
 
-# 服務器配置
+# 伺服器配置
 server:
   port: ${SERVER_PORT:8080}
   servlet:

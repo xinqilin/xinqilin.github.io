@@ -9,6 +9,8 @@ tags: ["System Design", "High Availability", "Failover", "Disaster Recovery", "M
 ---
 
 > **System Design 系列** Part 6-1｜上一篇：[即時更新](/post/systemdesign/realtime-updates/)｜下一篇：[Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)、[Part 5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)、[Part 4-7 分散式鎖與 Fencing Token](/post/systemdesign/distributed-lock/)。
 
 ## 情境與問題
 
@@ -300,6 +302,8 @@ mysqlbinlog --start-position=4 --stop-datetime="2026-11-22 14:02:59" \
 - **一定要做**：分散到多個可用區、定期備份、**定期還原演練**。這是最便宜、效益最高的部分
 - **依業務決定**：跨區域的 warm standby 或 active-active。先用 RPO 與 RTO 算出停機與遺失資料的成本，再和備援的成本比較
 - **別做**：在還沒有可靠備份與還原流程之前，就投入多區域 active-active。複雜度大增，而且資料正確性的問題（誤刪、勒索）它一個都解決不了
+
+> 延伸閱讀：把這些故障處理的經驗交給 LLM agent 協助值班，見 Agent 系列 [Part 6-2 設計 on-call 事故助手](/post/agent/oncall-assistant-design/)。
 
 ## 參考資料
 

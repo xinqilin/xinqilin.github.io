@@ -1,10 +1,10 @@
 ---
-title: "Java TreeSet 完整實作指南：紅黑樹有序集合與 NavigableSet 介面詳解"
+title: "Java TreeSet：紅黑樹有序集合與 NavigableSet 的範圍查詢"
 author: Bill.Lin
 date: 2022-10-02T00:48:01+08:00
 draft: false
-tags: ["Java", "TreeSet", "Data Structure", "Red-Black Tree", "Collections", "Sorting", "NavigableSet", "SortedSet", "Binary Search Tree", "Performance", "Algorithms", "Enterprise", "Best Practices", "Thread Safety", "Concurrency"]
-description: "深入探討 Java TreeSet 的完整實作指南，包含紅黑樹內部結構、NavigableSet 介面、排序機制、效能分析與企業級應用最佳實踐"
+tags: ["Java", "TreeSet", "Data Structure", "Red-Black Tree", "Collections", "Sorting", "NavigableSet", "SortedSet", "Binary Search Tree", "Performance", "Algorithm", "Enterprise", "Best Practices", "Thread Safety", "Concurrency"]
+description: "Java TreeSet 的紅黑樹內部結構、NavigableSet 的 floor、subSet 等範圍查詢、自訂排序規則與效能，以及適合用 TreeSet 的情境"
 categories: ["Java"]
 aliases:
   - /post/Backend/TreeSet/
@@ -16,7 +16,7 @@ aliases:
 
 ### 簡介
 
-TreeSet 是 Java 集合框架中實現有序集合的核心類別，基於 TreeMap 實現並使用紅黑樹（Red-Black Tree）數據結構。它保證元素的唯一性和有序性，提供了 O(log n) 的時間複雜度進行搜索、插入和刪除操作。本文將深入探討 TreeSet 的內部實現、各種方法使用、效能特性以及在企業級開發中的最佳實踐。
+TreeSet 是 Java 集合框架中實現有序集合的核心類別，基於 TreeMap 實現並使用紅黑樹（Red-Black Tree）資料結構。它保證元素的唯一性和有序性，提供了 O(log n) 的時間複雜度進行搜索、插入和刪除操作。本文將深入探討 TreeSet 的內部實現、各種方法使用、效能特性以及在企業級開發中的最佳實踐。
 
 ### TreeSet 架構與繼承關係
 
@@ -147,7 +147,7 @@ descendingOrder.add(8);
 descendingOrder.add(1);
 // 結果：[8, 5, 2, 1]
 
-// 複雜對象排序
+// 複雜物件排序
 TreeSet<Person> personSet = new TreeSet<>(
     Comparator.comparing(Person::getAge)
         .thenComparing(Person::getName)
@@ -226,7 +226,7 @@ public class TreeSetNavigableExample {
     public static void main(String[] args) {
         TreeSet<Integer> treeSet = new TreeSet<>();
         
-        // 添加測試數據
+        // 添加測試資料
         treeSet.add(1);
         treeSet.add(3);
         treeSet.add(5);
@@ -444,7 +444,7 @@ public class EventScheduler {
         }
     }
     
-    // 獲取統計信息
+    // 獲取統計資訊
     public EventStatistics getStatistics() {
         synchronized (eventQueue) {
             LocalDateTime now = LocalDateTime.now();
@@ -496,7 +496,7 @@ public class EventScheduler {
         }
     }
     
-    // 統計信息類
+    // 統計資訊類
     public static class EventStatistics {
         private final long pendingEvents;
         private final long overdueEvents;
@@ -516,7 +516,7 @@ public class EventScheduler {
 }
 ```
 
-#### 2. 範圍查詢緩存系統
+#### 2. 範圍查詢快取系統
 
 ```java
 public class RangeQueryCache<T extends Comparable<T>> {
@@ -531,7 +531,7 @@ public class RangeQueryCache<T extends Comparable<T>> {
         this.ttlMillis = ttlMillis;
     }
     
-    // 添加緩存項
+    // 添加快取項
     public void put(T key, Object value) {
         synchronized (cache) {
             // 移除舊值
@@ -620,14 +620,14 @@ public class RangeQueryCache<T extends Comparable<T>> {
         cache.removeIf(entry -> entry.getExpirationTime() < now);
     }
     
-    // 清空緩存
+    // 清空快取
     public void clear() {
         synchronized (cache) {
             cache.clear();
         }
     }
     
-    // 獲取緩存統計
+    // 獲取快取統計
     public CacheStatistics getStatistics() {
         synchronized (cache) {
             cleanupExpired();
@@ -640,7 +640,7 @@ public class RangeQueryCache<T extends Comparable<T>> {
         return 0.85; // 示例值
     }
     
-    // 緩存項
+    // 快取項
     private static class CacheEntry<T> {
         private final T key;
         private final Object value;
@@ -662,7 +662,7 @@ public class RangeQueryCache<T extends Comparable<T>> {
         public long getExpirationTime() { return expirationTime; }
     }
     
-    // 統計信息
+    // 統計資訊
     public static class CacheStatistics {
         private final int currentSize;
         private final int maxSize;
@@ -821,7 +821,7 @@ public class LeaderboardSystem {
         }
     }
     
-    // 獲取統計信息
+    // 獲取統計資訊
     public LeaderboardStatistics getStatistics() {
         synchronized (leaderboard) {
             if (leaderboard.isEmpty()) {
@@ -877,7 +877,7 @@ public class LeaderboardSystem {
         }
     }
     
-    // 統計信息
+    // 統計資訊
     public static class LeaderboardStatistics {
         private final int totalPlayers;
         private final int highestScore;
@@ -989,7 +989,7 @@ public class TreeSetPerformanceAnalysis {
         TreeSet<Integer> treeSet = new TreeSet<>();
         ConcurrentSkipListSet<Integer> concurrentSet = new ConcurrentSkipListSet<>();
         
-        // 填充初始數據
+        // 填充初始資料
         for (int i = 0; i < 10000; i++) {
             treeSet.add(i);
             concurrentSet.add(i);
@@ -1071,7 +1071,7 @@ public class TreeSetOptimizationTips {
             return expensiveCalculation(s1) - expensiveCalculation(s2);
         });
         
-        // 好例子：預先計算或使用緩存
+        // 好例子：預先計算或使用快取
         Map<String, Integer> cache = new ConcurrentHashMap<>();
         TreeSet<String> goodExample = new TreeSet<>((s1, s2) -> {
             int val1 = cache.computeIfAbsent(s1, TreeSetOptimizationTips::expensiveCalculation);
@@ -1100,7 +1100,7 @@ public class TreeSetOptimizationTips {
         
         // 避免不必要的對象創建
         for (int i = 0; i < 1000; i++) {
-            set.add(i); // 會創建 Integer 對象
+            set.add(i); // 會創建 Integer 物件
         }
         
         // 考慮使用專門的原始類型集合庫
@@ -1327,7 +1327,7 @@ public class TreeSetLeetCodeSolutions {
 }
 ```
 
-#### 2. 數據結構應用
+#### 2. 資料結構應用
 
 ```java
 public class TreeSetDataStructureApplications {
@@ -1501,7 +1501,7 @@ public class TreeSetBestPractices {
         // 對於需要自定義排序的情況，使用比較器
         TreeSet<String> customOrder = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         
-        // 複雜對象的多字段排序
+        // 複雜物件的多字段排序
         TreeSet<Person> personSet = new TreeSet<>(
             Comparator.comparing(Person::getAge)
                 .thenComparing(Person::getName)
@@ -1514,7 +1514,7 @@ public class TreeSetBestPractices {
         TreeSet<String> set = new TreeSet<>();
         // set.add(null); // 會拋出 NullPointerException
         
-        // 如果需要支持 null 值，使用自定義比較器
+        // 如果需要支援 null 值，使用自定義比較器
         TreeSet<String> nullSafeSet = new TreeSet<>((s1, s2) -> {
             if (s1 == null && s2 == null) return 0;
             if (s1 == null) return -1;
@@ -1523,7 +1523,7 @@ public class TreeSetBestPractices {
         });
     }
     
-    // 3. 線程安全處理
+    // 3. 執行緒安全處理
     public static void threadSafety() {
         TreeSet<Integer> treeSet = new TreeSet<>();
         
@@ -1639,7 +1639,7 @@ public class TreeSetCommonMistakes {
 
 TreeSet 是 Java 集合框架中功能強大的有序集合實現，基於紅黑樹提供了 O(log n) 的高效操作。通過本文的深入分析，我們了解了：
 
-1. **核心特性**：基於 TreeMap 的有序存儲，支持自然排序和自定義比較器
+1. **核心特性**：基於 TreeMap 的有序存儲，支援自然排序和自定義比較器
 2. **介面層次**：從 Set 到 SortedSet 再到 NavigableSet 的完整功能
 3. **實用方法**：豐富的範圍查詢、導航操作和視圖方法
 4. **企業應用**：事件調度、範圍查詢、排名系統等實際場景

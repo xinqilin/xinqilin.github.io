@@ -9,6 +9,8 @@ tags: ["System Design", "SSE", "WebSocket", "STOMP", "Spring", "Security"]
 ---
 
 > **System Design 系列** Part 5-5｜上一篇：[冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)｜下一篇：[備援、故障轉移與災難復原](/post/systemdesign/redundancy-failover-dr/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)、[Part 5-3 Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)、[Part 5-2 Message Queue](/post/systemdesign/message-queue/)。
 
 ## 情境與問題
 

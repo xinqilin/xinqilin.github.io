@@ -326,6 +326,8 @@ OWASP Top 10 for LLM Applications 2025 把這類問題列在 LLM08:2025 Vector a
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Patrick Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", NeurIPS 2020, arXiv:2005.11401：<https://arxiv.org/abs/2005.11401>
 - Anthropic, "Introducing Contextual Retrieval", 2024-09-19：<https://www.anthropic.com/engineering/contextual-retrieval>（20 萬 token 以下直接放進 prompt、BM25 與精確比對、混合檢索、片段脈絡 50-100 token、失敗率降低 35% / 49% / 67%、前 150 段重排為 20 段）
 - Gordon V. Cormack, Charles L. A. Clarke, Stefan Büttcher, "Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods", SIGIR 2009：<https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf>

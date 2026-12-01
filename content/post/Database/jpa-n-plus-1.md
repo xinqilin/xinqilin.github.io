@@ -3,7 +3,7 @@ title: "JPA N+1 偵測與解法"
 author: Bill.Lin
 date: 2024-01-15
 draft: false
-description: "深入解析 JPA N+1 問題的成因、偵測方式，以及 JOIN FETCH、EntityGraph、BatchSize 三種解法的適用時機"
+description: "JPA N+1 問題的成因與偵測方式，JOIN FETCH、EntityGraph、BatchSize 三種解法的適用時機，以及集合 fetch 搭配分頁的記憶體分頁陷阱"
 categories: ["Database"]
 tags: ["JPA", "Hibernate", "N+1", "Performance", "Spring Data"]
 aliases:
@@ -14,7 +14,7 @@ aliases:
 
 ## 什麼是 N+1 問題
 
-載入 1 筆 `Order` 後，Hibernate 額外發出 N 條 SQL 去撈每筆 `Order` 的 `OrderItem`：
+用 1 條 SQL 載入 N 筆 `Order` 後，存取每筆 `Order` 的 `items` 時，Hibernate 又各發出 1 條 SQL 去撈它的 `OrderItem`，總共 N+1 條：
 
 ```
 SELECT * FROM orders WHERE user_id = 1;        -- 1 條
@@ -263,15 +263,7 @@ Page<Long> idPage = orderRepository.findIdsByUserId(userId, pageable);
 List<Order> orders = orderRepository.findWithItemsByIds(idPage.getContent());
 ```
 
-或是設定 `countQuery`，讓 Spring Data 知道如何計算總數：
-
-```java
-@Query(
-    value = "SELECT o FROM Order o JOIN FETCH o.items WHERE o.userId = :uid",
-    countQuery = "SELECT COUNT(o) FROM Order o WHERE o.userId = :uid"
-)
-Page<Order> findWithItemsByUserId(@Param("uid") Long uid, Pageable pageable);
-```
+`countQuery` 解決不了這個問題。它只決定 `Page` 的總數怎麼算（例如 count 不需要 JOIN 集合），資料查詢仍然帶著集合的 `JOIN FETCH`，HHH90003004 的記憶體分頁照樣發生。要避免記憶體分頁，用上面的兩步查詢，或拿掉 fetch、改用 `@BatchSize` 分批載入集合。
 
 ---
 

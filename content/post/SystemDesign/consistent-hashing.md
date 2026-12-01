@@ -9,12 +9,14 @@ tags: ["System Design", "Consistent Hashing", "Rendezvous Hashing", "Guava", "Ca
 ---
 
 > **System Design 系列** Part 4-3｜上一篇：[Sharding](/post/systemdesign/sharding/)｜下一篇：[分散式 ID](/post/systemdesign/distributed-id/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 4-2 Sharding](/post/systemdesign/sharding/)、[Part 3-6 Bloom Filter 與 HyperLogLog](/post/systemdesign/bloom-filter-hyperloglog/)、[Part 2-3 Cache 深入](/post/systemdesign/caching/)。
 
 ## 情境與問題
 
 講座詳情頁的快取放在 10 台獨立的 Redis 上（不是 Redis Cluster），應用程式用 `hash(key) % 10` 決定每個 key 放在哪一台。尖峰每秒 5 萬次讀取，命中率 98%，資料庫只承受每秒 1,000 次查詢。
 
-某天其中一台故障，運維把它從清單移除，公式變成 `hash(key) % 9`。接下來的幾秒內，資料庫的查詢量衝到每秒 4 萬次以上，接著整個倒下。
+某天其中一台故障，維運把它從清單移除，公式變成 `hash(key) % 9`。接下來的幾秒內，資料庫的查詢量衝到每秒 4 萬次以上，接著整個倒下。
 
 另一個場景：平台有 1,000 個企業租戶，每個租戶每 10 分鐘要跑一次報表彙整。應用程式有 3 台 instance，要讓每個租戶只由一台負責，而且 instance 增減時，盡量不要改變已經分配好的租戶。
 

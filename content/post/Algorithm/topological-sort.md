@@ -1,5 +1,5 @@
 ---
-title: "拓撲排序（Topological Sort）演算法詳解"
+title: "拓撲排序（Topological Sort）：Kahn 演算法、DFS 與環偵測"
 author: Bill.Lin
 date: 2021-12-26T12:53:14+08:00
 draft: false
@@ -402,7 +402,7 @@ public void findAllTopologicalSorts(List<List<Integer>> graph, int[] indegree,
 
 選擇演算法時：
 - **Kahn 演算法**：邏輯直觀，適合初學者
-- **DFS 方法**：更靈活，能提供更多信息（如完成時間）
+- **DFS 方法**：更靈活，能提供更多資訊（如完成時間）
 
 ## 參考資料
 

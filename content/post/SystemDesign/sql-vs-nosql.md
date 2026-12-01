@@ -9,6 +9,8 @@ tags: ["System Design", "SQL", "NoSQL", "MySQL", "Data Modeling", "Partitioning"
 ---
 
 > **System Design 系列** Part 3-1｜上一篇：[CDN 與 HTTP 快取](/post/systemdesign/cdn/)｜下一篇：[Index 與 B+Tree](/post/systemdesign/index-btree/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)、[Part 1-3 Napkin Math 容量估算](/post/systemdesign/napkin-math/)。
 
 ## 情境與問題
 

@@ -5,10 +5,12 @@ draft: false
 author: Bill.Lin
 description: "System Design 系列 Part 2-4：CDN 如何縮短延遲並分擔 origin 頻寬，拆解 Cache-Control、ETag 與 304、版本化資源與 API 微快取，並防範快取欺騙與快取汙染攻擊"
 categories: ["SystemDesign"]
-tags: ["System Design", "CDN", "HTTP Caching", "Cache-Control", "ETag", "Web Security", "Spring Boot"]
+tags: ["System Design", "CDN", "HTTP Caching", "Cache-Control", "ETag", "Web Security", "Spring Boot", "Cache"]
 ---
 
 > **System Design 系列** Part 2-4｜上一篇：[Cache 深入](/post/systemdesign/caching/)｜下一篇：[SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 2-3 Cache 深入](/post/systemdesign/caching/)、[Part 2-2 Load Balancing 深入](/post/systemdesign/load-balancing/)、[Part 1-3 Napkin Math 容量估算](/post/systemdesign/napkin-math/)。
 
 ## 情境與問題
 

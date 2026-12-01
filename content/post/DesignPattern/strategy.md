@@ -112,7 +112,7 @@ sorter.setStrategy((data, cmp) -> data.stream().sorted(cmp).toList());
 
 **`java.util.function.Function<T,R>` / `Predicate<T>`**：單方法介面是 Strategy 的函數式表達。`Stream.filter(Predicate)` 即在執行期注入過濾策略。
 
-**Spring `PlatformTransactionManager`**：`DataSourceTransactionManager`、`JpaTransactionManager` 都是 `PlatformTransactionManager` Strategy 的具體實作，Spring `@Transactional` 透過它來切換底層事務策略。
+**Spring `PlatformTransactionManager`**：`DataSourceTransactionManager`、`JpaTransactionManager` 都是 `PlatformTransactionManager` Strategy 的具體實作，Spring `@Transactional` 透過它來切換底層交易策略。
 
 **Spring `Resource`**：`ClassPathResource`、`FileSystemResource`、`UrlResource` 是同一個 `Resource` 介面的不同實作；`ResourceLoader.getResource()` 依位置的前綴（`classpath:`、`file:`、`https:`）挑出對應的實作，呼叫端只依賴 `Resource` 介面。
 

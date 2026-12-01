@@ -1,9 +1,9 @@
 ---
-title: "FTP 工具類實作指南：安全、可靠的檔案傳輸解決方案"
+title: "Java FTP 工具類：用 Apache Commons Net 的 FTPClient 上傳下載、連線池與重試"
 author: Bill.Lin
 date: 2023-01-05T23:45:46+08:00
 draft: false
-tags: ["Java", "FTP", "FileTransfer", "Spring", "Commons-Net", "Security"]
+tags: ["Java", "FTP", "File Transfer", "Spring", "Commons-Net", "Security"]
 description: "用 Apache Commons Net 實作可用於正式環境的 FTP 工具類：連線工廠與設定屬性、上傳下載與檔案同步、安全設定與檔案驗證、健康檢查，以及連線逾時、中文檔名、防火牆等常見問題。"
 categories: ["Java"]
 aliases:
@@ -917,7 +917,7 @@ class FtpUtilTest {
 
 ## 參考資料
 
-- [Apache Commons Net 官方文檔](https://commons.apache.org/proper/commons-net/)
+- [Apache Commons Net 官方文件](https://commons.apache.org/proper/commons-net/)
 - [Spring Boot Configuration Properties](https://docs.spring.io/spring-boot/docs/current/reference/html/configuration-metadata.html)
 - [FTP RFC 959 協定規範](https://tools.ietf.org/html/rfc959)
 - [Java FTP 最佳實踐](https://www.baeldung.com/java-ftp-client)

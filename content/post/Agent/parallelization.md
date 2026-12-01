@@ -276,6 +276,8 @@ LLM 呼叫也有一樣的問題。投票讓一則告警變成三次呼叫，告�
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Anthropic, "Building effective agents", 2024-12-19：<https://www.anthropic.com/engineering/building-effective-agents>（sectioning 與 voting、每個考量由各自的呼叫處理、平行的護欄、不同票數門檻）
 - Xuezhi Wang et al., "Self-Consistency Improves Chain of Thought Reasoning in Language Models", ICLR 2023, arXiv:2203.11171：<https://arxiv.org/abs/2203.11171>
 - Claude Docs — Rate limits：<https://platform.claude.com/docs/en/api/rate-limits>（token bucket、短時間爆量觸發限制）

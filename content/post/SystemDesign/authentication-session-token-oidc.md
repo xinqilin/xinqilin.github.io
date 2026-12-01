@@ -9,6 +9,8 @@ tags: ["System Design", "Authentication", "OAuth 2.0", "OIDC", "Spring Security"
 ---
 
 > **System Design 系列** Part 8-1｜上一篇：[Batch 與 Stream](/post/systemdesign/batch-vs-stream/)｜下一篇：[授權模型與 OWASP API Top 10](/post/systemdesign/authorization-owasp-api-top10/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 7-1 單體 vs 微服務](/post/systemdesign/monolith-vs-microservices/)、[Part 6-5 Observability](/post/systemdesign/observability/)、[Part 6-4 Rate Limiting](/post/systemdesign/rate-limiting/)。
 
 ## 情境與問題
 
@@ -153,7 +155,7 @@ BFF 的 session cookie 依 RFC 10017 的建議設定：`Secure`、`HttpOnly`、`
 
 - **Access token 要短**：5 到 15 分鐘。它是被盜時的損失上限，也是撤銷的延遲上限
 - **Refresh token 要輪替**：每次使用 refresh token，授權伺服器都發一個新的、作廢舊的。如果作廢的 refresh token 又被使用，代表有兩方持有同一個 token（其中一方是攻擊者），授權伺服器應該撤銷整串 refresh token，強制重新登入（RFC 9700）
-- **讓 token 綁定持有者**：一般的 bearer token 誰拿到誰就能用。DPoP（RFC 9449）與 mTLS 綁定（RFC 8705）讓 token 綁定 client 的金鑰，被偷走的 token 沒有對應的私鑰就無法使用
+- **讓 token 綁定持有者**：一般的 bearer token 誰拿到誰就能用。DPoP（RFC 9449）與 mTLS 綁定（RFC 8705）讓 token 綁定 client 的金鑰，被偷走的 token 沒有對應的私鑰就無法使用（DPoP 在 Spring Security 的寫法見 [DPoP 實戰](/post/security/dpop-proof-of-possession/)）
 - **登出**：BFF 刪除 session、呼叫授權伺服器的撤銷端點（RFC 7009）作廢 refresh token，並依 OIDC 的 RP-Initiated Logout 結束 IdP 的登入狀態。已經發出的 access token 仍然有效到期滿，這就是它必須短的原因
 
 ### 密碼、MFA 與 passkey
@@ -329,7 +331,7 @@ SecurityFilterChain loginFilterChain(HttpSecurity http) throws Exception {
 - `Argon2PasswordEncoder` 需要 Bouncy Castle 函式庫
 - Spring Security 7 提供多因素驗證的支援（`@EnableMultiFactorAuthentication`、`FactorGrantedAuthority`），可以要求講者後台同時具備密碼與 passkey 兩個因素
 
-> 以上設定與程式碼依 Spring Boot 4.1 與 Spring Security 7.1 官方文件撰寫，沒有實際編譯與執行。自己簽發 JWT 的實作細節可參考 [JWT 認證機制完整實作](/post/security/jwt-spring-security/)；那篇的前端範例把 token 放在 `localStorage`，在本篇的威脅模型下，處理個資與金流的網頁應用建議改用 BFF。
+> 以上設定與程式碼依 Spring Boot 4.1 與 Spring Security 7.1 官方文件撰寫，沒有實際編譯與執行。自己簽發 JWT 的實作細節可參考 [用 Spring Security 自己簽發 JWT](/post/security/jwt-spring-security/)；那篇的前端範例把 token 放在 `localStorage`，在本篇的威脅模型下，處理個資與金流的網頁應用建議改用 BFF。
 
 ## 踩坑與 Gotchas
 
@@ -351,7 +353,7 @@ SecurityFilterChain loginFilterChain(HttpSecurity http) throws Exception {
 | XSS 偷 token | 被注入的腳本讀取 token 帶走 | BFF，瀏覽器裡沒有 token；CSP 降低 XSS 的機會 |
 | CSRF | 其他網站讓已登入的瀏覽器送出改變狀態的請求 | `SameSite` cookie 加上 CSRF token |
 | Session fixation | 攻擊者先讓受害者使用一個已知的 session ID，等他登入 | 登入時更換 session ID |
-| JWT 演算法攻擊 | 標頭改成 `alg: none`，或把 RS256 改成 HS256、用公鑰當 HMAC 的密鑰；或在 `jku`、`kid` 指向攻擊者控制的金鑰 | 固定允許的演算法，公鑰只從設定的 IdP 取得（RFC 8725） |
+| JWT 演算法攻擊 | 標頭改成 `alg: none`，或把 RS256 改成 HS256、用公鑰當 HMAC 的密鑰；或在 `jku`、`kid` 指向攻擊者控制的金鑰 | 固定允許的演算法，公鑰只從設定的 IdP 取得（RFC 8725；驗證步驟見 [JOSE 篇](/post/security/jose-jwt-jwk/)） |
 | Token 被拿去別的服務 | 一個低權限服務收到的 token，被它（或入侵它的人）轉送到高權限的 API | 每個 API 都檢查 `aud`；需要往下傳遞身分時用 token exchange（[8-3](/post/systemdesign/identity-propagation/)） |
 | 授權碼被攔截或注入 | 惡意 App 註冊同樣的 redirect scheme，或攻擊者把自己的授權碼塞進受害者的流程 | PKCE、`state`、redirect URI 精確比對 |
 | 用 email 接管帳號 | 在不驗證 email 的 IdP 註冊受害者的 email，再用 SSO 登入 | 用 `iss` 加 `sub` 識別外部身分；連結帳號必須在已登入狀態下明確操作 |

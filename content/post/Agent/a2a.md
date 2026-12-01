@@ -5,7 +5,7 @@ draft: false
 author: Bill.Lin
 description: "Agent 系列 Part 4-3：從一次交給資安 agent 的調查逾時又重複三份出發，說明 A2A 1.0 的 Agent Card、Task 生命週期、非同步與推播通知、多輪補充資訊，以及代理身分的驗證"
 categories: ["Agent"]
-tags: ["AI Agent", "A2A", "Agent2Agent", "Spring", "Agentic Design Patterns"]
+tags: ["AI Agent", "A2A", "Spring", "Agentic Design Patterns"]
 ---
 
 > **Agent 系列** Part 4-3｜上一篇：[MCP](/post/agent/mcp/)｜下一篇：[例外處理與復原](/post/agent/exception-recovery/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
@@ -343,6 +343,8 @@ OWASP Top 10 for Agentic Applications（2026 年版）的 ASI04 Agentic Supply C
   - 雙方頻繁地來回補充：工作的切分可能不對，或兩邊其實應該共享更多 context
 
 ## 參考資料
+
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
 
 - A2A Protocol Specification（Latest Released Version 1.0.0）：<https://a2a-protocol.org/latest/specification/>
   - 1.2 Guiding Principles（非同步優先、不透明的執行）、3.2.2 SendMessageConfiguration（`returnImmediately`、預設等待終止或中斷狀態）、3.3.1 Idempotency、3.4.1 Context Identifier Semantics

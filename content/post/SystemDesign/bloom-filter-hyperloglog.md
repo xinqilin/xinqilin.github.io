@@ -5,10 +5,12 @@ draft: false
 author: Bill.Lin
 description: "System Design 系列 Part 3-6：實測 Bloom filter 的誤判率與容量的關係、HyperLogLog 的估計誤差與合併，用它們擋下快取穿透、計算不重複訪客，並示範攻擊者如何利用公開雜湊灌水估計值"
 categories: ["SystemDesign"]
-tags: ["System Design", "Bloom Filter", "HyperLogLog", "Redis", "Guava", "Probabilistic Data Structures", "Security"]
+tags: ["System Design", "Bloom Filter", "HyperLogLog", "Redis", "Guava", "Probabilistic Data Structures", "Security", "Cache"]
 ---
 
 > **System Design 系列** Part 3-6｜上一篇：[檔案與物件儲存](/post/systemdesign/object-storage/)｜下一篇：[全文搜尋與倒排索引](/post/systemdesign/full-text-search/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 3-3 B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)、[Part 2-3 Cache 深入](/post/systemdesign/caching/)、[Part 1-2 Latency、Throughput 與 p99](/post/systemdesign/latency-throughput/)。
 
 ## 情境與問題
 

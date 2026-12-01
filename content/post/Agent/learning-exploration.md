@@ -288,6 +288,8 @@ Part 3 結束時，事故助手已經能分流告警、平行查詢、審查結�
 
 ## 參考資料
 
+> Spring AI 文件的連結指向最新版與 GitHub 的 main 分支，之後的版本可能改動，本篇內容以 2.1 版為準。
+
 - Noah Shinn et al., "Reflexion: Language Agents with Verbal Reinforcement Learning", arXiv:2303.11366：<https://arxiv.org/abs/2303.11366>
 - Andrew Zhao et al., "ExpeL: LLM Agents Are Experiential Learners", arXiv:2308.10144：<https://arxiv.org/abs/2308.10144>
 - Guanzhi Wang et al., "Voyager: An Open-Ended Embodied Agent with Large Language Models", arXiv:2305.16291：<https://arxiv.org/abs/2305.16291>

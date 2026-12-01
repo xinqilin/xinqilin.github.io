@@ -9,6 +9,8 @@ tags: ["System Design", "Load Balancing", "Nginx", "Health Check", "P2C", "Sprin
 ---
 
 > **System Design 系列** Part 2-2｜上一篇：[垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)｜下一篇：[Cache 深入](/post/systemdesign/caching/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 1-1 一個 HTTP Request 的旅程](/post/systemdesign/request-lifecycle/)。
 
 ## 情境與問題
 

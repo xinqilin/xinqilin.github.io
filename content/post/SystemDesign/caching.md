@@ -9,6 +9,8 @@ tags: ["System Design", "Cache", "Redis", "Caffeine", "Spring Cache", "Cache Sta
 ---
 
 > **System Design 系列** Part 2-3｜上一篇：[Load Balancing 深入](/post/systemdesign/load-balancing/)｜下一篇：[CDN 與 HTTP 快取](/post/systemdesign/cdn/)｜[系列地圖](/post/systemdesign/system-design-thinking/#系列地圖)
+>
+> 建議先讀：[Part 2-1 垂直擴展、水平擴展與無狀態服務](/post/systemdesign/scaling-stateless/)。
 
 ## 情境與問題
 
@@ -369,7 +371,7 @@ maxmemory-policy allkeys-lfu
 
 ### 2. Spring Cache + Redis
 
-以 Spring Boot 3.x、Spring Data Redis 3.2 以上為例：
+以 Spring Boot 3.x、Spring Data Redis 3.2 以上為例（系列其他篇以 Spring Boot 4.1 為準，Boot 4 不同的地方在文中標出）：
 
 ```java
 @Configuration

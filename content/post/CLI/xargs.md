@@ -3,7 +3,7 @@ title: "xargs — 把輸入轉成參數與平行執行"
 author: Bill.Lin
 date: 2022-11-02T23:05:25+08:00
 draft: false
-tags: ["Linux", "Xargs", "Command Line", "Parallel Processing", "Pipe", "Shell", "Unix"]
+tags: ["Linux", "Xargs", "CLI", "Parallel Processing", "Pipe", "Shell", "Unix"]
 description: "xargs 把標準輸入轉成命令參數，解決參數過長的限制。本文說明分組、分隔符、替換字串與 -P 平行執行等選項，搭配 find、grep 的組合用法、安全注意事項與除錯技巧。"
 categories: ["CLI"]
 aliases:
@@ -603,7 +603,7 @@ done
 ### 3. 網路優化
 
 ```bash
-# 連接池
+# 連線池
 cat servers.txt | xargs -n 1 -P 10 -I{} ssh -o ControlMaster=auto -o ControlPath=/tmp/ssh-%r@%h:%p {} "command"
 
 # 重試機制

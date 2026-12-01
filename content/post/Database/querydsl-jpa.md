@@ -1,5 +1,5 @@
 ---
-title: "QueryDSL 完整實戰指南：類型安全的動態查詢解決方案"
+title: "QueryDSL 搭配 JPA：Q 類別產生、BooleanBuilder 動態查詢與 Projections"
 author: Bill.Lin
 date: 2021-08-08T13:07:45+08:00
 draft: false
@@ -29,7 +29,7 @@ QueryDSL 是一個強大的 Java 查詢框架，提供類型安全的 SQL 查詢
 
 - **類型安全**：編譯時檢查，避免執行期錯誤
 - **IDE 支援**：完整的自動完成和重構功能
-- **統一 API**：支援 JPA、SQL、MongoDB 等多種數據源
+- **統一 API**：支援 JPA、SQL、MongoDB 等多種資料來源
 - **動態查詢**：靈活的條件組合和查詢建構
 - **效能優化**：生成高效的 SQL 查詢
 
@@ -37,8 +37,8 @@ QueryDSL 是一個強大的 Java 查詢框架，提供類型安全的 SQL 查詢
 
 1. **JPA/Hibernate**：最常用的 ORM 整合
 2. **Spring Data JPA**：與 Spring 生態完美整合
-3. **SQL 數據庫**：MySQL、PostgreSQL、Oracle 等
-4. **NoSQL 數據庫**：MongoDB、Lucene 等
+3. **SQL 資料庫**：MySQL、PostgreSQL、Oracle 等
+4. **NoSQL 資料庫**：MongoDB、Lucene 等
 
 ## 環境配置與設定
 

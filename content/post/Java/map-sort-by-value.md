@@ -1,10 +1,10 @@
 ---
-title: "Java Map 按 Value 排序：完整實作與效能優化指南"
+title: "Java Map 按 Value 排序：Collections.sort、Stream、TreeMap 等四種寫法比較"
 author: Bill.Lin
 date: 2021-03-28T15:10:59+08:00
 draft: false
 tags: ["Java", "Map", "Sorting", "Collections", "Stream API", "Performance", "Lambda", "TreeMap", "LinkedHashMap", "Comparator"]
-description: "深入解析 Java Map 按 Value 排序的多種實作方法，包含 Stream API、Collections.sort、TreeMap 等方式，並提供效能分析與最佳實踐"
+description: "Java Map 按 Value 排序的四種寫法：Collections.sort 搭配 Map.Entry、Stream API、TreeMap 與 Key List 排序，以及多欄位排序與效能比較"
 categories: ["Java"]
 aliases:
   - /post/Backend/Map-sort-by-value/
@@ -18,7 +18,7 @@ aliases:
 
 ### 核心概念
 
-- **Map 排序特性**：Map 接口本身不提供排序功能
+- **Map 排序特性**：Map 介面本身不提供排序功能
 - **排序策略**：通過轉換為 List 或使用 Stream API 實現
 - **排序穩定性**：保持相等元素的相對順序
 - **效能考量**：時間複雜度和空間複雜度的權衡
@@ -26,7 +26,7 @@ aliases:
 ### 常見應用場景
 
 1. **統計排名**：字頻統計、用戶評分排序
-2. **資料分析**：銷售數據排序、效能指標排名
+2. **資料分析**：銷售資料排序、效能指標排名
 3. **快取管理**：LRU 快取的熱點資料排序
 4. **搜尋結果**：相關性得分排序
 
@@ -221,7 +221,7 @@ public static <K, V extends Comparable<V>> Map<K, V> sortByValueUsingTreeMap(Map
         reversedMap.put(entry.getValue(), entry.getKey());
     }
     
-    // 重新構建原始格式的 Map
+    // 重新建構原始格式的 Map
     Map<K, V> sortedMap = new LinkedHashMap<>();
     for (Map.Entry<V, K> entry : reversedMap.entrySet()) {
         sortedMap.put(entry.getValue(), entry.getKey());
