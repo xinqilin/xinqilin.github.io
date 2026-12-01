@@ -1,0 +1,19 @@
+---
+// Redirect page for an old URL: meta refresh plus canonical, kept out of search engines.
+interface Props {
+  /** Site-relative path of the page that replaces this URL. */
+  to: string;
+}
+const target = new URL(Astro.props.to, Astro.site).href;
+---
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <title>{target}</title>
+    <link rel="canonical" href={target} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+  </head>
+  <body><a href={target}>{target}</a></body>
+</html>

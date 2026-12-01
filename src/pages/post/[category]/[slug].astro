@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Comments from '../../../components/Comments.astro';
 import {
-  categoryOf, formatDate, getPosts, postPath, readingMinutes, sectionPath, sidebarFor, tagPath, type Post,
+  categoryLabel, categoryOf, formatDate, getPosts, postPath, readingMinutes, sectionPath, sidebarFor, tagPath, type Post,
 } from '../../../lib/site';
 
 export async function getStaticPaths() {
@@ -25,6 +25,7 @@ const at = flat ? -1 : side.order.indexOf(post);
 const prev = at > 0 ? side.order[at - 1] : undefined;
 const next = at >= 0 && at < side.order.length - 1 ? side.order[at + 1] : undefined;
 const hasMermaid = (post.body ?? '').includes('```mermaid');
+const category = await categoryLabel(categoryOf(post));
 ---
 <Base title={post.data.title} description={post.data.description} type="article" nav="posts" mermaid={hasMermaid}>
   <main class="doc">
@@ -40,7 +41,7 @@ const hasMermaid = (post.body ?? '').includes('```mermaid');
             {side.groups.map((g) => (
               <li>
                 <details class="side-part" open={g.open}>
-                  <summary><span>{g.label}</span><b>{g.posts.length}</b></summary>
+                  <summary><span>{g.label}</span> <b>{g.posts.length} 篇</b></summary>
                   <ol class="side-list">
                     {g.posts.map((p) => <li><a href={postPath(p)} aria-current={p === post ? 'page' : undefined}>{p.data.title}</a></li>)}
                   </ol>
@@ -55,7 +56,7 @@ const hasMermaid = (post.body ?? '').includes('```mermaid');
     <article class="article">
       <header class="article-head">
         <div class="kicker">
-          <a class="pill" href={sectionPath(categoryOf(post))}>{categoryOf(post)}</a>
+          <a class="pill" href={sectionPath(categoryOf(post))}>{category}</a>
           {!flat && current && <span>{current.label}</span>}
         </div>
         <h1>{post.data.title}</h1>

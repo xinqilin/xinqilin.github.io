@@ -35,15 +35,64 @@ export async function getPosts(): Promise<Post[]> {
     if (categoryOf(p).toLowerCase() !== dir) {
       throw new Error(`${p.id}: categories ["${categoryOf(p)}"] does not match directory "${dir}"`);
     }
+    for (const t of p.data.tags) {
+      if (mergedInto.has(t)) throw new Error(`${p.id}: tag "${t}" was merged into "${mergedInto.get(t)}"`);
+    }
   }
   cache = posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return cache;
 }
 
 export const categoryOf = (p: Post) => p.data.categories[0];
+
+let labels: Map<string, string> | undefined;
+/** Display name of a category: the title of its _index.md (e.g. "System Design"); the directory name is only for URLs. */
+export async function categoryLabel(category: string) {
+  labels ??= new Map((await getCollection('section')).map((s) => [s.id, s.data.title]));
+  return labels.get(category.toLowerCase()) ?? category;
+}
 export const postPath = (p: Post) => `/post/${p.id}/`;
 export const categoryPath = (category: string) => `/categories/${category.toLowerCase()}/`;
 export const sectionPath = (category: string) => `/post/${category.toLowerCase()}/`;
+
+/**
+ * Synonym tags merged into one spelling. Posts must use the key (the build fails on an old spelling);
+ * each old spelling keeps its URL, /tags/<old>/ and its feed, as a redirect to the merged tag.
+ */
+export const MERGED_TAGS: Record<string, string[]> = {
+  'Algorithm': ['Algorithms'],
+  'Union-Find': ['Union Find', 'UnionFind', 'DisjointSet'],
+  'DesignPattern': ['Design Patterns'],
+  'Spring Boot': ['SpringBoot', 'Spring-Boot'],
+  'File Transfer': ['FileTransfer'],
+  'Cache': ['Caching'],
+  'Graph': ['Graph Theory'],
+  'Recursion': ['遞歸'],
+  'CLI': ['Command Line'],
+  'Container': ['Containerization'],
+  'Regex': ['Regular Expression'],
+  'UML': ['Unified Modeling Language'],
+  'SOLID': ['SOLID Principles'],
+  'CQRS': ['Command Query Responsibility Segregation'],
+  'DDD': ['Domain-Driven Design'],
+  'Outbox': ['Outbox Pattern'],
+  'Event-Driven': ['Event-Driven Architecture'],
+  'Dynamic Programming': ['DP'],
+  'Dependency Injection': ['DI'],
+  'A2A': ['Agent2Agent'],
+  'MCP': ['Model Context Protocol'],
+  'REST': ['REST API'],
+  'Distributed Systems': ['分散式系統'],
+  'Microservices': ['微服務'],
+  'Idempotency': ['Idempotency-Key'],
+  'Software Architecture': ['架構設計'],
+  'Distributed ID': ['ID生成'],
+};
+const mergedInto = new Map(Object.entries(MERGED_TAGS).flatMap(([tag, olds]) => olds.map((o) => [o, tag])));
+
+/** Old tag slug -> merged tag, for every old spelling whose URL differs from the merged tag's. */
+export const tagRedirects = () =>
+  new Map([...mergedInto].map(([old, tag]) => [tagSlug(old), tag]).filter(([slug, tag]) => slug !== tagSlug(tag)));
 
 /** Same rule as Hugo's urlize, verified against all 433 existing tags. */
 export const tagSlug = (tag: string) =>
@@ -79,6 +128,10 @@ export function readingMinutes(body = '') {
   const words = (body.match(/[A-Za-z]+/g) ?? []).length;
   return Math.max(1, Math.round(cjk / 400 + words / 200));
 }
+
+/** H2 and H3 texts outside code blocks, for the search index. */
+export const headingsOf = (body = '') =>
+  [...body.replace(/^```[\s\S]*?^```$/gm, '').matchAll(/^#{2,3} (.+)$/gm)].map((m) => plainText(m[1]));
 
 /** Rough plain text for the search index. */
 export function plainText(body = '') {
@@ -154,7 +207,8 @@ export async function sidebarFor(post: Post): Promise<{ title: string; groups: S
   }
   // Newest first, the same order as the category page.
   const same = (await getPosts()).filter((p) => categoryOf(p) === categoryOf(post));
-  return { title: categoryOf(post), groups: [{ label: categoryOf(post), posts: same, open: true }], order: same };
+  const label = await categoryLabel(categoryOf(post));
+  return { title: label, groups: [{ label, posts: same, open: true }], order: same };
 }
 
 /** href for a path whose segments may contain characters such as '#' or '+'. */

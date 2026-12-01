@@ -1,10 +1,13 @@
 ---
 import ListPage from '../../../components/ListPage.astro';
-import { getPosts, groupByTag, type Post } from '../../../lib/site';
+import Redirect from '../../../components/Redirect.astro';
+import { getPosts, groupByTag, tagPath, tagRedirects, type Post } from '../../../lib/site';
 
 export async function getStaticPaths() {
-  return [...groupByTag(await getPosts())].map(([slug, t]) => ({ params: { tag: slug }, props: { name: t.name, posts: t.posts } }));
+  const tags = [...groupByTag(await getPosts())].map(([slug, t]) => ({ params: { tag: slug }, props: { name: t.name, posts: t.posts } }));
+  const redirects = [...tagRedirects()].map(([slug, tag]) => ({ params: { tag: slug }, props: { redirect: tagPath(tag) } }));
+  return [...tags, ...redirects];
 }
-const { name, posts } = Astro.props as { name: string; posts: Post[] };
+const { name, posts, redirect } = Astro.props as { name: string; posts: Post[]; redirect?: string };
 ---
-<ListPage title={name} kicker="Tag" description={`${posts.length} 篇文章`} posts={posts} />
+{redirect ? <Redirect to={redirect} /> : <ListPage title={name} kicker="標籤" description={`${posts.length} 篇文章`} posts={posts} />}
