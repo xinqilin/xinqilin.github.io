@@ -87,7 +87,7 @@ note IMG: 每年 4.4 TB → 物件儲存＋CDN [ok]
 
 - 記憶體比 SSD 快 100–1,000 倍，這是 cache 存在的理由
 - 同機房網路來回比讀記憶體慢數千倍。一個請求裡如果有 N+1 問題，連續呼叫 Redis 100 次，光網路就要 20–100 ms
-- 跨洲 RTT 是同機房的數百倍，[上一篇](/post/systemdesign/request-lifecycle/)已經看過它的影響
+- 跨洲 RTT 是同機房的數百倍，[Part 1-1](/post/systemdesign/request-lifecycle/)已經看過它的影響
 
 ### 3. 估算公式
 

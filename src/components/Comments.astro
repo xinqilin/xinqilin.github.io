@@ -1,8 +1,16 @@
 ---
 // Giscus (GitHub Discussions). mapping=pathname, so URLs must stay identical to keep old threads.
+// A translation shares the thread of its Chinese post: giscus's pathname term is the path without the leading slash.
+import { HTML_LANG, UI, type Lang } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+  /** Path of the Chinese post whose thread an English post shows. */
+  threadOf?: string;
+}
+const { lang, threadOf } = Astro.props;
 ---
-<section class="comments" aria-label="留言">
-  <h2>留言</h2>
+<section class="comments" aria-label={UI[lang].comments}>
+  <h2>{UI[lang].comments}</h2>
   <script
     is:inline
     src="https://giscus.app/client.js"
@@ -10,13 +18,14 @@
     data-repo-id="MDEwOlJlcG9zaXRvcnkzODA3NTYzNzk="
     data-category="Announcements"
     data-category-id="DIC_kwDOFrHhm84CtLOY"
-    data-mapping="pathname"
+    data-mapping={threadOf ? 'specific' : 'pathname'}
+    data-term={threadOf?.slice(1)}
     data-strict="0"
     data-reactions-enabled="1"
     data-emit-metadata="0"
     data-input-position="bottom"
     data-theme="light"
-    data-lang="zh-TW"
+    data-lang={HTML_LANG[lang]}
     data-loading="lazy"
     crossorigin="anonymous"
     async></script>

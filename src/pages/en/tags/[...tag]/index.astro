@@ -1,0 +1,11 @@
+---
+import ListPage from '../../../../components/ListPage.astro';
+import { getPosts, groupByTag, tagPath, type Post } from '../../../../lib/site';
+import { UI } from '../../../../lib/i18n';
+
+export async function getStaticPaths() {
+  return [...groupByTag(await getPosts('en'))].map(([slug, t]) => ({ params: { tag: slug }, props: { name: t.name, posts: t.posts } }));
+}
+const { name, posts } = Astro.props as { name: string; posts: Post[] };
+---
+<ListPage title={name} kicker={UI.en.tag} description={UI.en.tagPosts(posts.length)} posts={posts} lang="en" alternate={tagPath(name)} />

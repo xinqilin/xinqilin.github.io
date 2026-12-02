@@ -1,0 +1,10 @@
+---
+import SectionPage from '../../../../components/SectionPage.astro';
+import { getSections } from '../../../../lib/site';
+
+export async function getStaticPaths() {
+  return (await getSections('en')).filter((s) => s.posts.length > 0).map((s) => ({ params: { category: s.id }, props: s }));
+}
+const section = Astro.props as Awaited<ReturnType<typeof getSections>>[number];
+---
+<SectionPage section={section} nav="posts" lang="en" />

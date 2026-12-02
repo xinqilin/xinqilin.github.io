@@ -2,13 +2,15 @@
 // Left-hand profile card shared by the home page and /about/.
 import Avatar from './Avatar.astro';
 import { totalYears } from '../lib/career';
+import { prefix, UI, type Lang } from '../lib/i18n';
 
 interface Props {
   aboutLink?: boolean;
+  lang: Lang;
 }
-const { aboutLink = false } = Astro.props;
+const { aboutLink = false, lang } = Astro.props;
 ---
-<section class="profile" aria-label="個人資料">
+<section class="profile" aria-label={UI[lang].profile}>
   <div class="profile-head">
     <Avatar size={104} />
     <div>
@@ -36,6 +38,6 @@ const { aboutLink = false } = Astro.props;
     <a href="https://github.com/xinqilin" rel="noopener">GitHub</a>
     <a href="https://www.linkedin.com/in/bill-lin-developer/" rel="noopener">LinkedIn</a>
     <a href="mailto:zzx123bill@gmail.com">Email</a>
-    {aboutLink && <a class="more" href="/about/">關於我 &rarr;</a>}
+    {aboutLink && <a class="more" href={`${prefix(lang)}/about/`}>{UI[lang].aboutMe} &rarr;</a>}
   </div>
 </section>

@@ -1,0 +1,131 @@
+---
+// Article page, shared by /post/<category>/<slug>/ and its translation under /en/.
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Comments from './Comments.astro';
+import {
+  categoryLabel, categoryOf, counterpart, formatDate, isStale, langOf, postPath, readingMinutes, sectionPath, sidebarFor, tagPath, type Post,
+} from '../lib/site';
+import { englishLabels, UI } from '../lib/i18n';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const lang = langOf(post);
+const t = UI[lang];
+// A translation is served from its stored HTML so the labels the Markdown plugins wrote can be swapped for English ones.
+const rendered = post.collection === 'post' ? await render(post) : undefined;
+const Content = rendered?.Content;
+if (!rendered && post.rendered?.metadata?.imagePaths?.length) throw new Error(`en/${post.id}: relative image paths are not supported`);
+const html = rendered ? '' : englishLabels(post.rendered?.html ?? '');
+const headings = rendered?.headings ?? post.rendered?.metadata?.headings ?? [];
+const toc = headings.filter((h) => h.depth === 2);
+const side = await sidebarFor(post);
+const flat = side.groups.length === 1;
+const current = side.groups.find((g) => g.open);
+// Only a series has a reading order; a category's posts are listed by date, so no prev/next there.
+const at = flat ? -1 : side.order.indexOf(post);
+const prev = at > 0 ? side.order[at - 1] : undefined;
+const next = at >= 0 && at < side.order.length - 1 ? side.order[at + 1] : undefined;
+const hasMermaid = (post.body ?? '').includes('```mermaid');
+const category = await categoryLabel(categoryOf(post), lang);
+const other = await counterpart(post);
+const stale = await isStale(post);
+---
+<Base title={post.data.title} description={post.data.description} type="article" nav="posts" mermaid={hasMermaid} lang={lang} alternate={other && postPath(other)}>
+  <main class="doc">
+    <nav class="doc-side" aria-label={side.title}>
+      <p class="side-title">{side.title}</p>
+      {
+        flat ? (
+          <ol class="side-list side-flat">
+            {side.order.map((p) => <li><a href={postPath(p)} aria-current={p === post ? 'page' : undefined}>{p.data.title}</a></li>)}
+          </ol>
+        ) : (
+          <ol>
+            {side.groups.map((g) => (
+              <li>
+                <details class="side-part" open={g.open}>
+                  <summary><span>{g.label}</span> <b>{t.posts(g.posts.length)}</b></summary>
+                  <ol class="side-list">
+                    {g.posts.map((p) => <li><a href={postPath(p)} aria-current={p === post ? 'page' : undefined}>{p.data.title}</a></li>)}
+                  </ol>
+                </details>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </nav>
+
+    <article class="article">
+      <header class="article-head">
+        <div class="kicker">
+          <a class="pill" href={sectionPath(categoryOf(post), lang)}>{category}</a>
+          {!flat && current && <span>{current.label}</span>}
+        </div>
+        <h1>{post.data.title}</h1>
+        <div class="meta">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          {post.data.author && <span>{post.data.author}</span>}
+          <span>{t.reading(readingMinutes(post.body))}</span>
+        </div>
+        <div class="tags">{post.data.tags.map((tag) => <a href={tagPath(tag, lang)}>{tag}</a>)}</div>
+      </header>
+
+      {
+        stale && other && (
+          <p class="stale-note">
+            The Chinese original has been revised since this translation was written, so parts of it may be out of date.
+            <a href={postPath(other)} hreflang="zh-TW">Read the Chinese version</a>.
+          </p>
+        )
+      }
+
+      <div class="doc-inline">
+        {
+          current && (
+            <details class="inline-side">
+              <summary>{flat ? t.sideFlat(side.title, current.posts.length) : t.sideSeries(side.title, current.label, current.posts.indexOf(post) + 1, current.posts.length)}</summary>
+              <ol>
+                {current.posts.map((p) => <li><a href={postPath(p)} aria-current={p === post ? 'page' : undefined}>{p.data.title}</a></li>)}
+              </ol>
+            </details>
+          )
+        }
+        {
+          toc.length > 0 && (
+            <details class="inline-toc">
+              <summary>{t.toc}</summary>
+              <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+            </details>
+          )
+        }
+      </div>
+
+      <div class="prose">{Content ? <Content /> : <Fragment set:html={html} />}</div>
+
+      {
+        (prev || next) && (
+          <nav class="post-nav" aria-label={t.prevNext}>
+            {prev && <a class="prev" href={postPath(prev)}><small>{t.prev}</small><span>{prev.data.title}</span></a>}
+            {next && <a class="next" href={postPath(next)}><small>{t.next}</small><span>{next.data.title}</span></a>}
+          </nav>
+        )
+      }
+      {post.data.comments && <Comments lang={lang} threadOf={lang === 'en' && other ? postPath(other) : undefined} />}
+    </article>
+
+    <aside class="doc-toc" aria-label={t.toc}>
+      {
+        toc.length > 0 && (
+          <>
+            <p class="side-title">{t.toc}</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`} data-id={h.slug}>{h.text}</a></li>)}</ol>
+          </>
+        )
+      }
+    </aside>
+  </main>
+</Base>

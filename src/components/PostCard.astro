@@ -1,10 +1,10 @@
 ---
-import { categoryLabel, categoryOf, formatDate, postPath, type Post } from '../lib/site';
+import { categoryLabel, categoryOf, formatDate, langOf, postPath, type Post } from '../lib/site';
 interface Props {
   post: Post;
 }
 const { post } = Astro.props;
-const category = await categoryLabel(categoryOf(post));
+const category = await categoryLabel(categoryOf(post), langOf(post));
 ---
 <a class="card" href={postPath(post)}>
   <h3>{post.data.title}</h3>

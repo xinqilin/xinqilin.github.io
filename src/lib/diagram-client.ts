@@ -3,8 +3,11 @@
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Time spent on a step while playing: long enough to read its narration. */
-const dwell = (text: string) => Math.min(Math.max(text.length * 130, 2500), 9000);
+const en = document.documentElement.lang === 'en';
+const PLAY = en ? 'Play' : '播放';
+const PAUSE = en ? 'Pause' : '暫停';
+/** Time spent on a step while playing: long enough to read its narration. English runs about 2.5 letters per Chinese character. */
+const dwell = (text: string) => Math.min(Math.max(text.length * (en ? 50 : 130), 2500), 9000);
 
 function setup(fig: HTMLElement) {
   const steps = [...fig.querySelectorAll<SVGGElement>('.dg-step')];
@@ -55,7 +58,7 @@ function setup(fig: HTMLElement) {
   function stop() {
     window.clearTimeout(timer);
     timer = undefined;
-    playBtn!.textContent = '播放';
+    playBtn!.textContent = PLAY;
   }
 
   function tick() {
@@ -68,7 +71,7 @@ function setup(fig: HTMLElement) {
 
   function play() {
     if (timer !== undefined) return stop();
-    playBtn!.textContent = '暫停';
+    playBtn!.textContent = PAUSE;
     if (cur === last) show(0, true);
     tick();
   }

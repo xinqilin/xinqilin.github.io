@@ -32,6 +32,32 @@ const section = defineCollection({
   schema: z.object({ title: z.string(), description: z.string().optional() }),
 });
 
+// content/en/post/<Category>/<slug>.md: English translation of the Chinese post with the same id.
+// Date, category, tags and comments come from the Chinese post.
+const postEn = defineCollection({
+  loader: glob({
+    base: './content/en/post',
+    pattern: '*/[a-z0-9]*.md',
+    generateId: ({ entry }) => entry.replace(/\.md$/, '').toLowerCase(),
+  }),
+  schema: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    /** Chinese file this was translated from: `shasum -a 256 content/post/<Category>/<slug>.md | cut -c1-12`. */
+    sourceHash: z.string().regex(/^[0-9a-f]{12}$/),
+  }),
+});
+
+// content/en/post/<Category>/_index.md -> id "<category>"
+const sectionEn = defineCollection({
+  loader: glob({
+    base: './content/en/post',
+    pattern: '*/_index.md',
+    generateId: ({ entry }) => entry.split('/')[0].toLowerCase(),
+  }),
+  schema: z.object({ title: z.string(), description: z.string().optional() }),
+});
+
 // content/about.md -> "about", content/posts/_index.md -> "posts"
 const page = defineCollection({
   loader: glob({
@@ -42,4 +68,4 @@ const page = defineCollection({
   schema: z.object({ title: z.string(), description: z.string().optional() }),
 });
 
-export const collections = { post, section, page };
+export const collections = { post, section, page, postEn, sectionEn };

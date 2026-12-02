@@ -1,29 +1,47 @@
 ---
+import { HTML_LANG, prefix, UI, type Lang } from '../lib/i18n';
 import type { Nav } from '../lib/site';
 interface Props {
   nav?: Nav;
+  lang: Lang;
+  /** Path of this page in the other language. */
+  alternate?: string;
 }
-const { nav } = Astro.props;
+const { nav, lang, alternate } = Astro.props;
+const t = UI[lang];
+const home = `${prefix(lang)}/`;
 const links = [
-  { id: 'home', href: '/', label: '首頁' },
-  { id: 'me', href: '/about/', label: '關於我' },
-  { id: 'posts', href: '/posts/', label: '文章' },
-  { id: 'categories', href: '/categories/', label: '分類' },
+  { id: 'home', href: home, label: t.nav.home },
+  { id: 'me', href: `${prefix(lang)}/about/`, label: t.nav.me },
+  { id: 'posts', href: `${prefix(lang)}/posts/`, label: t.nav.posts },
+  { id: 'categories', href: `${prefix(lang)}/categories/`, label: t.nav.categories },
 ];
+const LANG_NAMES: [Lang, string][] = [['zh', '中文'], ['en', 'EN']];
 ---
 <header class="site-header">
   <div class="site-header-inner">
-    <a class="brand" href="/"><img src="/images/Bill-coding.svg" alt="" width="34" height="34" /><span>Bill.Lin's Notes</span></a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟選單">
+    <a class="brand" href={home}><img src="/images/Bill-coding.svg" alt="" width="34" height="34" /><span>Bill.Lin's Notes</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label={t.openMenu}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
     </button>
-    <nav class="nav" id="site-nav" aria-label="網站導覽">
+    <nav class="nav" id="site-nav" aria-label={t.siteNav}>
       {links.map((l) => <a href={l.href} aria-current={nav === l.id ? 'page' : undefined}>{l.label}</a>)}
+      <div class="lang-switch" role="group" aria-label={t.language}>
+        {
+          LANG_NAMES.map(([l, name]) =>
+            l === lang
+              ? <span lang={HTML_LANG[l]} aria-current="true">{name}</span>
+              : alternate
+                ? <a href={alternate} hreflang={HTML_LANG[l]} lang={HTML_LANG[l]}>{name}</a>
+                : <span class="is-off" lang={HTML_LANG[l]} title={t.switchMissing}>{name}</span>,
+          )
+        }
+      </div>
       <div class="search" id="search-container">
-        <a href="#" id="search-trigger" aria-label="搜尋">
+        <a href="#" id="search-trigger" aria-label={t.search}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
         </a>
-        <input type="search" id="search-input" placeholder="搜尋文章..." aria-label="搜尋文章" />
+        <input type="search" id="search-input" placeholder={`${t.searchPosts}...`} aria-label={t.searchPosts} />
         <div id="search-results-container"></div>
       </div>
     </nav>

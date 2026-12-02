@@ -1,0 +1,10 @@
+---
+title: "System Design"
+description: "The System Design series starts from the journey of a request and capacity estimates, then works up through caching, sharding, replication, consensus, message queues, reliability, and full design problems. The reading order is in the series map in Part 0."
+---
+
+Prerequisites: you have built a web API with Spring Boot and used MySQL; you do not need to know Redis or message queues yet. The series has 51 posts of about 11 to 28 minutes each. The series map and the full reading guide are in [Part 0 How to Think About System Design](/en/post/systemdesign/system-design-thinking/).
+
+Beginner path: Part 0 → Part 1 → Part 2 → the first four posts of Part 3 (up to 3-4 Transactions and Isolation Levels) → 6-2 Timeouts and Retries and 6-3 Circuit Breakers → any problem from Part 9, of which 9-1 URL Shortener is the easiest start. When you read a single post, first read the posts in its "Read first" line at the top; a post without that line has no particular prerequisite.
+
+On-call path (if you are on call or run production systems): [6-1 Redundancy and Failover](/en/post/systemdesign/redundancy-failover-dr/) → [6-2 Timeouts and Retries](/en/post/systemdesign/timeout-retry-backoff/) → [6-3 Circuit Breakers](/en/post/systemdesign/circuit-breaker-bulkhead/) → [6-4 Rate Limiting](/en/post/systemdesign/rate-limiting/) → [6-5 Observability](/en/post/systemdesign/observability/), then [HikariCP connection pool tuning](/post/database/hikaricp-tuning/) in the Database category. To have an LLM agent help with on-call, continue with [5-1 Exception Handling and Recovery](/post/agent/exception-recovery/) and [6-2 Designing an On-Call Incident Assistant](/post/agent/oncall-assistant-design/) from the Agent series. More on-call posts are under the [On-call tag](/en/tags/on-call/).

@@ -1,4 +1,4 @@
-// Search over /index.json (category pages first, then posts newest first).
+// Search over /index.json, or /en/index.json on English pages (category pages first, then posts newest first).
 // Every word of the query has to match somewhere, directly or through a synonym. Field weights: title 8,
 // tags 4, headings 3, description 2, body 1 (up to 2 when the word repeats). An earlier hit in the title
 // scores a little higher, and a query of several words scores extra where they appear together.
@@ -222,13 +222,27 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchTrigger = document.getElementById('search-trigger');
     const resultsContainer = document.getElementById('search-results-container');
     const SHOWN = 10;
+    // English pages (<html lang="en">) search the English index.
+    const TEXT = document.documentElement.lang === 'en' ? {
+        index: '/en/index.json',
+        none: (q) => `No posts found for "${q}". Try other keywords, or browse the <a href="/en/categories/">categories</a>.`,
+        partial: (missing) => (missing.length ? `Nothing on the site matches "${missing.join('", "')}". ` : '')
+            + 'No post matches every keyword; these posts match some of them.',
+        more: (n) => `Show all ${n} results`,
+    } : {
+        index: '/index.json',
+        none: (q) => `找不到「${q}」相關的文章。試試其他關鍵字，或到<a href="/categories/">分類</a>瀏覽。`,
+        partial: (missing) => (missing.length ? `全站找不到「${missing.join('、')}」，` : '')
+            + '沒有文章同時符合所有關鍵字，以下是符合部分關鍵字的結果。',
+        more: (n) => `顯示全部 ${n} 筆`,
+    };
 
     let searchData = null;
 
     async function loadSearchData() {
         if (!searchData) {
             try {
-                const response = await fetch('/index.json');
+                const response = await fetch(TEXT.index);
                 searchData = await response.json();
             } catch (error) {
                 console.error('Error loading search data:', error);
@@ -247,20 +261,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function displayResults(results, query, limit) {
         if (results.length === 0) {
-            resultsContainer.innerHTML = `<p class="search-note">找不到「${escapeHtml(query.trim())}」相關的文章。試試其他關鍵字，或到<a href="/categories/">分類</a>瀏覽。</p>`;
+            resultsContainer.innerHTML = `<p class="search-note">${TEXT.none(escapeHtml(query.trim()))}</p>`;
             resultsContainer.style.display = 'block';
             return;
         }
 
-        const missing = (results.missing || []).length ? `全站找不到「${escapeHtml(results.missing.join('、'))}」，` : '';
-        const note = results.partial ? `<p class="search-note">${missing}沒有文章同時符合所有關鍵字，以下是符合部分關鍵字的結果。</p>` : '';
+        const note = results.partial ? `<p class="search-note">${TEXT.partial((results.missing || []).map(escapeHtml))}</p>` : '';
         const html = note + results.slice(0, limit).map(item => `
             <a href="${item.permalink}" class="search-result-link">
                 <div class="search-result-title">${escapeHtml(item.title)}</div>
                 <p class="search-result-summary">${searchSnippet(item, query)}</p>
             </a>
         `).join('');
-        const more = results.length > limit ? `<button type="button" class="search-more">顯示全部 ${results.length} 筆</button>` : '';
+        const more = results.length > limit ? `<button type="button" class="search-more">${TEXT.more(results.length)}</button>` : '';
 
         resultsContainer.innerHTML = html + more;
         resultsContainer.style.display = 'block';

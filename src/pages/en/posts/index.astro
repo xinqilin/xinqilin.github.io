@@ -1,0 +1,8 @@
+---
+import ListPage from '../../../components/ListPage.astro';
+import { getPosts } from '../../../lib/site';
+import { UI } from '../../../lib/i18n';
+
+const posts = await getPosts('en');
+---
+<ListPage title={UI.en.allPosts} description={UI.en.newestFirst(posts.length)} posts={posts} nav="posts" lang="en" alternate="/posts/" />

@@ -3,7 +3,7 @@ import { encodePath, formatDate, getPosts, postPath } from '../lib/site';
 import { pagePaths } from '../lib/routes';
 
 export const GET: APIRoute = async ({ site }) => {
-  const lastmod = new Map((await getPosts()).map((p) => [postPath(p), formatDate(p.data.date)]));
+  const lastmod = new Map([...(await getPosts()), ...(await getPosts('en'))].map((p) => [postPath(p), formatDate(p.data.date)]));
   const urls = (await pagePaths())
     .map((path) => {
       const date = lastmod.get(path);

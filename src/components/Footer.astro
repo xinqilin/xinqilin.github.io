@@ -1,13 +1,18 @@
 ---
 import { SITE } from '../lib/site';
+import { prefix, UI, type Lang } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
 ---
 <footer class="site-footer">
   <div class="site-footer-inner">
     <p>&copy; {new Date().getFullYear()} {SITE.author} · Content licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license noopener">CC BY-NC-SA 4.0</a></p>
-    <nav aria-label="社群連結">
+    <nav aria-label={UI[lang].social}>
       <a href="https://github.com/xinqilin" rel="noopener">GitHub</a>
       <a href="https://www.linkedin.com/in/bill-lin-developer/" rel="noopener">LinkedIn</a>
-      <a href="/index.xml">RSS</a>
+      <a href={`${prefix(lang)}/index.xml`}>RSS</a>
     </nav>
   </div>
 </footer>

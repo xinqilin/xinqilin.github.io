@@ -4,4 +4,4 @@ import { getPosts } from '../../lib/site';
 
 const posts = await getPosts();
 ---
-<ListPage title="全部文章" description={`${posts.length} 篇文章，依日期由新到舊`} posts={posts} nav="posts" />
+<ListPage title="全部文章" description={`${posts.length} 篇文章，依日期由新到舊`} posts={posts} nav="posts" alternate="/en/posts/" />

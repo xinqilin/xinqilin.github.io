@@ -4,10 +4,14 @@ import Redirect from '../../../components/Redirect.astro';
 import { getPosts, groupByTag, tagPath, tagRedirects, type Post } from '../../../lib/site';
 
 export async function getStaticPaths() {
-  const tags = [...groupByTag(await getPosts())].map(([slug, t]) => ({ params: { tag: slug }, props: { name: t.name, posts: t.posts } }));
+  const en = groupByTag(await getPosts('en'));
+  const tags = [...groupByTag(await getPosts())].map(([slug, t]) => ({
+    params: { tag: slug },
+    props: { name: t.name, posts: t.posts, alternate: en.has(slug) ? tagPath(t.name, 'en') : undefined },
+  }));
   const redirects = [...tagRedirects()].map(([slug, tag]) => ({ params: { tag: slug }, props: { redirect: tagPath(tag) } }));
   return [...tags, ...redirects];
 }
-const { name, posts, redirect } = Astro.props as { name: string; posts: Post[]; redirect?: string };
+const { name, posts, redirect, alternate } = Astro.props as { name: string; posts: Post[]; redirect?: string; alternate?: string };
 ---
-{redirect ? <Redirect to={redirect} /> : <ListPage title={name} kicker="標籤" description={`${posts.length} 篇文章`} posts={posts} />}
+{redirect ? <Redirect to={redirect} /> : <ListPage title={name} kicker="標籤" description={`${posts.length} 篇文章`} posts={posts} alternate={alternate} />}

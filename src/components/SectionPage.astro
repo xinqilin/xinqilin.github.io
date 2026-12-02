@@ -3,24 +3,39 @@ import { render } from 'astro:content';
 import ListPage from './ListPage.astro';
 import PostCard from './PostCard.astro';
 import { getSections, getSeries, sectionPath, seriesOf, type Nav } from '../lib/site';
+import { UI, type Lang } from '../lib/i18n';
 
 interface Props {
   section: Awaited<ReturnType<typeof getSections>>[number];
   nav: Nav;
+  lang?: Lang;
 }
-const { section: { name, posts, section }, nav } = Astro.props;
+const { section: { name, posts, section }, nav, lang = 'zh' } = Astro.props;
+const t = UI[lang];
 const Body = section ? (await render(section)).Content : undefined;
 const series = seriesOf(name);
-const parts = series ? await getSeries(series) : [];
+const parts = series ? await getSeries(series, lang) : [];
 const inSeries = new Set(parts.flatMap((p) => p.posts));
 const rest = parts.length ? posts.filter((p) => !inSeries.has(p)) : posts;
+// Every English section has a Chinese one; a Chinese section has an English one once a post in it is translated.
+const otherLang = lang === 'en' ? 'zh' : 'en';
+const translated = lang === 'en' || (await getSections('en')).some((s) => s.id === name.toLowerCase() && s.posts.length > 0);
 ---
-<ListPage title={section?.data.title ?? name} description={section?.data.description} kicker={`${posts.length} 篇`} posts={rest} nav={nav} canonical={sectionPath(name)}>
+<ListPage
+  title={section?.data.title ?? name}
+  description={section?.data.description}
+  kicker={t.posts(posts.length)}
+  posts={rest}
+  nav={nav}
+  canonical={sectionPath(name, lang)}
+  lang={lang}
+  alternate={translated ? sectionPath(name, otherLang) : undefined}
+>
   {Body && <div class="prose"><Body /></div>}
   {
     parts.map((part) => (
       <section class="block">
-        <h2>{part.label} <small>{part.posts.length} 篇</small></h2>
+        <h2>{part.label} <small>{t.posts(part.posts.length)}</small></h2>
         <div class="cards">{part.posts.map((post) => <PostCard post={post} />)}</div>
       </section>
     ))

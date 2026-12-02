@@ -1,25 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
-import ListPage from '../../components/ListPage.astro';
-import { categoryLabel, getPosts, groupByCategory, sectionPath } from '../../lib/site';
-
-const sections = new Map((await getCollection('section')).map((s) => [s.id, s.data.description ?? '']));
-// Links go to /post/<category>/, the canonical URL; /categories/<category>/ stays for old links.
-const categories = await Promise.all(
-  [...groupByCategory(await getPosts())]
-    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-    .map(async ([name, list]) => ({ name, label: await categoryLabel(name), count: list.length })),
-);
+import CategoriesPage from '../../components/CategoriesPage.astro';
 ---
-<ListPage title="分類" description={`${categories.length} 個分類`} nav="categories">
-  <div class="tiles">
-    {
-      categories.map(({ name, label, count }) => (
-        <a class="tile" href={sectionPath(name)}>
-          <div class="tile-top"><b>{label}</b> <span>{count} 篇</span></div>
-          <p class="clamp">{sections.get(name.toLowerCase())}</p>
-        </a>
-      ))
-    }
-  </div>
-</ListPage>
+<CategoriesPage lang="zh" />

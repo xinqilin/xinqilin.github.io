@@ -1,0 +1,31 @@
+---
+// Category list, shared by /categories/ and /en/categories/.
+import ListPage from './ListPage.astro';
+import { categoryLabel, getPosts, getSections, groupByCategory, sectionPath } from '../lib/site';
+import { UI, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const sections = new Map((await getSections(lang)).map((s) => [s.id, s.section?.data.description ?? '']));
+// Links go to /post/<category>/, the canonical URL; /categories/<category>/ stays for old links.
+const categories = await Promise.all(
+  [...groupByCategory(await getPosts(lang))]
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .map(async ([name, list]) => ({ name, label: await categoryLabel(name, lang), count: list.length })),
+);
+---
+<ListPage title={t.categories} description={t.categoryCount(categories.length)} nav="categories" lang={lang} alternate={lang === 'en' ? '/categories/' : '/en/categories/'}>
+  <div class="tiles">
+    {
+      categories.map(({ name, label, count }) => (
+        <a class="tile" href={sectionPath(name, lang)}>
+          <div class="tile-top"><b>{label}</b> <span>{t.posts(count)}</span></div>
+          <p class="clamp">{sections.get(name.toLowerCase())}</p>
+        </a>
+      ))
+    }
+  </div>
+</ListPage>

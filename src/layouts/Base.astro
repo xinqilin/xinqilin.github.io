@@ -4,6 +4,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE, type Nav } from '../lib/site';
+import { HTML_LANG, prefix, UI, type Lang } from '../lib/i18n';
 
 interface Props {
   title?: string;
@@ -13,10 +14,17 @@ interface Props {
   mermaid?: boolean;
   /** Path of the preferred URL when the same page is served at more than one. */
   canonical?: string;
+  lang?: Lang;
+  /** Path of this page in the other language; without it the language switch is shown disabled. */
+  alternate?: string;
 }
-const { title, description = SITE.description, type = 'website', nav, mermaid = false } = Astro.props;
+const { title, type = 'website', nav, mermaid = false, lang = 'zh', alternate } = Astro.props;
+const description = Astro.props.description ?? UI[lang].siteDescription;
 const fullTitle = title ? `${title} - ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.props.canonical ?? Astro.url.pathname, Astro.site);
+const other = alternate ? new URL(alternate, Astro.site) : undefined;
+const versions = other && (lang === 'en' ? { zh: other, en: canonical } : { zh: canonical, en: other });
+const feed = `${prefix(lang)}/index.xml`;
 
 // Pinned to the same major version the Hugo site used, so existing diagrams render the same.
 const MERMAID_JS = `
@@ -33,27 +41,36 @@ await mermaid.run({ querySelector: 'pre.mermaid' });
 `;
 ---
 <!doctype html>
-<html lang="zh-TW">
+<html lang={HTML_LANG[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {
+      versions && (
+        <>
+          <link rel="alternate" hreflang={HTML_LANG.zh} href={versions.zh} />
+          <link rel="alternate" hreflang={HTML_LANG.en} href={versions.en} />
+          <link rel="alternate" hreflang="x-default" href={versions.zh} />
+        </>
+      )
+    }
     <meta property="og:title" content={title ?? SITE.title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
     <link rel="icon" type="image/svg+xml" href="/images/Bill-coding.svg" />
     <link rel="icon" type="image/x-icon" href="/images/Bill-coding.ico" />
-    <link rel="alternate" type="application/rss+xml" href="/index.xml" title={SITE.title} />
+    <link rel="alternate" type="application/rss+xml" href={feed} title={SITE.title} />
     <Font cssVariable="--font-plex-sans" />
     <Font cssVariable="--font-plex-mono" />
   </head>
   <body>
-    <Header nav={nav} />
+    <Header nav={nav} lang={lang} alternate={alternate} />
     <slot />
-    <Footer />
+    <Footer lang={lang} />
     <script is:inline src="/js/search.js" defer></script>
     <script>
       import { initDiagrams } from '../lib/diagram-client';
@@ -67,16 +84,19 @@ await mermaid.run({ querySelector: 'pre.mermaid' });
         menuBtn.setAttribute('aria-expanded', String(open));
       });
 
+      const copyText = document.documentElement.lang === 'en'
+        ? { idle: 'Copy', done: 'Copied', failed: 'Copy failed' }
+        : { idle: '複製', done: '已複製', failed: '複製失敗' };
       document.querySelectorAll<HTMLButtonElement>('.code-copy').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const code = btn.closest('.code')?.querySelector('pre')?.innerText ?? '';
           try {
             await navigator.clipboard.writeText(code);
-            btn.textContent = '已複製';
+            btn.textContent = copyText.done;
           } catch {
-            btn.textContent = '複製失敗';
+            btn.textContent = copyText.failed;
           }
-          setTimeout(() => (btn.textContent = '複製'), 1600);
+          setTimeout(() => (btn.textContent = copyText.idle), 1600);
         });
       });
 

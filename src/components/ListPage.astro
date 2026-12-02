@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PostCard from './PostCard.astro';
 import type { Nav, Post } from '../lib/site';
+import type { Lang } from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -10,10 +11,12 @@ interface Props {
   posts?: Post[];
   nav?: Nav;
   canonical?: string;
+  lang?: Lang;
+  alternate?: string;
 }
-const { title, description, kicker, posts = [], nav, canonical } = Astro.props;
+const { title, description, kicker, posts = [], nav, canonical, lang = 'zh', alternate } = Astro.props;
 ---
-<Base title={title} description={description} nav={nav} canonical={canonical}>
+<Base title={title} description={description} nav={nav} canonical={canonical} lang={lang} alternate={alternate}>
   <main class="page">
     <header class="page-head">
       {kicker && <div class="kicker">{kicker}</div>}
