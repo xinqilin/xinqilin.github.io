@@ -279,7 +279,7 @@ Part 4 到這裡結束：網路與時鐘不可靠，所以需要多數決；多�
 - Diego Ongaro、John Ousterhout，[In Search of an Understandable Consensus Algorithm](https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro)，USENIX ATC 2014
 - Maurice Herlihy，[Wait-Free Synchronization](https://dl.acm.org/doi/10.1145/114005.102808)，ACM TOPLAS，1991
 - etcd 文件：[FAQ（叢集大小）](https://etcd.io/docs/v3.5/faq/)、[System limits](https://etcd.io/docs/v3.5/dev-guide/limit/)、[Configuration（--pre-vote）](https://etcd.io/docs/v3.5/op-guide/configuration/)、[API guarantees](https://etcd.io/docs/v3.5/learning/api_guarantees/)
-- Apache ZooKeeper，[Programmer's Guide](https://zookeeper.apache.org/doc/r3.9.3/zookeeperProgrammers.html)、[Internals](https://zookeeper.apache.org/doc/r3.9.3/zookeeperInternals.html)
+- Apache ZooKeeper，[Programmer's Guide](https://zookeeper.apache.org/doc/r3.9.3/zookeeperProgrammers.html)、[Internals](https://zookeeper.apache.org/doc/r3.9.3/zookeeperInternals.html)、[Zab 1.0](https://cwiki.apache.org/confluence/display/ZOOKEEPER/Zab1.0)
 - Confluent，[Topic configurations（unclean.leader.election.enable）](https://docs.confluent.io/platform/current/installation/configuration/topic-configs.html)
 - Kubernetes，[Operating etcd clusters for Kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/)
 - [Patroni documentation](https://patroni.readthedocs.io/en/latest/)
