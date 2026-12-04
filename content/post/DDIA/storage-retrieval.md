@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Storage Engine", "LSM-Tree", "Columnar Storage", "PostgreSQL"]
 ---
 
-> **DDIA 系列** Part 1-1｜上一篇：[資料系統的取捨](/post/ddia/data-system-tradeoffs/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 1-1｜上一篇：[資料系統的取捨](/post/ddia/data-system-tradeoffs/)｜下一篇：[資料模型與查詢](/post/ddia/data-models/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[Part 0 資料系統的取捨](/post/ddia/data-system-tradeoffs/)。B-tree 與 LSM 的放大計算見 System Design 系列的 [B-Tree vs LSM-Tree](/post/systemdesign/btree-vs-lsm/)，這篇只講到能比較兩者為止。
 
@@ -328,7 +328,7 @@ HNSW 是近似搜尋，索引掃描只會走出 `ef_search` 個候選（預設 4
 
 </details>
 
-儲存格式的問題解決了，平台組很快遇到下一個問題：包裹會在轉運中心之間轉送、退回、改派，用幾張關聯表描述這些路線越來越彆扭。下一篇（1-2 資料模型與查詢）談關聯、文件、圖與事件這幾種資料模型。
+儲存格式的問題解決了。第二年，配送範圍擴到全台，包裹開始在轉運中心之間轉送、改派，資料的形狀從一張張的表變成一張路網。下一篇：[資料模型與查詢](/post/ddia/data-models/)。
 
 ## 參考資料
 
