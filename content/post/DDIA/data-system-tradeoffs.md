@@ -30,7 +30,7 @@ tags: ["DDIA", "System Design", "Data Systems", "Latency", "Scalability"]
 |---|---|---|
 | 0 地圖 | 取捨與非功能需求 | 本篇 |
 | 1 單機 | 一台機器上的資料 | [1-1 儲存與檢索](/post/ddia/storage-retrieval/)、[1-2 資料模型與查詢](/post/ddia/data-models/)、[1-3 編碼與演化](/post/ddia/encoding-evolution/) |
-| 2 多台 | 同一份資料放在很多台 | [2-1 複製](/post/ddia/replication/)、2-2 分片 |
+| 2 多台 | 同一份資料放在很多台 | [2-1 複製](/post/ddia/replication/)、[2-2 分片](/post/ddia/sharding/) |
 | 3 併發 | 同時有很多人改資料 | 3-1 交易與隔離等級、3-2 分散式交易 |
 | 4 分散式 | 網路、時鐘與共識 | 4-1 不可靠的網路與時鐘、4-2 線性一致性與邏輯時鐘、4-3 共識 |
 | 5 衍生資料 | 從記錄系統算出其他系統 | 5-1 批次處理、5-2 串流處理與 CDC、5-3 資料整合與拆開資料庫 |

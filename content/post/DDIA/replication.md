@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Replication", "Failover", "Quorum", "PostgreSQL"]
 ---
 
-> **DDIA 系列** Part 2-1｜上一篇：[編碼與演化](/post/ddia/encoding-evolution/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 2-1｜上一篇：[編碼與演化](/post/ddia/encoding-evolution/)｜下一篇：[分片](/post/ddia/sharding/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[1-1 儲存與檢索](/post/ddia/storage-retrieval/)（WAL）。讀寫分離與 replication lag 的 Java 實作見 System Design 系列的 [Replication Lag](/post/systemdesign/replication-lag/)；RPO、RTO 與故障轉移的步驟見 [備援與故障轉移](/post/systemdesign/redundancy-failover-dr/)；quorum 的跨機房實測見 [CAP 與 PACELC](/post/systemdesign/cap-pacelc/)。
 
@@ -315,7 +315,7 @@ DynamoDB 的 global tables 預設是多區域最終一致，同一個項目的�
 
 </details>
 
-故障切換的問題解決了，但第三年的量又翻了一倍：掃描事件表有幾十億列，凌晨分揀時一台主資料庫的寫入已經接近上限，再加副本也沒用，因為副本只能分擔讀取。下一篇（2-2 分片）談怎麼把資料拆到很多台機器上。
+故障切換的問題解決了，但第三年的量又翻了一倍：掃描事件表有幾十億列，凌晨分揀時一台主資料庫的寫入已經接近上限，再加副本也沒用，因為副本只能分擔讀取。下一篇：[分片](/post/ddia/sharding/)，談怎麼把資料拆到很多台機器上。
 
 ## 參考資料
 
