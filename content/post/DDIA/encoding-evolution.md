@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Schema Evolution", "Protocol Buffers", "Avro", "JSON"]
 ---
 
-> **DDIA 系列** Part 1-3｜上一篇：[資料模型與查詢](/post/ddia/data-models/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 1-3｜上一篇：[資料模型與查詢](/post/ddia/data-models/)｜下一篇：[複製](/post/ddia/replication/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[1-2 資料模型與查詢](/post/ddia/data-models/)。Protobuf 與 API 版本的實作見 System Design 系列的 [REST、gRPC 與 GraphQL](/post/systemdesign/rest-grpc-graphql/)；schema registry 的相容性檢查見 [大規模測試](/post/systemdesign/testing-at-scale/)；資料表的 expand–contract 見 [CI/CD 與部署](/post/systemdesign/cicd-deployment/)。
 
@@ -356,7 +356,7 @@ activities.refund(refundId);
 
 </details>
 
-格式能演化之後，下一個問題來自硬體：主資料庫的機器在一個週日凌晨當機，一主一備的備援機接手了，但最後幾秒的掃描不見了。Part 2 進入多台機器，下一篇（2-1 複製）從這次故障切換說起。
+格式能演化之後，下一個問題來自硬體：主資料庫的機器在一個週日凌晨當機，一主一備的備援機接手了，但最後幾秒的掃描不見了。Part 2 進入多台機器，下一篇：[複製](/post/ddia/replication/)，從這次故障切換說起。
 
 ## 參考資料
 
