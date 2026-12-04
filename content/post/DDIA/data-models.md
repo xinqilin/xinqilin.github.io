@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Data Modeling", "Graph Database", "Event Sourcing", "PostgreSQL"]
 ---
 
-> **DDIA 系列** Part 1-2｜上一篇：[儲存與檢索](/post/ddia/storage-retrieval/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 1-2｜上一篇：[儲存與檢索](/post/ddia/storage-retrieval/)｜下一篇：[編碼與演化](/post/ddia/encoding-evolution/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[1-1 儲存與檢索](/post/ddia/storage-retrieval/)。各種資料庫怎麼選見 System Design 系列的 [SQL vs NoSQL](/post/systemdesign/sql-vs-nosql/)；CQRS 與 Event Sourcing 的 Spring 實作見 [CQRS](/post/architecture/cqrs/)。
 
@@ -297,7 +297,7 @@ GraphQL 讓用戶端決定回應的形狀，但每一層巢狀的欄位，背後
 
 </details>
 
-資料模型定下來之後，下一個問題來自司機 App：新版 App 送出的掃描事件多了兩個欄位，但總有一部分司機還沒更新，新舊格式會同時存在好幾週。下一篇（1-3 編碼與演化）談資料比程式活得久這件事。
+資料模型定下來之後，下一個問題來自司機 App：新版 App 送出的掃描事件多了兩個欄位，但總有一部分司機還沒更新，新舊格式會同時存在好幾週。下一篇：[編碼與演化](/post/ddia/encoding-evolution/)，談資料比程式活得久這件事。
 
 ## 參考資料
 
