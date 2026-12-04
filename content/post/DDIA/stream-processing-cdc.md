@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Stream Processing", "CDC", "Kafka", "Event Time"]
 ---
 
-> **DDIA 系列** Part 5-2｜上一篇：[批次處理](/post/ddia/batch-processing/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 5-2｜上一篇：[批次處理](/post/ddia/batch-processing/)｜下一篇：[資料整合與拆開資料庫](/post/ddia/data-integration-unbundling/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[2-1 複製](/post/ddia/replication/)（複製日誌）、[4-1 不可靠的網路與時鐘](/post/ddia/unreliable-networks-clocks/)。佇列與 Kafka 的 Java 實作見 System Design 系列的 [Message Queue](/post/systemdesign/message-queue/) 與 [Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)。
 
@@ -317,7 +317,7 @@ Kafka Streams 的 exactly-once 保證的是 Kafka 內部「讀取、處理、寫
 
 </details>
 
-到這裡，物流平台的資料流向已經很清楚：主資料庫是唯一的記錄系統，搜尋、ClickHouse、快取、告警、帳單都是從它的日誌或封存推導出來的。這些零件怎麼看成一個整體？端到端的正確性要靠誰保證？還有，這些資料系統對它影響到的人負有什麼責任？下一篇（5-3 資料整合與拆開資料庫）是 Part 5 的最後一篇。
+到這裡，物流平台的資料流向已經很清楚：主資料庫是唯一的記錄系統，搜尋、ClickHouse、快取、告警、帳單都是從它的日誌或封存推導出來的。這些零件怎麼看成一個整體？端到端的正確性要靠誰保證？還有，這些資料系統對它影響到的人負有什麼責任？下一篇：[資料整合與拆開資料庫](/post/ddia/data-integration-unbundling/)，是 Part 5 的最後一篇。
 
 ## 參考資料
 
