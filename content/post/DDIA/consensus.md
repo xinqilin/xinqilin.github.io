@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Consensus", "Raft", "etcd", "ZooKeeper"]
 ---
 
-> **DDIA 系列** Part 4-3｜上一篇：[線性一致性與邏輯時鐘](/post/ddia/linearizability-logical-clocks/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 4-3｜上一篇：[線性一致性與邏輯時鐘](/post/ddia/linearizability-logical-clocks/)｜下一篇：[批次處理](/post/ddia/batch-processing/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[4-2 線性一致性與邏輯時鐘](/post/ddia/linearizability-logical-clocks/)、[3-2 分散式交易](/post/ddia/distributed-transactions/)。Raft 的選舉、log 複製、安全性與用 etcd 做 leader election 的實作，見 System Design 系列的 [共識與 Raft](/post/systemdesign/consensus-raft/)。
 
@@ -270,7 +270,7 @@ FLP 說的是：在完全不能用時間的非同步模型裡，沒有確定性�
 
 </details>
 
-Part 4 到這裡結束：網路與時鐘不可靠，所以需要多數決；多數決做成共識，就能有線性一致的鎖、唯一性與全序的日誌。共享日誌這個想法還會再出現：如果整個系統的資料變更都是一份全序的日誌，搜尋索引、快取、報表都可以從它推導出來。Part 5 從最簡單的推導方式開始，下一篇（5-1 批次處理）談每晚重算的報表與索引。
+Part 4 到這裡結束：網路與時鐘不可靠，所以需要多數決；多數決做成共識，就能有線性一致的鎖、唯一性與全序的日誌。共享日誌這個想法還會再出現：如果整個系統的資料變更都是一份全序的日誌，搜尋索引、快取、報表都可以從它推導出來。Part 5 從最簡單的推導方式開始，下一篇：[批次處理](/post/ddia/batch-processing/)，談每晚重算的報表與索引。
 
 ## 參考資料
 
