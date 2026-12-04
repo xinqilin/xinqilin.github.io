@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Transaction", "Isolation Level", "MVCC", "PostgreSQL"]
 ---
 
-> **DDIA 系列** Part 3-1｜上一篇：[分片](/post/ddia/sharding/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 3-1｜上一篇：[分片](/post/ddia/sharding/)｜下一篇：[分散式交易](/post/ddia/distributed-transactions/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[1-1 儲存與檢索](/post/ddia/storage-retrieval/)（WAL 與 B-tree）。各資料庫隔離等級的實測、條件式 `UPDATE`、樂觀鎖與 Spring 的交易邊界見 System Design 系列的 [交易與隔離等級](/post/systemdesign/transaction-isolation/)。
 
@@ -292,7 +292,7 @@ MySQL 的 REPEATABLE READ 不偵測 lost update：兩個交易都從快照讀到
 **互相轉帳**
 
 - 同一個分片內的轉帳：兩個帳戶的更新依帳戶 ID 由小到大進行，避免 A 轉 B、B 轉 A 同時發生時死結
-- 不同分片的轉帳：一個本地交易做不到，要用 3-2 的做法
+- 不同分片的轉帳：一個本地交易做不到，要用 [3-2](/post/ddia/distributed-transactions/) 的做法
 
 **條件改變時**
 
@@ -301,7 +301,7 @@ MySQL 的 REPEATABLE READ 不偵測 lost update：兩個交易都從快照讀到
 
 </details>
 
-一個分片之內的規則守住了，但有些規則天生跨分片：一位司機一晚最多 40 件包裹，而他手上的包裹依包裹 ID 散在四個分片。下一篇（3-2 分散式交易）談跨節點的原子提交，以及它為什麼這麼難。
+一個分片之內的規則守住了，但有些規則天生跨分片：一位司機一晚最多 40 件包裹，而他手上的包裹依包裹 ID 散在四個分片。下一篇：[分散式交易](/post/ddia/distributed-transactions/)，談跨節點的原子提交，以及它為什麼這麼難。
 
 ## 參考資料
 
