@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Batch Processing", "MapReduce", "Spark", "Data Pipeline"]
 ---
 
-> **DDIA 系列** Part 5-1｜上一篇：[共識](/post/ddia/consensus/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 5-1｜上一篇：[共識](/post/ddia/consensus/)｜下一篇：[串流處理與 CDC](/post/ddia/stream-processing-cdc/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[1-1 儲存與檢索](/post/ddia/storage-retrieval/)（列式儲存與物件儲存）、[2-2 分片](/post/ddia/sharding/)（熱點）。Spring Batch 的分塊處理、可重啟與冪等的實作，見 System Design 系列的 [Batch 與 Stream](/post/systemdesign/batch-vs-stream/)。
 
@@ -327,7 +327,7 @@ GROUP BY 是同樣的機制：依分組的 key shuffle，同一組落在同一�
 
 </details>
 
-帳單可以等一個月，但「包裹在轉運中心停留超過 6 小時」要馬上告警；1-3、2-1 一直提到的搜尋同步服務，其實也是一個永遠不會結束的處理。下一篇（5-2 串流處理與 CDC）把批次的輸入換成沒有邊界的事件流。
+帳單可以等一個月，但「包裹在轉運中心停留超過 6 小時」要馬上告警；1-3、2-1 一直提到的搜尋同步服務，其實也是一個永遠不會結束的處理。下一篇：[串流處理與 CDC](/post/ddia/stream-processing-cdc/)，把批次的輸入換成沒有邊界的事件流。
 
 ## 參考資料
 
