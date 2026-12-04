@@ -26,6 +26,7 @@ export interface Series {
 export const SERIES: Series[] = [
   { category: 'SystemDesign', mapId: 'systemdesign/system-design-thinking', title: { zh: 'System Design 系列', en: 'System Design series' } },
   { category: 'Agent', mapId: 'agent/what-is-an-agent', title: { zh: 'Agent 系列', en: 'Agent series' } },
+  { category: 'DDIA', mapId: 'ddia/data-system-tradeoffs', title: { zh: 'DDIA 系列', en: 'DDIA series' } },
 ];
 
 export const seriesOf = (category: string) => SERIES.find((s) => s.category === category);
