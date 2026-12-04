@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Data Integration", "End-to-End", "Data Ethics", "Auditing"]
 ---
 
-> **DDIA 系列** Part 5-3｜上一篇：[串流處理與 CDC](/post/ddia/stream-processing-cdc/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 5-3｜上一篇：[串流處理與 CDC](/post/ddia/stream-processing-cdc/)｜下一篇：[實戰：共享機車](/post/ddia/scooter-sharing-design/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[3-2 分散式交易](/post/ddia/distributed-transactions/)、[5-2 串流處理與 CDC](/post/ddia/stream-processing-cdc/)。冪等鍵的 Java 實作見 System Design 系列的 [冪等性](/post/systemdesign/idempotency-key/)；快取與具體化視圖的取捨見 [Cache 深入](/post/systemdesign/caching/)。
 
@@ -327,7 +327,7 @@ note APP: 在源頭產生 ID [ok]
 
 </details>
 
-Part 5 到這裡結束，原理的部分也全部走完了：一台機器上的儲存與編碼、多台機器的複製與分片、併發與交易、網路與時鐘的不可靠、共識，最後是把這些組合起來的資料流。Part 6 換一個方式複習：拿一個新的領域，從需求開始完整設計一次。下一篇（6-1 共享機車）先從共享機車開始。
+Part 5 到這裡結束，原理的部分也全部走完了：一台機器上的儲存與編碼、多台機器的複製與分片、併發與交易、網路與時鐘的不可靠、共識，最後是把這些組合起來的資料流。Part 6 換一個方式複習：拿一個新的領域，從需求開始完整設計一次。下一篇：[實戰：共享機車](/post/ddia/scooter-sharing-design/)，先從共享機車開始。
 
 ## 參考資料
 
