@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Linearizability", "Logical Clock", "Consistency", "CAP"]
 ---
 
-> **DDIA 系列** Part 4-2｜上一篇：[不可靠的網路與時鐘](/post/ddia/unreliable-networks-clocks/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 4-2｜上一篇：[不可靠的網路與時鐘](/post/ddia/unreliable-networks-clocks/)｜下一篇：[共識](/post/ddia/consensus/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[2-1 複製](/post/ddia/replication/)、[4-1 不可靠的網路與時鐘](/post/ddia/unreliable-networks-clocks/)。CAP、PACELC 與 quorum 的實測見 System Design 系列的 [CAP 與 PACELC](/post/systemdesign/cap-pacelc/)；Snowflake、UUIDv7 與號段模式見 [分散式 ID](/post/systemdesign/distributed-id/)。
 
@@ -274,7 +274,7 @@ Snowflake 的 ID 以產生它的伺服器的時鐘為開頭，兩個事件由不
 
 </details>
 
-Lamport 時間戳給了順序，卻無法在當下確定「不會再有更早的事件」。etcd 怎麼做到線性一致的寫入？它的租約編號為什麼只增不減？下一篇（4-3 共識）談多個節點怎麼對一件事達成一致，以及為什麼它和全序的日誌、比較並設定、原子提交其實是同一個問題。
+Lamport 時間戳給了順序，卻無法在當下確定「不會再有更早的事件」。etcd 怎麼做到線性一致的寫入？它的租約編號為什麼只增不減？下一篇：[共識](/post/ddia/consensus/)，談多個節點怎麼對一件事達成一致，以及為什麼它和全序的日誌、比較並設定、原子提交其實是同一個問題。
 
 ## 參考資料
 
