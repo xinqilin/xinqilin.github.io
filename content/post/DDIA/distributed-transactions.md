@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Distributed Transaction", "Two-Phase Commit", "XA", "Saga"]
 ---
 
-> **DDIA 系列** Part 3-2｜上一篇：[交易與隔離等級](/post/ddia/transactions-isolation/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 3-2｜上一篇：[交易與隔離等級](/post/ddia/transactions-isolation/)｜下一篇：[不可靠的網路與時鐘](/post/ddia/unreliable-networks-clocks/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[3-1 交易與隔離等級](/post/ddia/transactions-isolation/)、[2-2 分片](/post/ddia/sharding/)。Saga、Outbox 與補償的 Java 實作見 System Design 系列的 [Saga 與 Outbox](/post/systemdesign/saga-outbox/)；Kafka 的 exactly-once 見 [Pub/Sub 與投遞語意](/post/systemdesign/pubsub-delivery-semantics/)。
 
@@ -268,7 +268,7 @@ XA 做得到，但協調者故障時兩個帳戶的列都被鎖住，而熱門�
 
 </details>
 
-這些設計都依賴逾時：協調者多久沒回應算故障、預留多久算過期、金流多久沒回覆要重查。但逾時只能用猜的。某天晚上，司機分片和派件服務之間的網路時好時壞，派件服務判定分片故障，分片其實還活著，而且還在接受寫入。Part 4 進入分散式系統的現實，下一篇（4-1 不可靠的網路與時鐘）從這件事說起。
+這些設計都依賴逾時：協調者多久沒回應算故障、預留多久算過期、金流多久沒回覆要重查。但逾時只能用猜的。某天晚上，司機分片和派件服務之間的網路時好時壞，派件服務判定分片故障，分片其實還活著，而且還在接受寫入。Part 4 進入分散式系統的現實，下一篇：[不可靠的網路與時鐘](/post/ddia/unreliable-networks-clocks/)，從這件事說起。
 
 ## 參考資料
 
