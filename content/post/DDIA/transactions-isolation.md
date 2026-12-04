@@ -301,7 +301,7 @@ MySQL 的 REPEATABLE READ 不偵測 lost update：兩個交易都從快照讀到
 
 </details>
 
-一個分片之內的規則守住了，但有些規則天生跨分片：一位司機一晚最多 40 件包裹，而他手上的包裹依包裹 ID 散在四個分片。下一篇：[分散式交易](/post/ddia/distributed-transactions/)，談跨節點的原子提交，以及它為什麼這麼難。
+一個分片之內的規則守住了，但有些規則天生跨分片：一位司機一晚最多 40 件包裹，而這位司機手上的包裹依包裹 ID 散在四個分片。下一篇：[分散式交易](/post/ddia/distributed-transactions/)，談跨節點的原子提交，以及它為什麼這麼難。
 
 ## 參考資料
 

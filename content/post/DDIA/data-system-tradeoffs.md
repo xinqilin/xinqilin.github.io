@@ -34,7 +34,7 @@ tags: ["DDIA", "System Design", "Data Systems", "Latency", "Scalability"]
 | 3 併發 | 同時有很多人改資料 | [3-1 交易與隔離等級](/post/ddia/transactions-isolation/)、[3-2 分散式交易](/post/ddia/distributed-transactions/) |
 | 4 分散式 | 網路、時鐘與共識 | [4-1 不可靠的網路與時鐘](/post/ddia/unreliable-networks-clocks/)、[4-2 線性一致性與邏輯時鐘](/post/ddia/linearizability-logical-clocks/)、[4-3 共識](/post/ddia/consensus/) |
 | 5 衍生資料 | 從記錄系統算出其他系統 | [5-1 批次處理](/post/ddia/batch-processing/)、[5-2 串流處理與 CDC](/post/ddia/stream-processing-cdc/)、[5-3 資料整合與拆開資料庫](/post/ddia/data-integration-unbundling/) |
-| 6 實戰 | 換一個領域從頭設計 | [6-1 共享機車](/post/ddia/scooter-sharing-design/)、6-2 電子錢包 |
+| 6 實戰 | 換一個領域從頭設計 | [6-1 共享機車](/post/ddia/scooter-sharing-design/)、[6-2 電子錢包](/post/ddia/e-wallet-design/) |
 
 幾個閱讀前要知道的約定：
 

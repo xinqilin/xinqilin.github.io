@@ -276,7 +276,7 @@ message Telemetry {
 
 ### 5. Schema registry 拒絕了新 schema（共享機車）
 
-騎乘事件用 Avro 送進 Kafka，registry 用預設的相容模式。工程師在騎乘事件加了一個必要的欄位 `promo_code`，註冊新 schema 時被拒絕。他想把相容模式改成 `NONE` 先上線。
+騎乘事件用 Avro 送進 Kafka，registry 用預設的相容模式。工程師在騎乘事件加了一個必要的欄位 `promo_code`，註冊新 schema 時被拒絕。工程師想把相容模式改成 `NONE` 先上線。
 
 <details>
 <summary>參考答案</summary>

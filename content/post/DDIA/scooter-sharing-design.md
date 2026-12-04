@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "System Design", "Case Study", "Sharding", "Saga"]
 ---
 
-> **DDIA 系列** Part 6-1｜上一篇：[資料整合與拆開資料庫](/post/ddia/data-integration-unbundling/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 6-1｜上一篇：[資料整合與拆開資料庫](/post/ddia/data-integration-unbundling/)｜下一篇：[實戰：電子錢包](/post/ddia/e-wallet-design/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 這一篇沒有新的原理，每個決定都標出它來自哪一篇。建議先讀過 Part 1 到 Part 5，或把這篇當成複習的索引。
 
@@ -277,7 +277,7 @@ note CELL: 每晚調度、每天對帳 [ok]
 
 </details>
 
-共享機車的大部分資料可以晚幾秒、可以事後補償。下一篇（6-2 電子錢包）用同樣的方式設計另一個極端：每一分錢都不能錯，而且監管機關會來查帳。
+共享機車的大部分資料可以晚幾秒、可以事後補償。下一篇：[實戰：電子錢包](/post/ddia/e-wallet-design/)，用同樣的方式設計另一個極端：每一分錢都不能錯，而且監管機關會來查帳。
 
 ## 參考資料
 
