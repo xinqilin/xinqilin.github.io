@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Sharding", "Partitioning", "Secondary Index", "Multitenancy"]
 ---
 
-> **DDIA 系列** Part 2-2｜上一篇：[複製](/post/ddia/replication/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 2-2｜上一篇：[複製](/post/ddia/replication/)｜下一篇：[交易與隔離等級](/post/ddia/transactions-isolation/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[2-1 複製](/post/ddia/replication/)。shard key 的選擇、重新分片的流程與 Java 路由實作見 System Design 系列的 [Sharding](/post/systemdesign/sharding/)；hash ring 與虛擬節點的實測見 [Consistent Hashing](/post/systemdesign/consistent-hashing/)。
 
@@ -290,7 +290,7 @@ B2B 的系統常常依租戶分片：每個租戶的資料在同一個分片，�
 
 </details>
 
-資料拆到很多台之後，下一個問題是並發：雙十一當晚，兩位客服同時把同一件包裹改派給不同的司機，兩個交易都成功了，包裹卻同時出現在兩位司機的清單上。Part 3 進入併發，下一篇（3-1 交易與隔離等級）從這件事說起。
+資料拆到很多台之後，下一個問題是並發：雙十一當晚，兩位客服同時把同一件包裹改派給不同的司機，兩個交易都成功了，包裹卻同時出現在兩位司機的清單上。Part 3 進入併發，下一篇：[交易與隔離等級](/post/ddia/transactions-isolation/)，從這件事說起。
 
 ## 參考資料
 
