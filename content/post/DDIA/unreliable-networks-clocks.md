@@ -8,7 +8,7 @@ categories: ["DDIA"]
 tags: ["DDIA", "Distributed Systems", "Clock", "Timeout", "Fencing Token"]
 ---
 
-> **DDIA 系列** Part 4-1｜上一篇：[分散式交易](/post/ddia/distributed-transactions/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
+> **DDIA 系列** Part 4-1｜上一篇：[分散式交易](/post/ddia/distributed-transactions/)｜下一篇：[線性一致性與邏輯時鐘](/post/ddia/linearizability-logical-clocks/)｜[系列地圖](/post/ddia/data-system-tradeoffs/#系列地圖)
 >
 > 建議先讀：[2-1 複製](/post/ddia/replication/)（故障切換與腦裂）。逾時、重試與 jitter 的 Java 實作見 System Design 系列的 [Timeout、Retry 與 Backoff](/post/systemdesign/timeout-retry-backoff/)；分散式鎖與 fencing token 的實作見 [分散式鎖](/post/systemdesign/distributed-lock/)。
 
@@ -311,7 +311,7 @@ LWW 依寫入者的時間戳記決定勝負。慢 5 秒的時鐘讓真正較晚�
 
 </details>
 
-這一篇的結論是：單一節點不能信任自己的判斷，要靠多數決。但「多數同意」本身要怎麼做到？租約的編號為什麼能只增不減？兩個客戶端同時要求同一個使用者名稱，誰先？下一篇（4-2 線性一致性與邏輯時鐘）從一個看似簡單的問題開始：「最新的值」到底是什麼意思。
+這一篇的結論是：單一節點不能信任自己的判斷，要靠多數決。但「多數同意」本身要怎麼做到？租約的編號為什麼能只增不減？兩個客戶端同時要求同一個使用者名稱，誰先？下一篇：[線性一致性與邏輯時鐘](/post/ddia/linearizability-logical-clocks/)，從一個看似簡單的問題開始：「最新的值」到底是什麼意思。
 
 ## 參考資料
 
