@@ -35,7 +35,7 @@ tags: ["AWS", "SAA-C03", "AWS Certification", "Availability Zone", "Well-Archite
 | 4 儲存 | 物件、區塊與檔案 | [4-1 S3](/post/aws/s3-storage/)、[4-2 區塊與檔案儲存](/post/aws/block-file-storage/) |
 | 5 資料庫 | 關聯式、NoSQL 與快取 | [5-1 關聯式資料庫](/post/aws/relational-databases/)、[5-2 DynamoDB 與快取](/post/aws/dynamodb-caching/) |
 | 6 解耦與資料 | 訊息、串流與分析 | [6-1 訊息與串流](/post/aws/messaging-streaming/)、[6-2 資料分析](/post/aws/data-analytics/) |
-| 7 維運 | 監控、復原與成本 | 7-1 監控與自動化、7-2 災難復原與遷移、7-3 成本優化 |
+| 7 維運 | 監控、復原與成本 | [7-1 監控與自動化](/post/aws/monitoring-automation/)、7-2 災難復原與遷移、7-3 成本優化 |
 | 8 總複習 | 綜合模擬 | 8-1 總複習 |
 
 ### 各篇涵蓋的服務
