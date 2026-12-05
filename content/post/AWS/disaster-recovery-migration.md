@@ -149,6 +149,7 @@ RPO 與 RTO 依序變小。考題常用的量級是：backup and restore 以小�
 | 簽收照片與簽收紀錄再加一條到大阪的 CRR（4-1 已有到備份帳號的複寫） | 大阪的查件頁要看得到照片 | 儲存與跨 Region 傳輸的費用 |
 | 其他資料用 AWS Backup：每天備份，自動複製到備份帳號，並在大阪保留一份；備份帳號的 vault 用 compliance 模式的 Vault Lock | 正式帳號被入侵也刪不掉備份 | 鎖定後不能縮短保留期間 |
 | 每一種要在大阪解密的資料，事先在大阪準備好 KMS key，複製時指定它 | 東京不能用的時候，就沒辦法再重新加密 | 多一組 key 要管理 |
+| 1-1 的 SCP 允許的 Region 加上大阪 | 原本只允許東京與台北，大阪什麼都建不起來；演練時是用臨時的例外才部署成功 | 多一個 Region 要納入 Config、GuardDuty 與預算的範圍 |
 | CloudFront 的來源改成 Route 53 failover 紀錄：主要指向東京的 ALB，次要指向大阪的 ALB | 切換不必改程式，也不必改 CloudFront | 健康檢查要檢查真正的服務，不只是首頁 |
 | 每季演練一次；AWS Backup restore testing 每週自動驗證還原 | 這次就是演練才發現問題 | 演練要花人力 |
 | 不用 multi-site active/active | 訂單寫入兩邊同時進行要處理衝突，成本也加倍 | RTO 不是零 |
