@@ -358,7 +358,7 @@ Security Hub 彙整 GuardDuty、Inspector、Macie 等服務的發現，並依 CI
 
 </details>
 
-身分、加密、防護都有了，接下來輪到流量本身走的路：服務該放在哪個子網路、怎麼連到網際網路、怎麼連到其他 VPC。下一篇：VPC（撰寫中）。
+身分、加密、防護都有了，接下來輪到流量本身走的路：服務該放在哪個子網路、怎麼連到網際網路、怎麼連到其他 VPC。下一篇：[VPC](/post/aws/vpc-networking/)。
 
 ## 參考資料
 
