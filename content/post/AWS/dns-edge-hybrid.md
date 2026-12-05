@@ -362,7 +362,7 @@ VPN 幾小時就能建好，滿足一週內連通；Direct Connect 提供長期�
 
 </details>
 
-網路的部分到此告一段落。接下來是跑在這些子網路裡的運算：EC2 怎麼買最省、Auto Scaling 怎麼擴、負載平衡器怎麼選。下一篇：EC2、Auto Scaling 與負載平衡（撰寫中）。
+網路的部分到此告一段落。接下來是跑在這些子網路裡的運算：EC2 怎麼買最省、Auto Scaling 怎麼擴、負載平衡器怎麼選。下一篇：[EC2、Auto Scaling 與負載平衡](/post/aws/ec2-autoscaling-elb/)。
 
 ## 參考資料
 
