@@ -261,19 +261,19 @@ NACL 無狀態。使用者從臨時 port 連到 443，伺服器的回應要送�
 公司有 20 個 VPC，分散在 6 個帳號，還有一條連回總部的 Site-to-Site VPN。所有 VPC 都要能和總部互通，部分 VPC 之間也要互通，網路團隊希望集中管理路由。應該用什麼？
 
 - A. 在每兩個需要互通的 VPC 之間建立 VPC Peering，每個 VPC 各自建 VPN
-- B. Transit Gateway，用 RAM 分享給其他帳號，VPC 與 VPN 都接上來，用 Transit Gateway 的路由表控制互通
-- C. 每個 VPC 都建立 PrivateLink endpoint service
+- B. 每個 VPC 都建立 PrivateLink endpoint service
+- C. Transit Gateway，用 RAM 分享給其他帳號，VPC 與 VPN 都接上來，用 Transit Gateway 的路由表控制互通
 - D. 把所有 VPC 合併成一個
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Transit Gateway 是中樞，VPC 與 VPN 都接到它，支援遞移路由，用路由表決定哪些 VPC 能互通，也能透過 RAM 跨帳號分享。
 
 - A：Peering 不能遞移，也不能借用對方的 VPN；20 個 VPC 的網狀連線難以管理
-- C：PrivateLink 開放的是單一服務，不是網路互通
+- B：PrivateLink 開放的是單一服務，不是網路互通
 - D：不實際，也破壞帳號隔離
 
 </details>
@@ -304,20 +304,20 @@ PrivateLink 只開放一個服務，客戶透過自己 VPC 裡的 interface endp
 公司透過 Direct Connect 連到 AWS。地端的應用程式要私密地存取 S3，不能經過網際網路。應該怎麼做？
 
 - A. 在 VPC 建立 S3 gateway endpoint，地端透過 Direct Connect 使用
-- B. 在 VPC 建立 S3 interface endpoint，地端透過 Direct Connect 連到 endpoint 的私有 IP
+- B. 開啟 S3 Transfer Acceleration
 - C. 在 VPC 建一台 proxy 伺服器，透過 NAT Gateway 存取 S3
-- D. 開啟 S3 Transfer Acceleration
+- D. 在 VPC 建立 S3 interface endpoint，地端透過 Direct Connect 連到 endpoint 的私有 IP
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Interface endpoint 在 VPC 裡有私有 IP，地端經過 Direct Connect 就能連到。
 
 - A：gateway endpoint 是透過 VPC 的路由表運作，地端無法使用
+- B：Transfer Acceleration 走網際網路與邊緣節點，不是私有連線
 - C：經過 NAT Gateway 就是走網際網路，還多了一台要維護的伺服器
-- D：Transfer Acceleration 走網際網路與邊緣節點，不是私有連線
 
 </details>
 
@@ -325,19 +325,19 @@ Interface endpoint 在 VPC 裡有私有 IP，地端經過 Direct Connect 就能�
 
 安全團隊發現某個 IP 段持續掃描公開子網路裡的 Web 伺服器，要立刻封鎖這個 IP 段，其他流量照常。應該怎麼做？
 
-- A. 在 Web 伺服器的 security group 加一條拒絕該 IP 段的規則
-- B. 在子網路的 NACL 加一條編號比允許規則小的拒絕規則
+- A. 在子網路的 NACL 加一條編號比允許規則小的拒絕規則
+- B. 在 Web 伺服器的 security group 加一條拒絕該 IP 段的規則
 - C. 把 Web 伺服器移到私有子網路
 - D. 開啟 GuardDuty
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 NACL 可以拒絕，從編號小的規則開始評估；拒絕規則的編號要比允許 HTTP/HTTPS 的規則小，才會先生效。
 
-- A：security group 只能允許，不能拒絕
+- B：security group 只能允許，不能拒絕
 - C：使用者也連不到了
 - D：GuardDuty 只偵測、不封鎖
 
@@ -347,22 +347,22 @@ NACL 可以拒絕，從編號小的規則開始評估；拒絕規則的編號要
 
 一批 EC2 在私有子網路，VPC 沒有 NAT Gateway 也沒有 Internet Gateway。維運人員要能登入這些執行個體，但安全政策禁止開放 SSH port 與使用 bastion host。應該做哪兩件事？（選兩個）
 
-- A. 給執行個體掛上有 Systems Manager 權限的 IAM role（instance profile）
-- B. 為 Systems Manager 建立 interface endpoint（例如 `ssm`、`ssmmessages`）
+- A. 在 security group 開放來自維運人員 IP 的 22 port
+- B. 給執行個體配置公開 IP
 - C. 為 Systems Manager 建立 gateway endpoint
-- D. 在 security group 開放來自維運人員 IP 的 22 port
-- E. 給執行個體配置公開 IP
+- D. 給執行個體掛上有 Systems Manager 權限的 IAM role（instance profile）
+- E. 為 Systems Manager 建立 interface endpoint（例如 `ssm`、`ssmmessages`）
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：D、E**
 
 Session Manager 不需要入站 port，但執行個體上的 SSM agent 要能連到 Systems Manager：要有 IAM 權限，也要有路可走。沒有 NAT 時，路就是 interface endpoint。
 
+- A：違反「不開放 SSH」的政策
+- B：沒有 Internet Gateway，公開 IP 也沒用，而且違反私有子網路的設計
 - C：gateway endpoint 只支援 S3 與 DynamoDB
-- D：違反「不開放 SSH」的政策
-- E：沒有 Internet Gateway，公開 IP 也沒用，而且違反私有子網路的設計
 
 </details>
 

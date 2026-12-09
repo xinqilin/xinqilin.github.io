@@ -1,7 +1,7 @@
 ---
 title: "DynamoDB and Caching: Partition Key Design, Capacity Modes, Indexes, Streams, DAX, ElastiCache, and Caching Strategies"
 description: "AWS SAA series Part 5-2: starting from a hot partition in the vehicle position table, this post covers DynamoDB partition key design, capacity modes, GSIs and LSIs, Streams and global tables, plus DAX, ElastiCache, and caching strategies."
-sourceHash: "9c2723bba254"
+sourceHash: "8be74ac7e2c2"
 ---
 
 > **AWS SAA series** Part 5-2 | Previous: [Relational Databases](/en/post/aws/relational-databases/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -18,7 +18,7 @@ actors: D Driver App | A Location API | T Location table | M Dispatch map
 note T: Partition key is today's date
   The designer wanted one Query to return every vehicle's track for a given day, so the date became the partition key and "vehicle ID#time" the sort key. Capacity mode is on-demand, on the assumption that limits are no concern.
 D -> A: Upload every 5 s
-  On Double 11, with the contracted fleet, there are 4,000 vehicles. At peak each uploads every 5 seconds, about 2 KB per record. That is 800 writes per second for the whole table, far below the initial limit of 4,000 writes per second for a new on-demand table.
+  On Double 11 (the November 11 online shopping festival), with the contracted fleet, there are 4,000 vehicles. At peak each uploads every 5 seconds, about 2 KB per record. That is 800 writes per second for the whole table, far below the initial limit of 4,000 writes per second for a new on-demand table.
 A -> T: All to 2026-11-11 [danger]
 note T: 1,000 WCU/s per partition [danger]
   But every write lands on one partition key, and a partition accepts at most 1,000 write units per second. 800 writes per second at 2 units each is 1,600.
@@ -229,19 +229,19 @@ On-demand bills per request and handles traffic changes automatically, with no c
 A live DynamoDB table has `orderId` as its partition key. You now need to query all orders for a given customer by `customerId`, and the table cannot go down. What should you do?
 
 - A. Add an LSI with `customerId` as the sort key
-- B. Add a GSI with `customerId` as the partition key
-- C. Use Scan with a filter expression each time to find that customer's orders
+- B. Use Scan with a filter expression each time to find that customer's orders
+- C. Add a GSI with `customerId` as the partition key
 - D. Rebuild the table with `customerId` as the partition key
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 A GSI can have a different partition key, can be added at any time, and the table stays available while it is built.
 
 - A: An LSI can only be defined at table creation, and it has the same partition key as the table
-- C: It reads the whole table every time, which is slow and consumes capacity
+- B: It reads the whole table every time, which is slow and consumes capacity
 - D: Feasible, but it means moving data and changing code, which is more work than a GSI
 
 </details>
@@ -295,20 +295,20 @@ Repeated queries are answered from the cache; the TTL limits staleness to 60 sec
 A website stores user sessions in a cache shared by several web servers. The company requires that sessions survive a cache node failure and that service recover automatically. What should you use?
 
 - A. ElastiCache Memcached with multiple nodes
-- B. ElastiCache for Valkey with replicas and Multi-AZ automatic failover
+- B. DAX
 - C. Each web server keeps sessions in its local memory
-- D. DAX
+- D. ElastiCache for Valkey with replicas and Multi-AZ automatic failover
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Valkey (or Redis OSS) supports replication, and when the primary fails a replica is promoted to primary automatically.
 
 - A: Memcached has no replication, so a node failure loses the data on that node
+- B: DAX is a read cache for DynamoDB, not a session store
 - C: Servers cannot share sessions, and when a server is terminated its sessions are gone
-- D: DAX is a read cache for DynamoDB, not a session store
 
 </details>
 
@@ -316,21 +316,21 @@ Valkey (or Redis OSS) supports replication, and when the primary fails a replica
 
 A global collaboration tool needs low-latency reads and writes in Tokyo, Frankfurt, and N. Virginia. If any one Region fails, the others must keep working. The data is key-value. What should you use?
 
-- A. DynamoDB global tables
+- A. ElastiCache Global Datastore
 - B. Aurora Global Database
 - C. One DynamoDB table per Region, synchronized with Lambda
-- D. ElastiCache Global Datastore
+- D. DynamoDB global tables
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Global tables make every Region readable and writable, and AWS handles replication and conflict resolution.
 
+- A: The secondary clusters are read-only, and it is a cache, not a primary database
 - B: Only the primary Region accepts writes; writes in other Regions are forwarded back to it
 - C: You handle synchronization, conflicts, and failures yourself, a heavy operational burden
-- D: The secondary clusters are read-only, and it is a cache, not a primary database
 
 </details>
 
@@ -338,21 +338,21 @@ Global tables make every Region readable and writable, and AWS handles replicati
 
 An IoT platform stores device readings in DynamoDB. Readings need to be kept for only 30 days, and whenever a reading exceeds a threshold, maintenance staff must be notified immediately. The company does not want to pay write capacity for deleting data and does not want to poll the whole table. Which two things should you do? (Choose two.)
 
-- A. Set a TTL attribute on the items to 30 days from now
+- A. Add DAX
 - B. Turn on DynamoDB Streams, and have Lambda check new readings and send notifications
 - C. Scan daily for items older than 30 days and delete them
-- D. Add DAX
+- D. Set a TTL attribute on the items to 30 days from now
 - E. Have Lambda Scan the whole table every minute to find readings over the threshold
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: B, D**
 
 TTL deletes expired items automatically without consuming write capacity; Streams hands every new write to Lambda, so no polling is needed.
 
+- A: A cache has nothing to do with deletion or notification
 - C: Both the Scan and the deletes consume capacity
-- D: A cache has nothing to do with deletion or notification
 - E: Polling the whole table is slow and expensive
 
 </details>

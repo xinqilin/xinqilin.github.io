@@ -1,6 +1,6 @@
 ---
 title: "Security"
-description: "Hands-on application security: JWT and JOSE, DPoP, TLS certificate trust and openssl troubleshooting, and Cloudflare Turnstile, with Spring Security; the design of authentication and authorization is in the System Design series."
+description: "Hands-on application security in English: JWT with Spring Security, JOSE and JWK, DPoP, and Cloudflare Turnstile; the design of authentication and authorization is in the System Design series. More notes are in Chinese."
 ---
 
 This category holds the implementation of security mechanisms; security from a system design point of view (authentication, authorization, encryption, abuse prevention) is in Part 8 of the System Design series.

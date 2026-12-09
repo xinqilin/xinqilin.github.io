@@ -207,19 +207,19 @@ io2 Block Express 最高 256,000 IOPS，為需要穩定低延遲的關鍵資料�
 
 一個影像處理工作在 EC2 上暫存大量中間檔，需要最高的讀寫效能。工作中斷時可以從頭重跑，中間檔遺失沒關係。成本要低。應該把中間檔放在哪裡？
 
-- A. io2 磁碟區
-- B. Instance store
+- A. Instance store
+- B. io2 磁碟區
 - C. EFS
 - D. S3
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 Instance store 實體連在主機上，延遲最低、效能最高，費用包含在執行個體裡；資料會遺失，但這個情境可以接受。
 
-- A：效能好，但要額外付費
+- B：效能好，但要額外付費
 - C、D：經過網路，延遲比本機磁碟高
 
 </details>
@@ -229,19 +229,19 @@ Instance store 實體連在主機上，延遲最低、效能最高，費用包�
 一個內容管理系統跑在三個 AZ 的 Linux EC2 上，所有執行個體都要讀寫同一批上傳的檔案，使用一般的檔案系統操作。容量會持續成長，不想預先配置。應該用什麼？
 
 - A. 每台執行個體各掛一個 EBS 磁碟區，用 rsync 同步
-- B. EFS（Regional），所有執行個體掛載
-- C. io2 Multi-Attach
+- B. io2 Multi-Attach
+- C. EFS（Regional），所有執行個體掛載
 - D. FSx for Windows File Server
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 EFS 是 NFS 檔案系統，可以同時被多個 AZ 的執行個體掛載，容量自動伸縮。
 
 - A：同步有延遲與衝突，維運負擔大
-- C：Multi-Attach 只限同一個 AZ，也需要叢集檔案系統
+- B：Multi-Attach 只限同一個 AZ，也需要叢集檔案系統
 - D：適合 Windows 與 SMB，Linux 用 EFS 比較直接
 
 </details>
@@ -251,20 +251,20 @@ EFS 是 NFS 檔案系統，可以同時被多個 AZ 的執行個體掛載，容�
 公司要把地端的 Windows 檔案伺服器搬到 AWS。使用者用 AD 帳號登入，權限設定在 NTFS 上；搬完之後要能承受一個 AZ 故障。應該用什麼？
 
 - A. EFS
-- B. FSx for Windows File Server，Multi-AZ，加入公司的 AD
+- B. 一台 EC2 Windows Server 加上 EBS
 - C. S3 File Gateway
-- D. 一台 EC2 Windows Server 加上 EBS
+- D. FSx for Windows File Server，Multi-AZ，加入公司的 AD
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 FSx for Windows File Server 提供 SMB 與 AD 整合，Multi-AZ 部署在 AZ 故障時自動切換。
 
 - A：EFS 不支援 Windows
+- B：要自己管理 Windows 與高可用，單一執行個體也撐不過 AZ 故障
 - C：資料存在 S3，地端的閘道仍是單點，而且不是要搬到 AWS
-- D：要自己管理 Windows 與高可用，單一執行個體也撐不過 AZ 故障
 
 </details>
 
@@ -272,19 +272,19 @@ FSx for Windows File Server 提供 SMB 與 AD 整合，Multi-AZ 部署在 AZ 故
 
 一個基因分析工作每週要處理 S3 上數百 TB 的資料，運算叢集需要極高的平行讀取效能。處理完的結果寫回 S3，叢集與檔案系統用完就刪掉。應該用什麼？
 
-- A. EFS
-- B. FSx for Lustre，scratch 部署，連結到 S3 bucket
+- A. FSx for Lustre，scratch 部署，連結到 S3 bucket
+- B. EFS
 - C. FSx for NetApp ONTAP
 - D. 在每個節點掛 EBS，先把資料複製進去
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 FSx for Lustre 為 HPC 設計，可以把 S3 的物件當成檔案讀，再把結果寫回 S3；scratch 部署適合短期的處理，成本較低。
 
-- A：EFS 的平行效能不如 Lustre，也沒有 S3 的連結
+- B：EFS 的平行效能不如 Lustre，也沒有 S3 的連結
 - C：ONTAP 是企業 NAS，不是為 HPC 設計
 - D：要自己搬資料，數百 TB 的複製很慢
 
@@ -295,19 +295,19 @@ FSx for Lustre 為 HPC 設計，可以把 S3 的物件當成檔案讀，再把�
 一家公司的地端有兩個需求：一、部門人員繼續用網路磁碟機存放文件，但文件要存在 S3，以便套用生命週期；二、取代實體磁帶備份，不想更換備份軟體。應該部署哪兩種 Storage Gateway？（選兩個）
 
 - A. S3 File Gateway
-- B. Tape Gateway
-- C. Volume Gateway（stored）
+- B. Volume Gateway（stored）
+- C. Tape Gateway
 - D. FSx File Gateway
 - E. Volume Gateway（cached）
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：A、C**
 
 S3 File Gateway 提供 NFS／SMB 共用，每個檔案存成 S3 的物件；Tape Gateway 提供虛擬磁帶櫃，備份軟體照舊使用。
 
-- C、E：Volume Gateway 提供的是 iSCSI 磁碟區，AWS 那端存的是磁碟區的區塊與 EBS 快照，不是一個檔案一個物件，不能直接套用 S3 的生命週期
+- B、E：Volume Gateway 提供的是 iSCSI 磁碟區，AWS 那端存的是磁碟區的區塊與 EBS 快照，不是一個檔案一個物件，不能直接套用 S3 的生命週期
 - D：存到的是 FSx，不是 S3；而且已不開放給新客戶
 
 </details>
@@ -317,19 +317,19 @@ S3 File Gateway 提供 NFS／SMB 共用，每個檔案存成 S3 的物件；Tape
 一台 EC2 在 AZ A，掛著一個存有資料的 EBS 磁碟區。公司要在 AZ B 開一台新的執行個體，使用同樣的資料。應該怎麼做？
 
 - A. 卸載磁碟區，再掛到 AZ B 的執行個體
-- B. 建立磁碟區的快照，在 AZ B 從快照建立新的磁碟區，再掛上去
-- C. 開啟 Multi-Attach，讓 AZ B 的執行個體也掛上
+- B. 開啟 Multi-Attach，讓 AZ B 的執行個體也掛上
+- C. 建立磁碟區的快照，在 AZ B 從快照建立新的磁碟區，再掛上去
 - D. 用 Elastic Volumes 修改磁碟區的 AZ
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 EBS 磁碟區只能掛在同一個 AZ 的執行個體；快照存在 Region 層級，可以在任何 AZ 建立新的磁碟區。
 
 - A：不能跨 AZ 掛載
-- C：Multi-Attach 只限同一個 AZ
+- B：Multi-Attach 只限同一個 AZ
 - D：Elastic Volumes 改的是大小、類型與效能，不能改 AZ
 
 </details>

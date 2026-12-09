@@ -246,22 +246,22 @@ Task role 的權限提供給容器裡的應用程式，使用短期憑證，不�
 
 一個 Lambda 函式由 SQS 觸發，寫入 Amazon RDS for MySQL。流量尖峰時，資料庫出現 too many connections，其他應用程式也連不上。應該做哪兩件事？（選兩個）
 
-- A. 在 Lambda 與資料庫之間加上 RDS Proxy
+- A. 把資料庫改成更大的執行個體類型
 - B. 設定這個函式的 reserved concurrency，限制最多的並行數
 - C. 提高 Lambda 的記憶體
 - D. 開啟 provisioned concurrency
-- E. 把資料庫改成更大的執行個體類型
+- E. 在 Lambda 與資料庫之間加上 RDS Proxy
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：B、E**
 
 RDS Proxy 匯集與共用連線；reserved concurrency 限制函式的並行數，連線數就有上限。SQS 觸發的情況下，沒處理到的訊息會留在佇列等下一次；也可以直接在 SQS 的 event source mapping 設定最大並行數。
 
+- A：可以提高連線上限，但只是延後問題，流量再大一樣會爆
 - C：記憶體影響執行速度，不影響連線數
 - D：provisioned concurrency 解決冷啟動，反而可能讓更多環境同時連線
-- E：可以提高連線上限，但只是延後問題，流量再大一樣會爆
 
 </details>
 
@@ -270,20 +270,20 @@ RDS Proxy 匯集與共用連線；reserved concurrency 限制函式的並行數�
 一個 API 由 API Gateway 與 Lambda 組成。每個工作日早上 9 點到 10 點流量暴增，產品要求這段時間的回應不能有冷啟動造成的延遲。應該怎麼做？
 
 - A. 設定 reserved concurrency
-- B. 設定 provisioned concurrency，並依排程在 9 點前調高
+- B. 把逾時時間調長
 - C. 把函式的記憶體調到最大
-- D. 把逾時時間調長
+- D. 設定 provisioned concurrency，並依排程在 9 點前調高
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Provisioned concurrency 預先初始化執行環境，沒有冷啟動；用排程只在尖峰時段調高，控制成本。
 
 - A：reserved concurrency 只保證與限制並行數，不會預先初始化
+- B：與冷啟動無關
 - C：可能讓初始化快一點，但仍然有冷啟動
-- D：與冷啟動無關
 
 </details>
 
@@ -292,19 +292,19 @@ Provisioned concurrency 預先初始化執行環境，沒有冷啟動；用排�
 一個 Lambda 函式連到 VPC，以便存取私有子網路裡的 RDS。現在它還要呼叫外部的付款閘道 API，但連線一直逾時。應該怎麼做？
 
 - A. 把 Lambda 改放在公開子網路
-- B. Lambda 放在私有子網路，私有子網路的預設路由指向公開子網路裡的 NAT Gateway
-- C. 給 Lambda 配置 Elastic IP
+- B. 給 Lambda 配置 Elastic IP
+- C. Lambda 放在私有子網路，私有子網路的預設路由指向公開子網路裡的 NAT Gateway
 - D. 為付款閘道建立 gateway endpoint
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 連到 VPC 的 Lambda 不會有公開 IP，要上網必須經過 NAT Gateway。
 
 - A：在公開子網路也沒有公開 IP，還是出不去
-- C：Lambda 不能配置 Elastic IP
+- B：Lambda 不能配置 Elastic IP
 - D：gateway endpoint 只支援 S3 與 DynamoDB
 
 </details>
@@ -313,19 +313,19 @@ Provisioned concurrency 預先初始化執行環境，沒有冷啟動；用排�
 
 一家公司要把資料 API 開放給上百個付費客戶，每個客戶有自己的 API key 與每月的呼叫上限，熱門的查詢結果要快取以降低後端負載。應該用什麼？
 
-- A. API Gateway HTTP API
-- B. API Gateway REST API，搭配用量方案與 API 快取
+- A. API Gateway REST API，搭配用量方案與 API 快取
+- B. API Gateway HTTP API
 - C. ALB 搭配 Lambda
 - D. Lambda Function URL
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 REST API 支援 API key、用量方案（限流與配額）與快取。
 
-- A：HTTP API 沒有 API key、用量方案與快取
+- B：HTTP API 沒有 API key、用量方案與快取
 - C、D：都沒有依客戶的 API key 與用量管理
 
 </details>
@@ -335,20 +335,20 @@ REST API 支援 API key、用量方案（限流與配額）與快取。
 一個保險理賠流程：接收申請、自動檢查文件、等待理賠專員審核（可能要幾天）、付款、通知客戶。每一步都要能追蹤，失敗要自動重試，每個申請只能付款一次。應該用什麼編排？
 
 - A. 一個 Lambda 函式依序呼叫每個步驟
-- B. Step Functions Standard workflow
+- B. 一連串的 SQS 佇列
 - C. Step Functions Express workflow
-- D. 一連串的 SQS 佇列
+- D. Step Functions Standard workflow
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Standard workflow 最長可以執行一年，exactly-once，每一步的狀態都可以追蹤，等待期間不花運算費。
 
 - A：Lambda 有執行時間上限，不能等幾天
+- B：可以做，但流程狀態、重試、等待都要自己寫
 - C：Express 最長 5 分鐘，而且非同步是 at-least-once
-- D：可以做，但流程狀態、重試、等待都要自己寫
 
 </details>
 
@@ -357,19 +357,19 @@ Standard workflow 最長可以執行一年，exactly-once，每一步的狀態�
 一個影片轉檔工作每次要處理 1 到 2 小時，需要 16 GB 記憶體，由 S3 上傳事件觸發。目前用 Lambda，常常逾時失敗。維運負擔要小。應該怎麼做？
 
 - A. 把 Lambda 的逾時與記憶體調到最大
-- B. 由 S3 事件觸發 EventBridge 規則，啟動 ECS on Fargate 的 task 執行轉檔
-- C. 改成 Step Functions Express，把轉檔拆成多個 Lambda
+- B. 改成 Step Functions Express，把轉檔拆成多個 Lambda
+- C. 由 S3 事件觸發 EventBridge 規則，啟動 ECS on Fargate 的 task 執行轉檔
 - D. 用 Lambda@Edge
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 執行時間與記憶體都超過 Lambda 的上限；Fargate 沒有這些限制，也不必管理伺服器。
 
 - A：記憶體最多 10 GB，執行時間也遠不到 1 小時
-- C：Express 最長 5 分鐘，而且轉檔不一定能拆
+- B：Express 最長 5 分鐘，而且轉檔不一定能拆
 - D：Lambda@Edge 的限制更嚴格，用途也不同
 
 </details>

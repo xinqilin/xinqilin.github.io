@@ -233,19 +233,19 @@ On-demand 依請求計費，自動應付流量變化，不必規劃容量。
 一張已經上線的 DynamoDB 表以 `orderId` 為分區鍵。現在要依 `customerId` 查詢某位客戶的所有訂單，表不能停機。應該怎麼做？
 
 - A. 加一個 LSI，排序鍵為 `customerId`
-- B. 加一個 GSI，分區鍵為 `customerId`
-- C. 每次用 Scan 加 filter expression 找出該客戶的訂單
+- B. 每次用 Scan 加 filter expression 找出該客戶的訂單
+- C. 加一個 GSI，分區鍵為 `customerId`
 - D. 重建一張以 `customerId` 為分區鍵的表
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 GSI 可以有不同的分區鍵，隨時可以加，建立期間表仍可使用。
 
 - A：LSI 只能在建表時定義，而且分區鍵和表相同
-- C：每次都讀整張表，慢又耗容量
+- B：每次都讀整張表，慢又耗容量
 - D：可行但要搬資料、改程式，比 GSI 麻煩
 
 </details>
@@ -299,20 +299,20 @@ DAX 是 DynamoDB 專用的快取，把最終一致讀取的延遲降到微秒，
 一個網站把使用者的 session 存在快取裡，讓多台 Web 伺服器共用。公司要求快取節點故障時 session 不遺失，並自動恢復服務。應該用什麼？
 
 - A. ElastiCache Memcached，多個節點
-- B. ElastiCache for Valkey，開啟複本與 Multi-AZ 自動切換
+- B. DAX
 - C. 每台 Web 伺服器在本機記憶體保存 session
-- D. DAX
+- D. ElastiCache for Valkey，開啟複本與 Multi-AZ 自動切換
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Valkey（或 Redis OSS）支援複製，主節點故障時自動把複本升為主節點。
 
 - A：Memcached 沒有複製，節點故障就遺失該節點上的資料
+- B：DAX 是 DynamoDB 的讀取快取，不是 session 存放處
 - C：伺服器之間不能共用，伺服器被終止 session 就沒了
-- D：DAX 是 DynamoDB 的讀取快取，不是 session 存放處
 
 </details>
 
@@ -320,21 +320,21 @@ Valkey（或 Redis OSS）支援複製，主節點故障時自動把複本升為�
 
 一個全球的協作工具，使用者在東京、法蘭克福、維吉尼亞北部都要低延遲的讀寫；任何一個 Region 故障時，其他 Region 要能繼續運作。資料是 key-value。應該用什麼？
 
-- A. DynamoDB global tables
+- A. ElastiCache Global Datastore
 - B. Aurora Global Database
 - C. 每個 Region 一張 DynamoDB 表，用 Lambda 互相同步
-- D. ElastiCache Global Datastore
+- D. DynamoDB global tables
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Global tables 讓每個 Region 都能讀寫，AWS 負責複寫與衝突處理。
 
+- A：次要叢集唯讀，而且是快取，不是主要資料庫
 - B：只有主要 Region 能寫，其他 Region 的寫入要轉送回去
 - C：要自己處理同步、衝突與失敗，維運負擔大
-- D：次要叢集唯讀，而且是快取，不是主要資料庫
 
 </details>
 
@@ -342,21 +342,21 @@ Global tables 讓每個 Region 都能讀寫，AWS 負責複寫與衝突處理。
 
 一個 IoT 平台把裝置的讀數存在 DynamoDB。讀數只需要保存 30 天；每當有讀數超過門檻，要即時通知維修人員。公司不想為刪除資料付出寫入容量，也不想輪詢整張表。應該做哪兩件事？（選兩個）
 
-- A. 在項目上設定 TTL 屬性為 30 天後
+- A. 加上 DAX
 - B. 開啟 DynamoDB Streams，由 Lambda 檢查新讀數並發送通知
 - C. 每天用 Scan 找出 30 天前的項目並刪除
-- D. 加上 DAX
+- D. 在項目上設定 TTL 屬性為 30 天後
 - E. 每分鐘用 Lambda Scan 整張表找出超過門檻的讀數
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：B、D**
 
 TTL 自動刪除過期的項目，不消耗寫入容量；Streams 把每一筆新寫入交給 Lambda，不必輪詢。
 
+- A：快取與刪除、通知都無關
 - C：Scan 與刪除都要消耗容量
-- D：快取與刪除、通知都無關
 - E：輪詢整張表，又慢又貴
 
 </details>

@@ -1,7 +1,7 @@
 ---
 title: "Data Analytics: Choosing Among Athena and Glue, Lake Formation, Redshift, EMR, QuickSight, and OpenSearch"
 description: "AWS SAA series Part 6-2: starting from a dashboard that scans every click record every 15 minutes, this post covers the data lake with Athena and Glue, Lake Formation permissions, Redshift, EMR, QuickSight, and OpenSearch, and how the exam asks about each."
-sourceHash: "15dd4128a774"
+sourceHash: "980733124d73"
 ---
 
 > **AWS SAA series** Part 6-2 | Previous: [Messaging and Streaming](/en/post/aws/messaging-streaming/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -170,22 +170,22 @@ Athena queries S3 directly with SQL, is serverless, and charges only for the que
 
 A company uses Athena to query CSV files on S3. Almost every query looks only at the last few days of data and uses only a few of the 50 columns. Athena costs keep rising. Which two things should they do? (Choose two.)
 
-- A. Convert the data to Parquet
+- A. Add `LIMIT 100` to the queries
 - B. Partition by date
 - C. Move the data to S3 Glacier Flexible Retrieval
 - D. Switch to a larger Athena workgroup
-- E. Add `LIMIT 100` to the queries
+- E. Convert the data to Parquet
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: B, E**
 
 Parquet reads only the needed columns, and partitioning lets queries read only the needed dates. Both directly reduce the amount scanned.
 
+- A: `LIMIT` only restricts the number of rows returned; without partitions and a columnar format, a query may still scan a large amount of data
 - C: Athena cannot query objects in Glacier Flexible Retrieval directly
 - D: workgroups are not priced by size and do not reduce the amount scanned
-- E: `LIMIT` only restricts the number of rows returned; without partitions and a columnar format, a query may still scan a large amount of data
 
 </details>
 
@@ -260,20 +260,20 @@ EMR runs existing Spark jobs with almost no changes; task nodes hold no HDFS dat
 An e-commerce site needs full-text search on its product pages, with fuzzy matching and relevance ranking. The operations team also needs to analyze application logs in real time and present them as charts. What should they use?
 
 - A. Amazon Athena
-- B. Amazon OpenSearch Service
+- B. Amazon DynamoDB
 - C. Amazon Redshift
-- D. Amazon DynamoDB
+- D. Amazon OpenSearch Service
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 OpenSearch is a search and analytics engine that provides full-text search, relevance ranking, and log analytics, with Dashboards built in.
 
 - A: suited to SQL queries on S3, not a search engine
+- B: can only look up by key
 - C: a data warehouse; it does not provide full-text search or relevance ranking
-- D: can only look up by key
 
 </details>
 
@@ -282,19 +282,19 @@ OpenSearch is a search and analytics engine that provides full-text search, rele
 A company's Redshift cluster holds the most recent year of data. Historical data older than three years is stored in S3 as Parquet and is rarely queried. Analysts occasionally need to query this year's data together with the historical data. Cost must be as low as possible. What should they do?
 
 - A. Load all the historical data into Redshift
-- B. Use Redshift Spectrum to query the historical data on S3 directly
-- C. Use Glue to copy the historical data into Redshift each time it is needed, and delete it after the query
+- B. Use Glue to copy the historical data into Redshift each time it is needed, and delete it after the query
+- C. Use Redshift Spectrum to query the historical data on S3 directly
 - D. Export this year's data to S3 as well and switch entirely to Athena
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Spectrum lets Redshift queries read data on S3 directly, so the historical data does not need to be loaded and does not take up cluster storage.
 
 - A: rarely queried data takes up cluster storage, which costs more
-- C: moving data every time is slow and tedious
+- B: moving data every time is slow and tedious
 - D: this year's reports still need the performance of a data warehouse
 
 </details>
@@ -303,21 +303,21 @@ Spectrum lets Redshift queries read data on S3 directly, so the historical data 
 
 An Aurora MySQL database supports an online order system. The business team wants to analyze near-real-time order data in Redshift, but the development team does not want to build or maintain any ETL pipeline. What should they do?
 
-- A. Create a zero-ETL integration from Aurora to Redshift
+- A. Write a Lambda function that queries Aurora every minute and writes to Redshift
 - B. Export an Aurora snapshot to S3 every hour, then load it with COPY
 - C. Have the business team query the Aurora read replica directly
-- D. Write a Lambda function that queries Aurora every minute and writes to Redshift
+- D. Create a zero-ETL integration from Aurora to Redshift
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 A zero-ETL integration automatically replicates Aurora data to Redshift, so there is no pipeline to write or maintain.
 
+- A: you write and maintain the sync logic yourself, and it can easily miss data
 - B: not real time, and the export and load process must be maintained
 - C: workable, but it is not Redshift, and complex analytics would also slow down the replica
-- D: you write and maintain the sync logic yourself, and it can easily miss data
 
 </details>
 

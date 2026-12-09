@@ -1,6 +1,6 @@
 ---
 title: "Database"
-description: "Hands-on data access: N+1, pagination, and enum mapping in JPA and Hibernate, dynamic queries with QueryDSL, and HikariCP pool tuning; indexes, transaction isolation, and Redis are in the System Design series."
+description: "Hands-on data access in English: N+1, pagination, and enum mapping in JPA and Hibernate, and HikariCP pool tuning; indexes, transaction isolation, and Redis are in the System Design series. More notes are in Chinese."
 ---
 
 This category holds the implementation details of data access; database principles and trade-offs (indexes, transactions, caching, replication) are in the System Design series.

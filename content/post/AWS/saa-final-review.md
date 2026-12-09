@@ -198,22 +198,22 @@ analytics 帳號裡 EC2 上的程式，要讀取 prod 帳號某個 bucket 的物
 
 一個訂單服務在促銷時每秒收到上萬筆訂單，後端處理每筆要幾百毫秒，經常逾時，而且訂單不能遺失。應該做哪兩件事？（選兩個）
 
-- A. 前端把訂單發到 SNS topic，由 SNS 直接推給後端的 HTTP 端點
-- B. 前端把訂單寫進 SQS 佇列，後端從佇列讀取處理
+- A. 前端把訂單寫進 SQS 佇列，後端從佇列讀取處理
+- B. 前端把訂單發到 SNS topic，由 SNS 直接推給後端的 HTTP 端點
 - C. 把後端換成更大的執行個體，不做擴展
-- D. 後端的 Auto Scaling group 依「每台執行個體的待處理訊息數」做 target tracking
-- E. 把訂單先寫在前端執行個體的本機磁碟
+- D. 把訂單先寫在前端執行個體的本機磁碟
+- E. 後端的 Auto Scaling group 依「每台執行個體的待處理訊息數」做 target tracking
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B、D**
+**答案：A、E**
 
 佇列吸收尖峰，訊息在處理成功之前不會消失；依每台的待處理量擴展，讓後端的數量跟著佇列長度調整。
 
-- A：SNS 不會替後端暫存，後端忙不過來時推送會重試，最後可能失敗
+- B：SNS 不會替後端暫存，後端忙不過來時推送會重試，最後可能失敗
 - C：容量固定，尖峰時仍然不夠
-- E：執行個體被終止時訂單就不見了
+- D：執行個體被終止時訂單就不見了
 
 </details>
 
@@ -331,22 +331,22 @@ DAX 是 DynamoDB 專用的快取，相容 DynamoDB 的 API，換 client 就能�
 
 簽收紀錄的 bucket 只能被正式帳號 VPC 裡的應用程式存取，流量不能經過網際網路；即使有人拿到有權限的憑證，從 VPC 外也不能讀。應該做哪兩件事？（選兩個）
 
-- A. 在 VPC 建立 S3 的 gateway endpoint，加到私有子網路的路由表
+- A. 開啟 Macie
 - B. 讓私有子網路經 NAT Gateway 存取 S3
-- C. 在 bucket policy 加上條件：`aws:SourceVpce` 不是這個 endpoint 的請求一律拒絕
-- D. 開啟 Macie
-- E. 開啟 S3 Block Public Access
+- C. 開啟 S3 Block Public Access
+- D. 在 VPC 建立 S3 的 gateway endpoint，加到私有子網路的路由表
+- E. 在 bucket policy 加上條件：`aws:SourceVpce` 不是這個 endpoint 的請求一律拒絕
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、C**
+**答案：D、E**
 
 Gateway endpoint 讓流量從 VPC 直接到 S3；bucket policy 用 `aws:SourceVpce` 拒絕其他來源，憑證外洩也無法從 VPC 外讀取。
 
+- A：Macie 找出敏感資料，不限制存取
 - B：經 NAT 就是走公開的 S3 端點
-- D：Macie 找出敏感資料，不限制存取
-- E：防止公開存取，但擋不住帶有效憑證、從 VPC 外來的請求
+- C：防止公開存取，但擋不住帶有效憑證、從 VPC 外來的請求
 
 </details>
 
@@ -356,20 +356,20 @@ Gateway endpoint 讓流量從 VPC 直接到 S3；bucket policy 用 `aws:SourceVp
 
 - A. 全部改用 Dedicated Hosts
 - B. 穩定的基礎量買 Compute Savings Plans
-- C. 全部維持 On-Demand，靠 Auto Scaling 省錢
+- C. 每晚的批次用 Spot
 - D. 為批次的尖峰容量買三年的 Reserved Instances
-- E. 每晚的批次用 Spot
+- E. 全部維持 On-Demand，靠 Auto Scaling 省錢
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B、E**
+**答案：B、C**
 
 穩定用量用承諾換折扣，Compute Savings Plans 同時涵蓋 EC2 與 Fargate；可中斷的批次用 Spot。
 
 - A：最貴，用在授權或合規
-- C：Auto Scaling 省下的是閒置，不是單價
 - D：批次每晚只跑幾個小時，預留整天的容量不划算
+- E：Auto Scaling 省下的是閒置，不是單價
 
 </details>
 

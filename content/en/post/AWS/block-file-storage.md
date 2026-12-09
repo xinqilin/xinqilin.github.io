@@ -1,7 +1,7 @@
 ---
 title: "Block and File Storage: EBS Types and Snapshots, Instance Store, EFS, the Four FSx Systems, and Storage Gateway"
 description: "AWS SAA series Part 4-2: starting from a warehouse Windows file server failure, this post covers EBS volume types and snapshots, instance store, how to choose between EFS and the four FSx file systems, and how Storage Gateway connects on-premises sites to AWS."
-sourceHash: "68ed1958246e"
+sourceHash: "ae532cb74f1e"
 ---
 
 > **AWS SAA series** Part 4-2 | Previous: [S3](/en/post/aws/s3-storage/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -203,19 +203,19 @@ The baseline of a 200 GiB gp2 volume is 600 IOPS, and normally it bursts to 3,00
 
 An image processing job stores a large number of intermediate files on EC2 and needs the highest read and write performance. If the job is interrupted it can rerun from the start, so losing the intermediate files is fine. Cost must be low. Where should the intermediate files go?
 
-- A. An io2 volume
-- B. Instance store
+- A. Instance store
+- B. An io2 volume
 - C. EFS
 - D. S3
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 Instance store is physically attached to the host, with the lowest latency and the highest performance, and its cost is included in the instance price; the data can be lost, but that is acceptable in this scenario.
 
-- A: Good performance, but it costs extra
+- B: Good performance, but it costs extra
 - C, D: They go over the network, so latency is higher than a local disk
 
 </details>
@@ -225,19 +225,19 @@ Instance store is physically attached to the host, with the lowest latency and t
 A content management system runs on Linux EC2 instances across three AZs. All instances must read and write the same uploaded files using ordinary file system operations. Capacity will keep growing, and the team does not want to provision it in advance. What should they use?
 
 - A. One EBS volume per instance, synced with rsync
-- B. EFS (Regional), mounted on all instances
-- C. io2 Multi-Attach
+- B. io2 Multi-Attach
+- C. EFS (Regional), mounted on all instances
 - D. FSx for Windows File Server
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 EFS is an NFS file system that instances in multiple AZs can mount at the same time, and its capacity scales automatically.
 
 - A: Syncing has delays and conflicts, and the operational burden is high
-- C: Multi-Attach works only within one AZ and also needs a cluster file system
+- B: Multi-Attach works only within one AZ and also needs a cluster file system
 - D: It suits Windows and SMB; for Linux, EFS is the more direct choice
 
 </details>
@@ -247,20 +247,20 @@ EFS is an NFS file system that instances in multiple AZs can mount at the same t
 A company is moving its on-premises Windows file server to AWS. Users sign in with AD accounts and permissions are set on NTFS; after the move, the system must survive the failure of one AZ. What should they use?
 
 - A. EFS
-- B. FSx for Windows File Server, Multi-AZ, joined to the company's AD
+- B. One EC2 Windows Server with EBS
 - C. S3 File Gateway
-- D. One EC2 Windows Server with EBS
+- D. FSx for Windows File Server, Multi-AZ, joined to the company's AD
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 FSx for Windows File Server provides SMB and AD integration, and a Multi-AZ deployment fails over automatically when an AZ fails.
 
 - A: EFS does not support Windows
+- B: You would manage Windows and high availability yourself, and a single instance cannot survive an AZ failure
 - C: The data is stored in S3, the on-premises gateway is still a single point of failure, and the goal is not to keep the files on-premises
-- D: You would manage Windows and high availability yourself, and a single instance cannot survive an AZ failure
 
 </details>
 
@@ -268,19 +268,19 @@ FSx for Windows File Server provides SMB and AD integration, and a Multi-AZ depl
 
 A genomics analysis job processes hundreds of TB of data in S3 every week, and the compute cluster needs extremely high parallel read performance. Results are written back to S3, and the cluster and file system are deleted when the job finishes. What should they use?
 
-- A. EFS
-- B. FSx for Lustre, scratch deployment, linked to the S3 bucket
+- A. FSx for Lustre, scratch deployment, linked to the S3 bucket
+- B. EFS
 - C. FSx for NetApp ONTAP
 - D. EBS attached to every node, with the data copied in first
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 FSx for Lustre is designed for HPC. It can read S3 objects as files and write results back to S3, and a scratch deployment suits short-lived processing at lower cost.
 
-- A: EFS has less parallel performance than Lustre and no link to S3
+- B: EFS has less parallel performance than Lustre and no link to S3
 - C: ONTAP is an enterprise NAS, not designed for HPC
 - D: You would have to move the data yourself, and copying hundreds of TB is slow
 
@@ -291,19 +291,19 @@ FSx for Lustre is designed for HPC. It can read S3 objects as files and write re
 A company has two on-premises needs. First, department staff keep using a network drive for documents, but the documents must be stored in S3 so that lifecycle rules apply. Second, replace physical tape backups without changing the backup software. Which two types of Storage Gateway should they deploy? (Choose two.)
 
 - A. S3 File Gateway
-- B. Tape Gateway
-- C. Volume Gateway (stored)
+- B. Volume Gateway (stored)
+- C. Tape Gateway
 - D. FSx File Gateway
 - E. Volume Gateway (cached)
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: A, C**
 
 S3 File Gateway provides an NFS/SMB share and stores each file as an S3 object; Tape Gateway provides a virtual tape library, and the backup software keeps working as before.
 
-- C, E: Volume Gateway provides iSCSI volumes, and what AWS stores is the volume's blocks and EBS snapshots, not one object per file, so S3 lifecycle rules cannot be applied directly
+- B, E: Volume Gateway provides iSCSI volumes, and what AWS stores is the volume's blocks and EBS snapshots, not one object per file, so S3 lifecycle rules cannot be applied directly
 - D: The data goes to FSx, not S3, and it is no longer available to new customers
 
 </details>
@@ -313,19 +313,19 @@ S3 File Gateway provides an NFS/SMB share and stores each file as an S3 object; 
 An EC2 instance in AZ A has an EBS volume attached that holds data. The company wants to launch a new instance in AZ B that uses the same data. What should they do?
 
 - A. Detach the volume and attach it to the instance in AZ B
-- B. Create a snapshot of the volume, create a new volume from the snapshot in AZ B, and attach it
-- C. Turn on Multi-Attach so the instance in AZ B can attach it too
+- B. Turn on Multi-Attach so the instance in AZ B can attach it too
+- C. Create a snapshot of the volume, create a new volume from the snapshot in AZ B, and attach it
 - D. Use Elastic Volumes to change the volume's AZ
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 An EBS volume can attach only to instances in the same AZ; a snapshot is stored at the Region level, so you can create a new volume from it in any AZ.
 
 - A: You cannot attach across AZs
-- C: Multi-Attach works only within the same AZ
+- B: Multi-Attach works only within the same AZ
 - D: Elastic Volumes changes size, type, and performance, not the AZ
 
 </details>

@@ -1,7 +1,7 @@
 ---
 title: "VPC: Subnets and Routing, NAT and VPC Endpoints, Security Groups and NACLs, and Peering, Transit Gateway, and PrivateLink"
 description: "AWS SAA series Part 2-1: starting from a NAT Gateway bill, this post covers subnets and routing, NAT and VPC endpoints, security groups and network ACLs, and the three ways to connect multiple VPCs: Peering, Transit Gateway, and PrivateLink."
-sourceHash: "d07853b74fb0"
+sourceHash: "1ee0a2679a8c"
 ---
 
 > **AWS SAA series** Part 2-1 | Previous: [Edge Protection and Threat Detection](/en/post/aws/edge-protection-threat-detection/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -257,19 +257,19 @@ A NACL is stateless. A user connects from an ephemeral port to 443, so the serve
 A company has 20 VPCs across 6 accounts, plus a Site-to-Site VPN back to its headquarters. All VPCs must be able to reach headquarters, some VPCs must also reach each other, and the network team wants to manage routes centrally. What should they use?
 
 - A. Create VPC Peering between every two VPCs that need to communicate, and have each VPC build its own VPN
-- B. Transit Gateway, shared to the other accounts with RAM, with the VPCs and the VPN attached and the Transit Gateway route tables controlling who can reach whom
-- C. Create a PrivateLink endpoint service in every VPC
+- B. Create a PrivateLink endpoint service in every VPC
+- C. Transit Gateway, shared to the other accounts with RAM, with the VPCs and the VPN attached and the Transit Gateway route tables controlling who can reach whom
 - D. Merge all VPCs into one
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Transit Gateway is a hub that the VPCs and the VPN all attach to. It supports transitive routing, uses route tables to decide which VPCs can communicate, and can be shared across accounts with RAM.
 
 - A: Peering is not transitive and cannot use the other side's VPN; a mesh of 20 VPCs is hard to manage
-- C: PrivateLink exposes a single service, not network connectivity
+- B: PrivateLink exposes a single service, not network connectivity
 - D: impractical, and it breaks account isolation
 
 </details>
@@ -300,20 +300,20 @@ PrivateLink exposes only one service, and customers reach it through an interfac
 A company is connected to AWS through Direct Connect. An on-premises application needs to access S3 privately, without traversing the internet. What should the company do?
 
 - A. Create an S3 gateway endpoint in the VPC, and have on-premises use it over Direct Connect
-- B. Create an S3 interface endpoint in the VPC, and have on-premises reach the endpoint's private IP over Direct Connect
+- B. Enable S3 Transfer Acceleration
 - C. Run a proxy server in the VPC that accesses S3 through a NAT Gateway
-- D. Enable S3 Transfer Acceleration
+- D. Create an S3 interface endpoint in the VPC, and have on-premises reach the endpoint's private IP over Direct Connect
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 An interface endpoint has a private IP inside the VPC, which on-premises can reach over Direct Connect.
 
 - A: a gateway endpoint works through the VPC's route tables, so on-premises cannot use it
+- B: Transfer Acceleration uses the internet and edge locations; it is not a private connection
 - C: going through a NAT Gateway means going over the internet, and it adds a server to maintain
-- D: Transfer Acceleration uses the internet and edge locations; it is not a private connection
 
 </details>
 
@@ -321,19 +321,19 @@ An interface endpoint has a private IP inside the VPC, which on-premises can rea
 
 The security team finds that an IP range keeps scanning the web servers in a public subnet. They need to block that range immediately, with all other traffic unaffected. What should they do?
 
-- A. Add a rule that denies the IP range to the web servers' security group
-- B. Add a deny rule to the subnet's NACL with a lower rule number than the allow rules
+- A. Add a deny rule to the subnet's NACL with a lower rule number than the allow rules
+- B. Add a rule that denies the IP range to the web servers' security group
 - C. Move the web servers to a private subnet
 - D. Enable GuardDuty
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 A NACL can deny, and it evaluates rules starting from the lowest number; the deny rule's number must be lower than the rules that allow HTTP/HTTPS so that it takes effect first.
 
-- A: a security group can only allow, not deny
+- B: a security group can only allow, not deny
 - C: users could not reach the servers either
 - D: GuardDuty only detects; it does not block
 
@@ -343,22 +343,22 @@ A NACL can deny, and it evaluates rules starting from the lowest number; the den
 
 A group of EC2 instances is in private subnets, and the VPC has neither a NAT Gateway nor an Internet Gateway. Operators must be able to log in to these instances, but the security policy forbids opening the SSH port and using a bastion host. Which two things should they do? (Choose two.)
 
-- A. Attach an IAM role (instance profile) with Systems Manager permissions to the instances
-- B. Create interface endpoints for Systems Manager (for example `ssm` and `ssmmessages`)
+- A. Open port 22 in the security group from the operators' IPs
+- B. Assign public IPs to the instances
 - C. Create a gateway endpoint for Systems Manager
-- D. Open port 22 in the security group from the operators' IPs
-- E. Assign public IPs to the instances
+- D. Attach an IAM role (instance profile) with Systems Manager permissions to the instances
+- E. Create interface endpoints for Systems Manager (for example `ssm` and `ssmmessages`)
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: D, E**
 
 Session Manager needs no inbound port, but the SSM agent on the instance must be able to reach Systems Manager: it needs IAM permissions and a path. With no NAT, the path is an interface endpoint.
 
+- A: violates the "no SSH" policy
+- B: with no Internet Gateway, a public IP is useless, and it also goes against the private subnet design
 - C: gateway endpoints support only S3 and DynamoDB
-- D: violates the "no SSH" policy
-- E: with no Internet Gateway, a public IP is useless, and it also goes against the private subnet design
 
 </details>
 

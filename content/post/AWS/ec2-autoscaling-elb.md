@@ -220,19 +220,19 @@ Compute Savings Plans 不限執行個體家族、大小、Region，也涵蓋 Far
 公司要把一套商業資料庫搬到 EC2。它的授權依實體 socket 與核心數計算，公司想沿用既有的授權。應該用哪種方式？
 
 - A. Dedicated Instances
-- B. Dedicated Hosts
-- C. On-Demand 的共用租用執行個體
+- B. On-Demand 的共用租用執行個體
+- C. Dedicated Hosts
 - D. Spot
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Dedicated Hosts 讓你看得到實體主機的 socket 與核心數，並控制執行個體放在哪台主機，支援這類 BYOL 授權。
 
 - A：Dedicated Instances 的硬體專屬於你，但看不到 socket 與核心，也不能控制放置
-- C、D：共用的硬體，無法滿足依實體核心計算的授權
+- B、D：共用的硬體，無法滿足依實體核心計算的授權
 
 </details>
 
@@ -241,20 +241,20 @@ Dedicated Hosts 讓你看得到實體主機的 socket 與核心數，並控制�
 一個流體力學模擬在數十台 EC2 上平行運算，節點之間不停交換資料，網路延遲是瓶頸。應該怎麼做？
 
 - A. 把執行個體放在 spread placement group
-- B. 把執行個體放在同一個 AZ 的 cluster placement group，使用支援高網路頻寬的執行個體類型
+- B. 使用 partition placement group
 - C. 把執行個體分散到三個 AZ
-- D. 使用 partition placement group
+- D. 把執行個體放在同一個 AZ 的 cluster placement group，使用支援高網路頻寬的執行個體類型
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Cluster placement group 把執行個體放在同一個 AZ 裡靠近的位置，提供最低的延遲與最高的頻寬。
 
 - A：spread 把每台放在不同硬體，延遲反而高，而且每個 AZ 最多 7 台
+- B：partition 是為了隔離硬體故障，不是為了延遲
 - C：跨 AZ 的延遲比同一個 AZ 高
-- D：partition 是為了隔離硬體故障，不是為了延遲
 
 </details>
 
@@ -262,19 +262,19 @@ Cluster placement group 把執行個體放在同一個 AZ 裡靠近的位置，�
 
 一個 Auto Scaling group 使用 ELB 健康檢查。應用程式啟動要 7 分鐘。擴展時，新的執行個體在幾分鐘後就被終止並替換，容量始終增加不了。最可能的修正是？
 
-- A. 把健康檢查改成只用 EC2 狀態檢查
-- B. 把健康檢查的寬限期設成比 7 分鐘長
+- A. 把健康檢查的寬限期設成比 7 分鐘長
+- B. 把健康檢查改成只用 EC2 狀態檢查
 - C. 把擴展政策從 target tracking 改成 simple scaling
 - D. 把最大容量調高
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 寬限期內，健康檢查失敗不會讓執行個體被替換；寬限期要長於應用程式的啟動時間。
 
-- A：可以讓執行個體不被終止，但之後應用程式真的掛掉時也不會被替換
+- B：可以讓執行個體不被終止，但之後應用程式真的掛掉時也不會被替換
 - C：擴展政策與執行個體被判定不健康無關
 - D：容量上限不是問題，問題是新的執行個體活不下來
 
@@ -307,19 +307,19 @@ Cluster placement group 把執行個體放在同一個 AZ 裡靠近的位置，�
 一個 Web 應用程式在 ALB 後面，依路徑把請求送到不同的服務。一個大客戶的防火牆只允許白名單上的固定 IP。在不改變路徑路由的前提下，應該怎麼做？
 
 - A. 給 ALB 配置 Elastic IP
-- B. 建立 NLB 並配置 Elastic IP，把 ALB 註冊成 NLB 的目標
-- C. 把 ALB 換成 Classic Load Balancer
+- B. 把 ALB 換成 Classic Load Balancer
+- C. 建立 NLB 並配置 Elastic IP，把 ALB 註冊成 NLB 的目標
 - D. 建立 Gateway Load Balancer
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 NLB 每個 AZ 有固定 IP，可以指定 Elastic IP；把 ALB 註冊成 NLB 的目標，就同時有固定 IP 與 ALB 的路徑路由。Global Accelerator 也是一種做法。
 
 - A：ALB 不能配置 Elastic IP
-- C：CLB 是上一代，也沒有固定 IP
+- B：CLB 是上一代，也沒有固定 IP
 - D：GWLB 用來串接防火牆設備，不是對外提供服務
 
 </details>
@@ -328,22 +328,22 @@ NLB 每個 AZ 有固定 IP，可以指定 Elastic IP；把 ALB 註冊成 NLB 的
 
 一個應用程式要讓 `/orders/*` 與 `/reports/*` 分別送到兩組不同的 EC2，而且使用者必須先透過公司的 OIDC 身分提供者登入才能存取，開發團隊不想在應用程式裡實作登入。應該做哪兩件事？（選兩個）
 
-- A. 使用 ALB，用 path-pattern 條件的 listener rule 送到兩個 target group
+- A. 使用 Gateway Load Balancer
 - B. 在 ALB 的 HTTPS listener 加上 authenticate-oidc 動作
 - C. 使用 NLB，依 port 區分兩組 EC2
 - D. 在 security group 只允許公司的 IP
-- E. 使用 Gateway Load Balancer
+- E. 使用 ALB，用 path-pattern 條件的 listener rule 送到兩個 target group
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：B、E**
 
 ALB 的 listener rule 依路徑路由；ALB 的驗證動作在 HTTPS listener 上把使用者導到 OIDC 身分提供者登入，應用程式不必實作。
 
+- A：GWLB 用於串接網路設備
 - C：NLB 看不到 HTTP 路徑，也沒有使用者驗證
 - D：限制 IP 不等於使用者登入
-- E：GWLB 用於串接網路設備
 
 </details>
 

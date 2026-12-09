@@ -1038,19 +1038,24 @@ List<User> findNextPage(@Param("lastId") Long lastId,
 -- 為常用查詢欄位建立索引
 CREATE INDEX idx_users_username ON users(username);
 CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_status ON users(status);
 CREATE INDEX idx_users_created_at ON users(created_at);
 CREATE INDEX idx_users_city_status ON users(city, status);
 
--- 複合索引優化多條件查詢
+-- 複合索引優化多條件查詢（開頭是 status 的複合索引已涵蓋只查 status 的情況，不必再建單欄索引）
 CREATE INDEX idx_users_status_age ON users(status, age);
 CREATE INDEX idx_users_city_age_status ON users(city, age, status);
 
--- 分析查詢執行計畫
+-- 下面的查詢要的是 (status, created_at)：等值條件在前、排序欄位在後，依索引順序讀滿 20 筆就停。
+-- age > 25 是範圍條件，放在 created_at 前面會打亂排序，所以留到讀取時過濾
+CREATE INDEX idx_users_status_created_at ON users(status, created_at);
+
+-- 分析查詢執行計畫：MySQL 的 Extra 欄不應出現 Using filesort
 EXPLAIN SELECT * FROM users WHERE status = 'ACTIVE' AND age > 25 ORDER BY created_at DESC LIMIT 20;
 ```
 
-### 2. JPA 查詢優化
+### 2. 限制分頁參數
+
+Spring Boot 也能直接用 `spring.data.web.pageable.default-page-size`、`spring.data.web.pageable.max-page-size` 設定；需要更細的控制時，才自己註冊 resolver：
 
 ```java
 package com.example.pagination.config;
@@ -1079,7 +1084,7 @@ public class PaginationConfig implements WebMvcConfigurer {
         // 設定最大分頁大小
         resolver.setMaxPageSize(100);
         
-        // 設定一頁為 1 的參數（而不是 0）
+        // 頁碼從 0 開始（設成 true 則從 1 開始）
         resolver.setOneIndexedParameters(false);
         
         resolvers.add(resolver);
@@ -1104,7 +1109,8 @@ public class CachedUserService {
     /**
      * 快取熱門查詢結果
      */
-    @Cacheable(value = "userPages", key = "#status + '_' + #pageable.pageNumber + '_' + #pageable.pageSize")
+    // key 要包含排序，否則同一頁的不同排序會拿到同一份快取
+    @Cacheable(value = "userPages", key = "#status + '_' + #pageable.pageNumber + '_' + #pageable.pageSize + '_' + #pageable.sort")
     public Page<User> findUsersByStatusCached(UserStatus status, Pageable pageable) {
         return userRepository.findByStatus(status, pageable);
     }
@@ -1119,7 +1125,42 @@ public class CachedUserService {
 }
 ```
 
-### 4. 批次查詢優化
+### 4. 原生 SQL 分頁：資料與總數分開查
+
+`@Query` 只能寫在 repository 介面上，寫在 `@Service` 的方法上不會有任何作用（沒有方法本體也編譯不過）。原生 SQL 分頁時，資料與總數是兩條查詢，總數可以另外快取。在前面的 `UserRepository` 加上兩個方法（上一節的 `countUsersByStatus` 也用到 `countByStatus`）：
+
+```java
+package com.example.pagination.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
+    
+    // 前面已有的查詢方法省略
+    
+    /**
+     * 使用原生 SQL 查詢當前頁的資料
+     */
+    @Query(value = """
+        SELECT u.* FROM users u 
+        WHERE u.status = :status 
+        ORDER BY u.id DESC 
+        LIMIT :limit OFFSET :offset
+        """, nativeQuery = true)
+    List<User> findUsersWithNativeQuery(
+        @Param("status") String status,
+        @Param("limit") int limit,
+        @Param("offset") long offset
+    );
+    
+    long countByStatus(UserStatus status);
+}
+```
 
 ```java
 package com.example.pagination.service.impl;
@@ -1134,39 +1175,25 @@ import java.util.List;
 @Service
 public class OptimizedUserService {
     
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
     
-    /**
-     * 避免 N+1 查詢問題
-     */
-    public Page<User> findUsersWithOptimization(Pageable pageable) {
+    public OptimizedUserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+    
+    public Page<User> findUsersByStatus(UserStatus status, Pageable pageable) {
         // 只查詢當前頁的資料
-        List<User> users = userRepository.findUsersWithPagination(
-            pageable.getOffset(), 
-            pageable.getPageSize()
+        List<User> users = userRepository.findUsersWithNativeQuery(
+            status.name(),
+            pageable.getPageSize(),
+            pageable.getOffset()
         );
         
-        // 單獨查詢總數（可以快取）
-        long total = userRepository.countAllUsers();
+        // 單獨查詢總數（可以用上一節的 countUsersByStatus 快取）
+        long total = userRepository.countByStatus(status);
         
         return new PageImpl<>(users, pageable, total);
     }
-    
-    /**
-     * 使用原生 SQL 優化大資料查詢
-     */
-    @Query(value = """
-        SELECT u.* FROM users u 
-        WHERE u.status = :status 
-        ORDER BY u.id DESC 
-        LIMIT :limit OFFSET :offset
-        """, nativeQuery = true)
-    public List<User> findUsersWithNativeQuery(
-        @Param("status") String status,
-        @Param("limit") int limit,
-        @Param("offset") long offset
-    );
 }
 ```
 

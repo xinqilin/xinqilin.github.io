@@ -228,7 +228,7 @@ The fix: the primary must regularly confirm that it still has the support of a m
 
 ### 4. The Double 11 false alarm (logistics)
 
-The Dispatch Service has a hard-coded 5-second timeout for the driver shard. On Double 11 night, the shard's p99 latency rises to 4 seconds and occasionally exceeds 5 seconds. The Dispatch Service keeps declaring the shard failed, switches to the standby, and switches back again.
+The Dispatch Service has a hard-coded 5-second timeout for the driver shard. On the night of Double 11 (the November 11 online shopping festival), the shard's p99 latency rises to 4 seconds and occasionally exceeds 5 seconds. The Dispatch Service keeps declaring the shard failed, switches to the standby, and switches back again.
 
 <details>
 <summary>Suggested answer</summary>

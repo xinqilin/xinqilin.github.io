@@ -1,7 +1,7 @@
 ---
 title: "Issuing Your Own JWTs with Spring Security: Token Generation, Verification Filter, and Refresh Tokens"
 description: "Implementing JWT issuing and verification yourself with Spring Security: token generation, a verification filter, refresh tokens, and security configuration, plus the limits of this approach that matter in 2026."
-sourceHash: "3af6a6eb8483"
+sourceHash: "17da3e79c318"
 ---
 
 > **Written in 2021**: this post shows how to issue and verify JWTs yourself, and the frontend example keeps the token in `localStorage`, where any XSS can steal it. For new projects, have the API verify tokens issued by an IdP with Spring Security's OAuth2 Resource Server, and use a BFF for web apps that handle personal data or payments; for the trade-offs see [Authentication: Sessions, Tokens, and OAuth 2.0/OIDC](/en/post/systemdesign/authentication-session-token-oidc/) in the System Design series. For algorithm attacks and key rotation of JWTs see [JWT, JWS, and JWK Explained](/en/post/security/jose-jwt-jwk/), and for binding a token to a key see [DPoP in Practice](/en/post/security/dpop-proof-of-possession/).
@@ -583,7 +583,7 @@ public class JwtUtil {
     }
     
     /**
-     * Get the remaining validity of the token (in milliseconds)
+     * Get the lifetime of an access token (in milliseconds)
      */
     public long getExpirationTime() {
         return jwtExpiration;
@@ -958,7 +958,7 @@ public class AuthenticationService {
         String jwtToken = token.startsWith("Bearer ") ? 
             token.substring(7) : token;
         
-        tokenBlacklistService.blacklistToken(jwtToken);
+        tokenBlacklistService.blacklistToken(jwtToken, jwtUtil.extractExpiration(jwtToken));
     }
     
     /**
@@ -981,8 +981,8 @@ public class AuthenticationService {
 ```yaml
 # JWT configuration
 jwt:
-  # Use a strong secret (at least 256 bits)
-  secret: ${JWT_SECRET:dGhpc2lzYXZlcnlzZWN1cmVzZWNyZXRrZXl0aGF0aXNhdGxlYXN0MjU2Yml0c2xvbmc=}
+  # Use a strong secret (at least 256 bits); no default, so startup fails without JWT_SECRET and the sample key never reaches production
+  secret: ${JWT_SECRET}
   # Access token expiration (15 minutes)
   expiration: 900000
   # Refresh token expiration (7 days)
@@ -1015,7 +1015,7 @@ logging:
 // Generate a secure key
 public class KeyGenerator {
     public static void main(String[] args) {
-        SecretKey key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+        SecretKey key = Jwts.SIG.HS256.key().build();
         String encodedKey = Encoders.BASE64.encode(key.getEncoded());
         System.out.println("Generated key: " + encodedKey);
     }
@@ -1031,7 +1031,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
 
 @Service
 public class TokenBlacklistService {
@@ -1044,10 +1046,13 @@ public class TokenBlacklistService {
     /**
      * Add a token to the blacklist
      */
-    public void blacklistToken(String token) {
-        String key = BLACKLIST_PREFIX + token;
-        // Set the expiration equal to the token's remaining validity
-        redisTemplate.opsForValue().set(key, "blacklisted", 24, TimeUnit.HOURS);
+    public void blacklistToken(String token, Date expiresAt) {
+        // Expire with the token's remaining validity; an already expired token need not be recorded
+        Duration remaining = Duration.between(Instant.now(), expiresAt.toInstant());
+        if (remaining.isNegative() || remaining.isZero()) {
+            return;
+        }
+        redisTemplate.opsForValue().set(BLACKLIST_PREFIX + token, "blacklisted", remaining);
     }
     
     /**

@@ -230,20 +230,20 @@ WAF 的 geo match 可以和路徑條件組合，只對 `/admin/*` 生效。
 一家線上遊戲公司的登入服務用 Route 53、CloudFront 與 ALB。去年遭受大型 DDoS 時，Auto Scaling 擴展產生大量費用，而且團隊不知道怎麼應對。公司要求：攻擊期間能找 AWS 的專家協助，攻擊造成的擴展費用能獲得補償。應該選哪個？
 
 - A. Shield Standard
-- B. Shield Advanced
+- B. GuardDuty 搭配 EventBridge
 - C. WAF 搭配 rate-based rule
-- D. GuardDuty 搭配 EventBridge
+- D. Shield Advanced
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Shield Advanced 提供 Shield Response Team 的協助，以及成本保護：受保護資源因 DDoS 擴展的費用可以申請抵免。
 
 - A：Standard 已經自動啟用，但沒有專家支援與成本保護
+- B：GuardDuty 是威脅偵測，不處理 DDoS
 - C：WAF 可以擋部分 L7 攻擊，但沒有專家團隊與費用補償
-- D：GuardDuty 是威脅偵測，不處理 DDoS
 
 </details>
 
@@ -252,19 +252,19 @@ Shield Advanced 提供 Shield Response Team 的協助，以及成本保護：受
 公司用 Organizations 管理 40 個帳號，每個月都有新帳號加入。安全團隊要求：所有帳號裡的每一個 ALB 與 CloudFront，包括之後新建立的，都必須掛上同一套 WAF 規則。哪個做法最適合？
 
 - A. 在每個帳號用 CloudFormation StackSets 部署 web ACL
-- B. 用 Firewall Manager 建立 WAF 政策，套用到整個組織
-- C. 用 SCP 禁止建立沒有 web ACL 的 ALB
+- B. 用 SCP 禁止建立沒有 web ACL 的 ALB
+- C. 用 Firewall Manager 建立 WAF 政策，套用到整個組織
 - D. 每週用 AWS Config 規則檢查，再手動補上
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Firewall Manager 在整個組織套用 WAF 政策，新帳號與新資源自動套上，不必逐一處理。前提是 Organizations 與每個帳號的 AWS Config。
 
 - A：StackSets 能部署 web ACL，但不會自動把新建立的 ALB 關聯上去
-- C：SCP 的條件無法判斷 ALB 有沒有掛 web ACL
+- B：SCP 的條件無法判斷 ALB 有沒有掛 web ACL
 - D：只能事後發現，還要手動修，維運負擔大
 
 </details>
@@ -274,19 +274,19 @@ Firewall Manager 在整個組織套用 WAF 政策，新帳號與新資源自動�
 公司在 EC2 與 ECR 上執行服務。安全團隊有兩個需求：一、偵測帳號裡的可疑行為，例如執行個體與已知的惡意 IP 通訊、憑證在不尋常的地點被使用；二、持續掃描 EC2 與容器映像的軟體漏洞。應該開啟哪兩個服務？（選兩個）
 
 - A. Amazon GuardDuty
-- B. Amazon Inspector
-- C. Amazon Macie
+- B. Amazon Macie
+- C. Amazon Inspector
 - D. Amazon Detective
 - E. AWS Shield Advanced
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：A、C**
 
 GuardDuty 分析 CloudTrail、VPC Flow Logs 與 DNS 紀錄找出異常行為；Inspector 持續掃描 EC2、ECR 映像與 Lambda 的軟體漏洞。
 
-- C：Macie 找 S3 裡的敏感資料
+- B：Macie 找 S3 裡的敏感資料
 - D：Detective 用在發現之後的調查，不負責偵測
 - E：Shield Advanced 是 DDoS 防護
 
@@ -296,19 +296,19 @@ GuardDuty 分析 CloudTrail、VPC Flow Logs 與 DNS 紀錄找出異常行為；I
 
 稽核發現公司有數百個 S3 bucket，沒人知道哪些存放了客戶的身分證號與信用卡號。公司要自動找出含有敏感資料的 bucket，並持續監控。應該用哪個服務？
 
-- A. Amazon Inspector
-- B. Amazon Macie
+- A. Amazon Macie
+- B. Amazon Inspector
 - C. AWS Config
 - D. Amazon Athena 定期查詢所有物件
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 Macie 用機器學習與模式比對找出 S3 裡的敏感資料，自動探索會持續抽樣評估所有 bucket。
 
-- A：Inspector 掃描的是軟體漏洞
+- B：Inspector 掃描的是軟體漏洞
 - C：Config 記錄資源的設定，例如 bucket 是否公開，不看物件內容
 - D：要自己寫比對的 SQL，圖片、PDF 這類物件也查不了，維運負擔大
 
@@ -341,20 +341,20 @@ Network Firewall 可以依網域過濾出站流量，並用 Suricata 相容的�
 公司有 30 個帳號，GuardDuty、Inspector 與 Macie 都已開啟。安全長希望在一個地方看到所有帳號的安全發現，並依 CIS 基準檢查每個帳號的設定。應該用什麼？
 
 - A. Amazon Detective
-- B. AWS Security Hub，指定委派管理員帳號，開啟 CIS 標準
+- B. Amazon CloudWatch 儀表板
 - C. AWS Trusted Advisor
-- D. Amazon CloudWatch 儀表板
+- D. AWS Security Hub，指定委派管理員帳號，開啟 CIS 標準
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Security Hub 彙整 GuardDuty、Inspector、Macie 等服務的發現，並依 CIS、FSBP 等標準檢查設定；指定委派管理員就能看整個組織。
 
 - A：Detective 用來調查單一事件的來龍去脈，不做合規檢查
+- B：要自己收集與整理資料，不是現成的安全檢視
 - C：Trusted Advisor 提供成本、效能、安全等建議，不彙整這些服務的發現
-- D：要自己收集與整理資料，不是現成的安全檢視
 
 </details>
 

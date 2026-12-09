@@ -10,7 +10,7 @@ sourceHash: "6bc973285b98"
 
 ## In brief
 
-In its third year, the logistics platform handles 800,000 parcels a day, and the scan event table has grown to billions of rows. The Double 11 week brings five times the usual volume. The largest machine size is already in use, so the platform team decides to split the database into four shards before Double 11. Each shard is still one primary plus a synchronous standby (2-1).
+In its third year, the logistics platform handles 800,000 parcels a day, and the scan event table has grown to billions of rows. The week of Double 11 (the November 11 online shopping festival) brings five times the usual volume. The largest machine size is already in use, so the platform team decides to split the database into four shards before Double 11. Each shard is still one primary plus a synchronous standby (2-1).
 
 ```diagram
 title: The night of Double 11

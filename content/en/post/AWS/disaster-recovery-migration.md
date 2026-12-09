@@ -1,7 +1,7 @@
 ---
 title: "Disaster Recovery and Migration: RPO and RTO, Four DR Strategies, AWS Backup, and the 7 Rs with MGN, DMS, DataSync, and Transfer Family"
 description: "AWS SAA series Part 7-2: starting from a first disaster drill that took 19 hours, this post covers RPO and RTO, the four DR strategies, AWS Backup, the 7 Rs migration strategies, and the tools MGN, DMS, DataSync, and Transfer Family."
-sourceHash: "713fdd2fe2c2"
+sourceHash: "7c07ebccb5c3"
 ---
 
 > **AWS SAA series** Part 7-2 | Previous: [Monitoring and Automation](/en/post/aws/monitoring-automation/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -234,21 +234,21 @@ Warm standby runs a scaled-down but fully working environment in another Region;
 
 A company has 30 accounts using EBS, RDS, DynamoDB, and EFS. The security team wants to manage all backups centrally and copy them to a dedicated backup account; even if an attacker obtains administrator permissions, the backups in that account must not be deletable. Which two things should it do? (Choose two.)
 
-- A. Create a backup plan with AWS Backup, apply it to all accounts through an Organizations backup policy, and copy automatically to the backup account
-- B. Enable Vault Lock in compliance mode on the vault in the backup account
-- C. Write a Lambda function for each service to create snapshots
-- D. Enable CloudTrail in the backup account
+- A. Write a Lambda function for each service to create snapshots
+- B. Enable CloudTrail in the backup account
+- C. Create a backup plan with AWS Backup, apply it to all accounts through an Organizations backup policy, and copy automatically to the backup account
+- D. Enable Vault Lock in compliance mode on the vault in the backup account
 - E. Manage the snapshots with S3 lifecycle rules
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: C, D**
 
 AWS Backup manages many services and many accounts with one plan; Vault Lock in compliance mode means that, after the cooling-off period, no one can delete the backups.
 
-- C: it needs a lot of custom code to maintain, and it cannot make backups undeletable
-- D: it only records who deleted something and cannot prevent it
+- A: it needs a lot of custom code to maintain, and it cannot make backups undeletable
+- B: it only records who deleted something and cannot prevent it
 - E: EBS and RDS snapshots are not managed by S3 lifecycle rules
 
 </details>
@@ -279,21 +279,21 @@ Heterogeneous engines need the schema converted first; after the full load, DMS 
 
 A company's data center contract expires next year, and it must move 300 VMware virtual machines to AWS within three months, with no application changes and the shortest possible downtime per machine. What should it use?
 
-- A. AWS Application Migration Service
+- A. Rewrite everything as containers and deploy to ECS
 - B. Manually export an image of each virtual machine and import it
 - C. AWS DMS
-- D. Rewrite everything as containers and deploy to ECS
+- D. AWS Application Migration Service
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 MGN continuously replicates the servers' block-level data; you can launch tests first, then cut over within a short switch window, which suits a large rehost.
 
+- A: refactoring takes time, which violates the no-changes and three-month conditions
 - B: handling 300 machines by hand is too slow, and the downtime is long
 - C: DMS moves databases, not whole servers
-- D: refactoring takes time, which violates the no-changes and three-month conditions
 
 </details>
 
@@ -301,20 +301,20 @@ MGN continuously replicates the servers' block-level data; you can launch tests 
 
 A company's on-premises NAS serves 80 TB of files over NFS, and they must be synced continuously to S3 as a source for analytics. Only part of the dedicated connection's bandwidth is available each night, and the data must be verified as intact after the transfer. What should it use?
 
-- A. AWS DataSync, scheduled at night with a bandwidth limit
+- A. rsync on an EC2 instance that mounts the NAS
 - B. AWS Transfer Family
-- C. rsync on an EC2 instance that mounts the NAS
+- C. AWS DataSync, scheduled at night with a bandwidth limit
 - D. S3 Transfer Acceleration
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: C**
 
 DataSync is an online data transfer service that supports sources such as NFS, encrypts and verifies integrity automatically, and can be scheduled and bandwidth-limited.
 
+- A: you would handle parallelism, retries, verification, and scheduling yourself
 - B: Transfer Family provides SFTP and similar endpoints for others to upload to; it does not sync an on-premises NAS
-- C: you would handle parallelism, retries, verification, and scheduling yourself
 - D: it only speeds up uploads and does not handle sync or verification
 
 </details>
@@ -323,21 +323,21 @@ DataSync is an online data transfer service that supports sources such as NFS, e
 
 Hundreds of suppliers of a logistics company upload shipment lists to the company's SFTP server every day. The company wants to move the server to AWS and store the files directly in S3, but the suppliers' clients and account workflow must not change. What should it use?
 
-- A. An AWS Transfer Family SFTP endpoint, storing in S3
+- A. S3 presigned URLs
 - B. AWS DataSync
 - C. An EC2 instance running an SFTP server, periodically copying files to S3
-- D. S3 presigned URLs
+- D. An AWS Transfer Family SFTP endpoint, storing in S3
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Transfer Family provides a managed SFTP endpoint that stores files directly in S3, and suppliers only change the connection address.
 
+- A: suppliers would have to switch to HTTP uploads, which violates the no-client-changes condition
 - B: DataSync does not provide an SFTP endpoint for external connections
 - C: workable, but you operate the server and its high availability yourself
-- D: suppliers would have to switch to HTTP uploads, which violates the no-client-changes condition
 
 </details>
 

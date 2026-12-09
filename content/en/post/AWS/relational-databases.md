@@ -1,7 +1,7 @@
 ---
 title: "Relational Databases: RDS Multi-AZ and Read Replicas, Backup and Restore, Aurora Architecture and Global Database"
 description: "AWS SAA series Part 5-1: starting from a Double 11 read replica that fell three minutes behind, this post covers RDS Multi-AZ and read replicas, backups and point-in-time restore, RDS Proxy, and Aurora's architecture and Global Database."
-sourceHash: "16dab5dc36a1"
+sourceHash: "ec930ce8f387"
 ---
 
 > **AWS SAA series** Part 5-1 | Previous: [Block and File Storage](/en/post/aws/block-file-storage/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -10,7 +10,7 @@ sourceHash: "16dab5dc36a1"
 
 ## In brief
 
-The order database is RDS for PostgreSQL in a Multi-AZ deployment: one primary node, plus a standby node in another AZ that is replicated synchronously. A week before Double 11, read traffic from the tracking page and the Driver App is five times normal, and the primary's CPU reaches 80%.
+The order database is RDS for PostgreSQL in a Multi-AZ deployment: one primary node, plus a standby node in another AZ that is replicated synchronously. A week before Double 11 (the November 11 online shopping festival), read traffic from the tracking page and the Driver App is five times normal, and the primary's CPU reaches 80%.
 
 ```diagram
 title: On Double 11 night, drivers see three-minute-old data
@@ -208,19 +208,19 @@ A read replica offloads reads, and the reports can tolerate replication lag.
 A financial services company runs its trading system on Aurora MySQL in Tokyo. Regulation requires a database in another Region that can take over, with an RPO measured in seconds and an RTO within minutes. What should it do?
 
 - A. Copy a snapshot to Osaka every hour
-- B. Create a secondary cluster of an Aurora Global Database in Osaka
-- C. Add three more Aurora replicas in Tokyo
+- B. Add three more Aurora replicas in Tokyo
+- C. Create a secondary cluster of an Aurora Global Database in Osaka
 - D. Turn on Backtrack
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Global Database replication lag is usually under one second, and when the primary Region fails, the secondary cluster can be failed over to become the primary.
 
 - A: the RPO is one hour, and the restore takes time too
-- C: all in the same Region, so a Region-level failure is not covered
+- B: all in the same Region, so a Region-level failure is not covered
 - D: Backtrack rewinds time and has nothing to do with cross-Region
 
 </details>
@@ -230,19 +230,19 @@ Global Database replication lag is usually under one second, and when the primar
 An internal tool's database is used only during weekday working hours and sits completely idle at night and on weekends; the daytime load is also hard to predict. The company wants the lowest database cost without writing its own start/stop schedule. What should it use?
 
 - A. Regular Aurora instances with a Reserved Instance purchase
-- B. Aurora Serverless v2 with the minimum capacity set to 0 ACU
+- B. RDS for MySQL with two read replicas
 - C. An RDS Multi-AZ DB cluster
-- D. RDS for MySQL with two read replicas
+- D. Aurora Serverless v2 with the minimum capacity set to 0 ACU
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Serverless v2 adjusts capacity to the load and, when idle, can drop to 0 ACU and pause automatically.
 
 - A: Reserved Instances suit steady, around-the-clock load; you pay for them while idle
-- C, D: both are fixed instances that are billed while idle, and they cost more
+- B, C: both are fixed instances that are billed while idle, and they cost more
 
 </details>
 
@@ -271,19 +271,19 @@ Point-in-time restore creates a new instance and can restore to any moment withi
 
 An Aurora PostgreSQL cluster has one writer and four replicas, and the application reads through the reader endpoint. The data team starts running analytics queries on the replicas, and the application's read latency becomes erratic. What should it do?
 
-- A. Point the analytics queries at the cluster endpoint
-- B. Create a custom endpoint that includes only two replicas dedicated to analytics; the application switches to another custom endpoint that includes only the other replicas
+- A. Create a custom endpoint that includes only two replicas dedicated to analytics; the application switches to another custom endpoint that includes only the other replicas
+- B. Point the analytics queries at the cluster endpoint
 - C. Replace all the replicas with a larger instance class
 - D. Turn on Aurora Global Database
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 A custom endpoint limits connections to a chosen set of instances, so analytics and application reads no longer land on the same instance.
 
-- A: the cluster endpoint is the primary, so analytics queries would slow down writes
+- B: the cluster endpoint is the primary, so analytics queries would slow down writes
 - C: more expensive, and the two kinds of reads are still mixed together
 - D: unrelated to isolating reads
 
@@ -294,21 +294,21 @@ A custom endpoint limits connections to a chosen set of instances, so analytics 
 A news site uses Aurora MySQL. During breaking news, read traffic jumps tenfold within minutes, and is low the rest of the time. The company wants to handle the peaks automatically without keeping many instances running all the time. Which two things should it do? (Choose two.)
 
 - A. Configure Aurora Auto Scaling to add and remove replicas based on CPU or connections
-- B. Switch the application's reads to the reader endpoint
+- B. Convert to an RDS Multi-AZ (instance) deployment
 - C. Switch the application's reads to the cluster endpoint
 - D. Change the writer to the largest instance class
-- E. Convert to an RDS Multi-AZ (instance) deployment
+- E. Switch the application's reads to the reader endpoint
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: A, E**
 
 Auto Scaling adds and removes replicas automatically; the reader endpoint spreads connections across all replicas, and newly added replicas automatically get a share of the traffic.
 
+- B: the standby cannot serve reads, so it does not help with a read spike
 - C: the cluster endpoint connects only to the primary, so added replicas would go unused
 - D: keeping the largest instance running all the time wastes money in normal periods
-- E: the standby cannot serve reads, so it does not help with a read spike
 
 </details>
 
@@ -317,20 +317,20 @@ Auto Scaling adds and removes replicas automatically; the reader endpoint spread
 A company is upgrading RDS for MySQL to a new major version. It wants to validate on a copy of the production data first, with the shortest downtime at cutover and no data loss. What should it do?
 
 - A. Run the major version upgrade directly on the production database
-- B. Use RDS Blue/Green Deployments
+- B. Promote a read replica, then upgrade it
 - C. Restore a snapshot, upgrade it, and after validation point the application at it
-- D. Promote a read replica, then upgrade it
+- D. Use RDS Blue/Green Deployments
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Blue/Green Deployments creates a continuously synchronized copy of the environment, where you upgrade and validate; the switchover usually takes under a minute with no data loss.
 
 - A: downtime during the upgrade, and no way back if something goes wrong
+- B: after promotion it no longer synchronizes, so later writes are lost in the same way
 - C: writes made after the snapshot are lost and must be backfilled separately
-- D: after promotion it no longer synchronizes, so later writes are lost in the same way
 
 </details>
 

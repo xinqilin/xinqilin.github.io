@@ -10,7 +10,7 @@ sourceHash: "c39207774f14"
 
 ## In brief
 
-On Double 11 night, the support phones ring one call after another. Parcel assignments are stored in the `assignments` table: a parcel can have many assignment records, and the one whose `ended_at` is empty is the driver currently responsible. A reassign transaction looks up the current assignment, ends it, and inserts a new one. Since 2-2 sharded by parcel ID, all assignments of one parcel live in the same shard, so this is an ordinary local transaction.
+On the night of Double 11 (the November 11 online shopping festival), the support phones ring one call after another. Parcel assignments are stored in the `assignments` table: a parcel can have many assignment records, and the one whose `ended_at` is empty is the driver currently responsible. A reassign transaction looks up the current assignment, ends it, and inserts a new one. Since 2-2 sharded by parcel ID, all assignments of one parcel live in the same shard, so this is an ordinary local transaction.
 
 ```diagram
 title: The same parcel reassigned twice

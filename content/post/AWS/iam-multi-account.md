@@ -339,20 +339,20 @@ Role 給的是會自動更新的暫時憑證，程式裡沒有任何金鑰；pol
 開發團隊要能自己建立 Lambda 的執行 role，資安團隊不想每次審核，但必須保證開發者無法透過新建的 role 取得超過自己的權限。應該用什麼？
 
 - A. SCP
-- B. Permissions boundary，並要求新建的 role 必須掛上它
+- B. 給開發者 `IAMFullAccess`，事後用 CloudTrail 稽核
 - C. IAM Access Analyzer
-- D. 給開發者 `IAMFullAccess`，事後用 CloudTrail 稽核
+- D. Permissions boundary，並要求新建的 role 必須掛上它
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Permissions boundary 設定 role 的權限上限。要求開發者建立的 role 一定要掛指定的 boundary，新 role 的權限就不會超過 boundary，開發者無法藉此升權。
 
 - A：SCP 作用在整個帳號，無法區分「開發者建的 role」與其他 role
+- B：事後稽核擋不住升權，`IAMFullAccess` 也遠超過需要
 - C：Access Analyzer 能找出問題，但不能事先防止
-- D：事後稽核擋不住升權，`IAMFullAccess` 也遠超過需要
 
 </details>
 
@@ -360,20 +360,20 @@ Permissions boundary 設定 role 的權限上限。要求開發者建立的 role
 
 一個手機 App 讓使用者用 email 或社群帳號註冊登入，登入後把照片直接上傳到 S3 的個人資料夾，不經過公司的伺服器。應該用哪兩個元件？（選兩個）
 
-- A. Amazon Cognito user pool，處理註冊與登入
+- A. 每位 App 使用者建立一個 IAM user
 - B. Amazon Cognito identity pool，用登入的 token 換取只能寫入個人資料夾的 AWS 暫時憑證
-- C. 每位 App 使用者建立一個 IAM user
+- C. Amazon Cognito user pool，處理註冊與登入
 - D. 把一組存取金鑰內嵌在 App 裡
 - E. 把 bucket 設成公開寫入
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：B、C**
 
 User pool 是使用者目錄，負責註冊、登入並發 token；identity pool 把 token 換成權限受限的 AWS 暫時憑證，policy 可以用使用者的 identity ID 限定只能寫自己的路徑。
 
-- C：IAM user 不是給大量終端使用者用的，也有數量上限
+- A：IAM user 不是給大量終端使用者用的，也有數量上限
 - D：App 可以被反組譯，內嵌的金鑰等於公開
 - E：任何人都能寫入，不能接受
 
@@ -383,19 +383,19 @@ User pool 是使用者目錄，負責註冊、登入並發 token；identity pool
 
 公司有 30 個 AWS 帳號，員工帳號都在 Okta。公司希望員工用 Okta 登入就能存取被指派的帳號，人員異動時自動同步，並且不再建立 IAM user。最適合的做法是？
 
-- A. 在每個帳號建立 IAM user，用腳本和 Okta 同步
-- B. IAM Identity Center 以 Okta 為外部身分提供者，用 SCIM 同步使用者與群組，用 permission set 指派帳號與權限
+- A. IAM Identity Center 以 Okta 為外部身分提供者，用 SCIM 同步使用者與群組，用 permission set 指派帳號與權限
+- B. 在每個帳號建立 IAM user，用腳本和 Okta 同步
 - C. Amazon Cognito user pool 接 Okta
 - D. 在每個帳號各自設定 SAML 身分提供者與 role
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 Identity Center 是員工存取多個帳號的標準做法：接一次 Okta，SCIM 自動同步人員，permission set 集中定義權限並指派到各帳號。
 
-- A：違反「不建 IAM user」的要求，同步腳本也是額外的維運
+- B：違反「不建 IAM user」的要求，同步腳本也是額外的維運
 - C：Cognito 是給 App 終端使用者的，不是員工存取 AWS 帳號
 - D：可行，但 30 個帳號各設一次，維運負擔遠大於 B
 
@@ -406,19 +406,19 @@ Identity Center 是員工存取多個帳號的標準做法：接一次 Okta，SC
 帳號 A 的 Lambda 每天要從帳號 B 的 S3 bucket 讀取檔案，處理後寫到帳號 A 自己的 bucket。最簡單又安全的權限設計是？
 
 - A. Lambda 扮演帳號 B 的 role 讀檔，再用同一組憑證寫到帳號 A 的 bucket
-- B. 帳號 B 的 bucket policy 允許帳號 A 的 Lambda 執行 role 讀取；Lambda 的執行 role 同時允許讀 B 的 bucket、寫 A 的 bucket
-- C. 在帳號 B 建立 IAM user，把金鑰放進 Lambda 的環境變數
+- B. 在帳號 B 建立 IAM user，把金鑰放進 Lambda 的環境變數
+- C. 帳號 B 的 bucket policy 允許帳號 A 的 Lambda 執行 role 讀取；Lambda 的執行 role 同時允許讀 B 的 bucket、寫 A 的 bucket
 - D. 把帳號 B 的 bucket 設成公開讀取
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 用 resource-based policy 跨帳號，Lambda 保留自己帳號的權限，一組憑證就能讀 B、寫 A。跨帳號時兩邊都要允許：B 的 bucket policy 與 A 的執行 role 缺一不可。
 
 - A：扮演 B 的 role 之後只剩 role 的權限，除非 A 的 bucket 也允許那個 role，否則寫不進去
-- C：長期金鑰，而且放在環境變數
+- B：長期金鑰，而且放在環境變數
 - D：公開讀取不符合安全要求
 
 </details>
@@ -428,20 +428,20 @@ Identity Center 是員工存取多個帳號的標準做法：接一次 Okta，SC
 資安稽核要求列出所有被分享給組織外部的 S3 bucket、KMS 金鑰與 IAM role。應該用哪個工具？
 
 - A. IAM credential report
-- B. IAM Access Analyzer
+- B. 主控台的 Access Advisor
 - C. CloudTrail
-- D. 主控台的 Access Advisor
+- D. IAM Access Analyzer
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Access Analyzer 的外部存取分析器會分析 resource-based policy，找出分享給組織或帳號外部的資源。
 
 - A：credential report 只列出 IAM user 的憑證狀態
+- B：Access Advisor 看的是權限最後使用時間，用來收回沒用到的權限
 - C：CloudTrail 記錄 API 呼叫，不分析誰「可以」存取
-- D：Access Advisor 看的是權限最後使用時間，用來收回沒用到的權限
 
 </details>
 

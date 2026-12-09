@@ -248,19 +248,19 @@ Intelligent-Tiering 依每個物件的存取紀錄自動在層之間搬移，沒
 一家證券公司的交易紀錄依法要保存 7 年，期間內任何人都不能修改或刪除，包括系統管理員與 AWS 帳號的 root。應該怎麼做？
 
 - A. 開啟版本控制與 MFA Delete
-- B. 開啟 Object Lock，使用 compliance 模式，保存期間 7 年
-- C. 開啟 Object Lock，使用 governance 模式
+- B. 開啟 Object Lock，使用 governance 模式
+- C. 開啟 Object Lock，使用 compliance 模式，保存期間 7 年
 - D. 在 bucket policy 拒絕所有的 `s3:DeleteObject`
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Compliance 模式在保存期間內，任何人都不能覆寫或刪除，包括 root。
 
 - A：root 可以用 MFA 刪除
-- C：有 `s3:BypassGovernanceRetention` 權限的人可以繞過
+- B：有 `s3:BypassGovernanceRetention` 權限的人可以繞過
 - D：管理員可以改掉 bucket policy
 
 </details>
@@ -269,19 +269,19 @@ Compliance 模式在保存期間內，任何人都不能覆寫或刪除，包括
 
 公司在東京的 bucket 設定了到大阪的跨 Region 複寫，兩邊都開了版本控制。新上傳的物件都出現在大阪，但設定之前就存在的幾千萬個物件沒有。應該怎麼做？
 
-- A. 重新建立複寫規則
-- B. 用 S3 Batch Replication 複寫既有的物件
+- A. 用 S3 Batch Replication 複寫既有的物件
+- B. 重新建立複寫規則
 - C. 開啟 Replication Time Control
 - D. 開啟刪除標記複寫
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 複寫只處理設定之後的新物件，既有的物件要用 Batch Replication。
 
-- A：重建規則一樣只處理新物件
+- B：重建規則一樣只處理新物件
 - C：RTC 是新物件複寫的時間保證
 - D：與既有物件無關
 
@@ -292,20 +292,20 @@ Compliance 模式在保存期間內，任何人都不能覆寫或刪除，包括
 一個手機 App 讓使用者上傳大頭照到 S3。App 不能內建任何 AWS 憑證，上傳的權限要有時間限制，照片也不要經過後端伺服器。應該怎麼做？
 
 - A. 把 bucket 設成公開寫入
-- B. 後端驗證使用者後，產生一個 PUT 的 presigned URL 給 App，App 直接上傳到 S3
+- B. App 把照片傳給後端，後端再上傳
 - C. 在 App 裡放一組只有 `s3:PutObject` 權限的 IAM user 金鑰
-- D. App 把照片傳給後端，後端再上傳
+- D. 後端驗證使用者後，產生一個 PUT 的 presigned URL 給 App，App 直接上傳到 S3
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Presigned URL 用後端的權限簽名，有期限，App 拿到後直接上傳到 S3。
 
 - A：任何人都能寫入
+- B：可行，但照片經過後端，違反要求
 - C：App 裡的金鑰會被拆出來，而且是長期憑證
-- D：可行，但照片經過後端，違反要求
 
 </details>
 
@@ -359,19 +359,19 @@ Transfer Acceleration 讓上傳先進到最近的邊緣節點，再走 AWS 的�
 一個分析工作每秒從 S3 讀取數萬個小物件，所有物件都放在 `logs/` 這一個前綴下。工作常收到 503 Slow Down。應該怎麼做？
 
 - A. 改用 Glacier Instant Retrieval
-- B. 把物件分散到多個前綴，例如依日期與服務名稱
-- C. 開啟 Transfer Acceleration
+- B. 開啟 Transfer Acceleration
+- C. 把物件分散到多個前綴，例如依日期與服務名稱
 - D. 開啟版本控制
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 S3 的請求速率以前綴計算，分散到多個前綴，總吞吐量就能倍數增加。
 
 - A：儲存類別與請求速率上限無關，還多了取回費
-- C：加速的是遠距離傳輸
+- B：加速的是遠距離傳輸
 - D：與請求速率無關
 
 </details>

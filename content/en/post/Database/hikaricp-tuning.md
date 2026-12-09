@@ -1,7 +1,7 @@
 ---
 title: "HikariCP Connection Pool Tuning"
-description: "How the core HikariCP parameters are derived, how max-lifetime relates to MySQL wait_timeout, and how to set up leak detection and Actuator monitoring, with sizing formulas, recommended values per workload, and fixes for common errors."
-sourceHash: "97fa3cd6b350"
+description: "How to size the HikariCP pool (maximum-pool-size) and derive its other core parameters, how max-lifetime relates to MySQL wait_timeout, and how to set up leak detection and Actuator monitoring, with sizing formulas, recommended values per workload, and fixes for common errors."
+sourceHash: "e59897ae3934"
 ---
 
 ## Why you need a connection pool

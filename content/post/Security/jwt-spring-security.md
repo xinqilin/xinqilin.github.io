@@ -591,7 +591,7 @@ public class JwtUtil {
     }
     
     /**
-     * 獲取 Token 的剩餘有效時間（毫秒）
+     * 獲取 Access Token 的有效期長度（毫秒）
      */
     public long getExpirationTime() {
         return jwtExpiration;
@@ -966,7 +966,7 @@ public class AuthenticationService {
         String jwtToken = token.startsWith("Bearer ") ? 
             token.substring(7) : token;
         
-        tokenBlacklistService.blacklistToken(jwtToken);
+        tokenBlacklistService.blacklistToken(jwtToken, jwtUtil.extractExpiration(jwtToken));
     }
     
     /**
@@ -989,8 +989,8 @@ public class AuthenticationService {
 ```yaml
 # JWT 配置
 jwt:
-  # 使用強密鑰（至少256位）
-  secret: ${JWT_SECRET:dGhpc2lzYXZlcnlzZWN1cmVzZWNyZXRrZXl0aGF0aXNhdGxlYXN0MjU2Yml0c2xvbmc=}
+  # 使用強密鑰（至少256位）；不給預設值，沒設定 JWT_SECRET 時啟動就失敗，避免範例金鑰被帶上線
+  secret: ${JWT_SECRET}
   # Access Token 過期時間（15分鐘）
   expiration: 900000
   # Refresh Token 過期時間（7天）
@@ -1023,7 +1023,7 @@ logging:
 // 生成安全的密鑰
 public class KeyGenerator {
     public static void main(String[] args) {
-        SecretKey key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+        SecretKey key = Jwts.SIG.HS256.key().build();
         String encodedKey = Encoders.BASE64.encode(key.getEncoded());
         System.out.println("Generated key: " + encodedKey);
     }
@@ -1039,7 +1039,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
 
 @Service
 public class TokenBlacklistService {
@@ -1052,10 +1054,13 @@ public class TokenBlacklistService {
     /**
      * 將 Token 加入黑名單
      */
-    public void blacklistToken(String token) {
-        String key = BLACKLIST_PREFIX + token;
-        // 設定過期時間等於 Token 的剩餘有效時間
-        redisTemplate.opsForValue().set(key, "blacklisted", 24, TimeUnit.HOURS);
+    public void blacklistToken(String token, Date expiresAt) {
+        // 過期時間等於 Token 的剩餘有效時間；已過期的 token 不必記錄
+        Duration remaining = Duration.between(Instant.now(), expiresAt.toInstant());
+        if (remaining.isNegative() || remaining.isZero()) {
+            return;
+        }
+        redisTemplate.opsForValue().set(BLACKLIST_PREFIX + token, "blacklisted", remaining);
     }
     
     /**

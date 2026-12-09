@@ -34,9 +34,9 @@ macOS 內建的 `awk` 是 **BSD awk**（One True AWK），而 Linux 發行版通
 | TCP/IP 連線 (`/inet/tcp`) | 支援 | 不支援 |
 | `PROCINFO` | 支援 | 不支援 |
 | `printf "%'d"` 千位分隔 | 支援 | 不支援 |
-| 正規表達式 interval (`{n,m}`) | 支援 | 不支援（需 --re-interval） |
+| 正規表達式 interval（`{n,m}`） | 支援 | 依版本而定，舊版不支援 |
 
-**gawk-only 功能請明確標注**，或提供替代寫法。macOS 用戶如需完整功能：`brew install gawk`。
+下文只有 gawk 能用的語法（`asort`、`PROCINFO["sorted_in"]`、`arr[i][j]` 陣列的陣列）會在註解標「gawk 限定」。BSD awk 遇到 `asort` 與 `arr[i][j]` 會直接報錯，遇到 `PROCINFO` 卻不會：它只是一個普通陣列，迴圈照跑但不排序，結果看起來正常，最容易忽略。macOS 用戶如需完整功能：`brew install gawk`。
 
 ### POSIX awk
 POSIX 標準的 awk 功能最小但最廣泛相容。跨平台腳本應優先使用 POSIX awk 功能。
@@ -381,7 +381,7 @@ awk '{
 awk '{
     arr[NR] = $1
 } END {
-    n = asort(arr)  # 排序值
+    n = asort(arr)  # 排序值（gawk 限定；POSIX 寫法：在 END 逐行 print，再接 | sort）
     for (i=1; i<=n; i++) {
         print arr[i]
     }
@@ -400,7 +400,7 @@ awk 'BEGIN {SUBSEP = ":"} {
     }
 }' file.txt
 
-# 二維統計
+# 二維統計（陣列的陣列，gawk 限定；POSIX 寫法用上面的 SUBSEP）
 awk '{
     sales[$1][$2] += $3
 } END {
@@ -434,7 +434,7 @@ awk '{
     }
     
     print "\n=== Top 10 IP Addresses ==="
-    PROCINFO["sorted_in"] = "@val_num_desc"
+    PROCINFO["sorted_in"] = "@val_num_desc"  # gawk 限定；POSIX 寫法：print ip[addr], addr | "sort -nr | head -10"
     n = 0
     for (addr in ip) {
         if (++n <= 10) print addr, ip[addr]
@@ -641,13 +641,13 @@ NR>1 {
 }
 END {
     print "\nDaily Sales:"
-    PROCINFO["sorted_in"] = "@ind_str_asc"
+    PROCINFO["sorted_in"] = "@ind_str_asc"  # gawk 限定
     for (date in daily_sales) {
         printf "%-12s: $%8.2f\n", date, daily_sales[date]
     }
     
     print "\nProduct Sales:"
-    PROCINFO["sorted_in"] = "@val_num_desc"
+    PROCINFO["sorted_in"] = "@val_num_desc"  # gawk 限定
     for (product in product_sales) {
         printf "%-15s: $%8.2f (%4.1f%%)\n", 
                product, product_sales[product], 
@@ -755,7 +755,7 @@ awk '
     value = kv[2]
     gsub(/^[ \t]+|[ \t]+$/, "", key)
     gsub(/^[ \t]+|[ \t]+$/, "", value)
-    config[section][key] = value
+    config[section][key] = value  # 陣列的陣列，gawk 限定
 }
 END {
     for (sect in config) {
@@ -972,7 +972,7 @@ awk 'function f(x) {return x*x} {print f($1)}' file.txt  # 自訂函數
 
 # 專家階段
 awk '/start/,/end/ {if(/important/) print}' file.txt  # 複雜模式
-awk 'BEGIN{PROCINFO["sorted_in"]="@val_num_desc"} ...'  # 進階特性
+awk 'BEGIN{PROCINFO["sorted_in"]="@val_num_desc"} ...'  # 進階特性（gawk 限定）
 ```
 
 AWK 是文本處理和資料分析的強大工具，掌握其核心概念和常用技巧，能夠大幅提升資料處理的效率和準確性。記住：AWK 的核心在於模式-動作程式設計思維，善用這個特性能夠解決複雜的文本處理問題。

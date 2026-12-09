@@ -1,7 +1,7 @@
 ---
 title: "Cost Optimization: Purchase Options, Data Transfer Charges, and Budgets, Cost Anomaly Detection, Cost Explorer, Compute Optimizer, and Trusted Advisor"
 description: "AWS SAA series Part 7-3: starting from a sandbox account that burned a month of budget over a long weekend, this post covers purchase options, data transfer charges, Budgets, Cost Explorer, Compute Optimizer, and Trusted Advisor."
-sourceHash: "2495292e2651"
+sourceHash: "5809f91990df"
 ---
 
 > **AWS SAA series** Part 7-3 | Previous: [Disaster Recovery and Migration](/en/post/aws/disaster-recovery-migration/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -10,7 +10,7 @@ sourceHash: "2495292e2651"
 
 ## In brief
 
-Every decision table in the earlier posts has a "cost" column, and in many rows the cost is money. Before Double 11, the platform's bill was reviewed on its own by finance for the first time, and the cause was the sandbox account.
+Every decision table in the earlier posts has a "cost" column, and in many rows the cost is money. Before Double 11 (the November 11 online shopping festival), the platform's bill was reviewed on its own by finance for the first time, and the cause was the sandbox account.
 
 ```diagram
 title: After a long weekend, the sandbox account burned a month of budget
@@ -226,21 +226,21 @@ Work that can be interrupted, can be rerun, and has flexible timing is the class
 
 A company lets developers experiment freely in a sandbox account. Finance requires that the owner be notified when the month's spend is forecast to exceed the budget, and that creating new EC2 instances be blocked automatically once actual spend exceeds it. Which two things should the company do? (Choose two.)
 
-- A. Create an AWS Budgets budget with an alert on the forecasted amount
-- B. Configure a budget action that applies an SCP blocking EC2 creation to the sandbox account when the budget is exceeded
-- C. Have someone check Cost Explorer every morning
-- D. Create a CloudWatch billing alarm that sends an email when triggered
+- A. Have someone check Cost Explorer every morning
+- B. Create a CloudWatch billing alarm that sends an email when triggered
+- C. Create an AWS Budgets budget with an alert on the forecasted amount
+- D. Configure a budget action that applies an SCP blocking EC2 creation to the sandbox account when the budget is exceeded
 - E. Turn on Trusted Advisor
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: C, D**
 
 Budgets can alert on the forecast; a budget action automatically applies an SCP or IAM policy when the budget is exceeded.
 
-- C: Manual, not automatic, and the problem might be noticed a day late
-- D: A billing alarm looks at the current estimated charges, not the month-end forecast, and it cannot apply an SCP
+- A: Manual, not automatic, and the problem might be noticed a day late
+- B: A billing alarm looks at the current estimated charges, not the month-end forecast, and it cannot apply an SCP
 - E: Trusted Advisor finds idle resources; it does not manage budgets
 
 </details>
@@ -271,21 +271,21 @@ A user-defined tag must be activated as a cost allocation tag in the Billing con
 
 A company has 60 accounts. Each account's spend varies widely and also changes with the seasons, so it is hard to set a fixed budget threshold. Finance wants to be notified as soon as the spend of a service or account suddenly becomes abnormal. What should it use?
 
-- A. AWS Cost Anomaly Detection
+- A. AWS Compute Optimizer
 - B. AWS Budgets, with a fixed threshold per account
 - C. AWS Pricing Calculator
-- D. AWS Compute Optimizer
+- D. AWS Cost Anomaly Detection
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Cost Anomaly Detection uses machine learning to learn the usual spending pattern and finds anomalies, so you do not set thresholds yourself.
 
+- A: Gives size recommendations, not anomaly notifications
 - B: A fixed threshold reflects seasonal changes poorly, and you would have to maintain 60 of them
 - C: Used for estimating beforehand
-- D: Gives size recommendations, not anomaly notifications
 
 </details>
 
@@ -293,20 +293,20 @@ Cost Anomaly Detection uses machine learning to learn the usual spending pattern
 
 A team suspects that its EC2 and Lambda configurations are all oversized. It wants recommendations for smaller sizes based on past actual usage, without writing its own analysis code. What should it use?
 
-- A. AWS Compute Optimizer
+- A. AWS Budgets
 - B. The AWS Cost Explorer forecast
-- C. AWS Budgets
+- C. AWS Compute Optimizer
 - D. AWS Config
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: C**
 
 Compute Optimizer analyzes CloudWatch metrics and recommends sizes for EC2, Auto Scaling groups, EBS, Lambda, and more.
 
+- A: Manages budgets and notifications
 - B: Forecasts future spend, not sizes
-- C: Manages budgets and notifications
 - D: Records configuration and does not analyze usage
 
 </details>
@@ -315,21 +315,21 @@ Compute Optimizer analyzes CloudWatch metrics and recommends sizes for EC2, Auto
 
 A research institute publishes a dataset of several hundred TB in S3, and AWS accounts of other companies will download it in large volumes. The institute wants the downloading account to pay for the transfer and the requests. What should it do?
 
-- A. Enable Requester Pays on the bucket
+- A. Create an IAM user for each downloader
 - B. Put the dataset behind CloudFront
 - C. Switch to S3 Glacier Deep Archive
-- D. Create an IAM user for each downloader
+- D. Enable Requester Pays on the bucket
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 With Requester Pays enabled, the requester pays for requests and transfer, and the bucket owner pays only for storage.
 
+- A: Adds management work and does not change who pays
 - B: Lowers latency and part of the transfer cost, but the institute still pays
 - C: Retrieval involves waiting, and it does not change who pays
-- D: Adds management work and does not change who pays
 
 </details>
 
@@ -338,19 +338,19 @@ With Requester Pays enabled, the requester pays for requests and transfer, and t
 A development team stopped all its EC2 instances on Friday night and found on Monday that there were still related charges over the weekend. Which two charges still accrue while an instance is stopped? (Choose two.)
 
 - A. The attached EBS volumes
-- B. The Elastic IP allocated to the instance
+- B. The instance's data transfer charges
 - C. The instance's usage hours
-- D. The instance's data transfer charges
+- D. The Elastic IP allocated to the instance
 - E. The instance's vCPU license fees
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: A, D**
 
 EBS volumes and Elastic IPs are charged regardless of the instance's state.
 
-- C, D: A stopped instance has no usage charge and no data transfer charge
+- B, C: A stopped instance has no usage charge and no data transfer charge
 - E: The operating system license fee is part of the instance usage charge, so it is not charged while stopped either
 
 </details>

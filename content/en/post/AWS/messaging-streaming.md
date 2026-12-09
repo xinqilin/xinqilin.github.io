@@ -1,7 +1,7 @@
 ---
 title: "Messaging and Streaming: SQS Visibility Timeout and DLQ, SNS Fan-out, EventBridge, Kinesis, and MSK and Amazon MQ"
 description: "AWS SAA series Part 6-1: starting from a delivery notification sent three times, this post covers the SQS visibility timeout, FIFO queues, and DLQ, SNS fan-out, EventBridge, Kinesis and Firehose, and MSK and Amazon MQ for existing Kafka and JMS applications."
-sourceHash: "108988d0a214"
+sourceHash: "5a1254c0d213"
 ---
 
 > **AWS SAA series** Part 6-1 | Previous: [DynamoDB and Caching](/en/post/aws/dynamodb-caching/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -21,7 +21,7 @@ note Q: Hidden for 30 s
   The visibility timeout is the default 30 seconds: once a message is received, it is hidden for 30 seconds. If it is not deleted in that time, it reappears in the queue.
 C -> P: Notify: delivered
 note P: Takes 40 s to reply [danger]
-  On the evening of Double 11 the merchant's system is busy, and each webhook call takes 40 seconds to respond. The order service is waiting for the response and has not deleted the message.
+  On the evening of Double 11 (the November 11 online shopping festival), the merchant's system is busy, and each webhook call takes 40 seconds to respond. The order service is waiting for the response and has not deleted the message.
 note Q: Message reappears [danger]
 Q --> C: Other instance polls [danger]
 C -> P: Notify again [danger]
@@ -262,19 +262,19 @@ FIFO keeps strict order within a message group, different groups can be processe
 When an order is placed, the inventory, shipping, and loyalty points systems must all process it. The three systems work at different speeds, none of them may affect the other two if it goes down, and after recovery each must be able to catch up on the orders from while it was down. Which two things should be done? (Choose two.)
 
 - A. The order service publishes the event to an SNS topic
-- B. Each system gets its own SQS queue that subscribes to the topic
-- C. The three systems poll the same SQS queue
+- B. The three systems poll the same SQS queue
+- C. Each system gets its own SQS queue that subscribes to the topic
 - D. Use an SQS FIFO queue instead
 - E. The order service calls the three systems synchronously, one after another
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: A, C**
 
 SNS fans the event out to each system's own SQS queue. When a system is down, its messages stay in its queue and are processed after it recovers.
 
-- C: A message is received by only one system, so the other two never get it
+- B: A message is received by only one system, so the other two never get it
 - D: FIFO has nothing to do with one-to-many
 - E: If any one system goes down or slows, the order service is held up
 
@@ -285,19 +285,19 @@ SNS fans the event out to each system's own SQS queue. When a system is down, it
 A Lambda function processes SQS messages. A few messages are malformed, fail every time, and keep reappearing. They use up the function's concurrency and hide the real error rate from the team. What should it do?
 
 - A. Set the visibility timeout to 0
-- B. Configure a DLQ with `maxReceiveCount` set to 3, and set an alarm on the DLQ message count
-- C. Shorten the message retention period to 1 minute
+- B. Shorten the message retention period to 1 minute
+- C. Configure a DLQ with `maxReceiveCount` set to 3, and set an alarm on the DLQ message count
 - D. Switch to SNS
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 A message received more than 3 times moves to the DLQ and stops using processing resources. The alarm sends the team to find the cause, and after the fix the messages can be redriven.
 
 - A: The message reappears immediately, so retries become more frequent
-- C: Good messages might also expire before they are processed
+- B: Good messages might also expire before they are processed
 - D: SNS does not solve processing failures
 
 </details>
@@ -307,20 +307,20 @@ A message received more than 3 times moves to the DLQ and stops using processing
 A gaming platform receives hundreds of thousands of player events per second. Three teams need to read the same data in real time: one builds a live leaderboard, one does cheat detection, and one writes to a data lake. After the cheat detection model is updated, it must be able to reprocess the past 7 days of data. What should it use?
 
 - A. An SQS standard queue
-- B. Kinesis Data Streams with a retention period of 7 days or more
+- B. Amazon Data Firehose
 - C. SNS fan-out to three Lambda functions
-- D. Amazon Data Firehose
+- D. Kinesis Data Streams with a retention period of 7 days or more
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Kinesis Data Streams lets multiple consumers each read the same data, and within the retention period any of them can read again from any position.
 
 - A: A message goes to only one consumer and is deleted after processing, so it cannot be replayed
+- B: Firehose only delivers to a destination; it cannot replay, and it cannot serve multiple custom consumers
 - C: SNS does not retain messages, so it cannot replay
-- D: Firehose only delivers to a destination; it cannot replay, and it cannot serve multiple custom consumers
 
 </details>
 
@@ -329,18 +329,18 @@ Kinesis Data Streams lets multiple consumers each read the same data, and within
 A website wants to send click records into Amazon Redshift for analysis, and a delay of a few minutes is acceptable. The team does not want to write or maintain any consumer code. What should it use?
 
 - A. Kinesis Data Streams with a consumer the team writes
-- B. Amazon Data Firehose with Redshift as the destination
-- C. SQS with a consumer on EC2
+- B. SQS with a consumer on EC2
+- C. Amazon Data Firehose with Redshift as the destination
 - D. Amazon MSK
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Firehose is a managed delivery service. It buffers and then writes to Redshift, with no consumer to write.
 
-- A, C: You must write and maintain the consumer yourself
+- A, B: You must write and maintain the consumer yourself
 - D: You must manage Kafka topics and consumers, which is a heavier operational burden
 
 </details>
@@ -349,19 +349,19 @@ Firehose is a managed delivery service. It buffers and then writes to Redshift, 
 
 A company's on-premises order system uses Apache ActiveMQ, and the application sends and receives messages over JMS. The company wants to move it to AWS, reduce broker operations, and not change the application's code. What should it use?
 
-- A. Amazon SQS
-- B. Amazon MQ
+- A. Amazon MQ
+- B. Amazon SQS
 - C. Amazon SNS
 - D. Amazon Kinesis Data Streams
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 Amazon MQ is managed ActiveMQ and RabbitMQ, and it supports standard protocols such as JMS, so the application does not need to be rewritten.
 
-- A, C, D: All of them require rewriting the application's send and receive logic
+- B, C, D: All of them require rewriting the application's send and receive logic
 
 </details>
 

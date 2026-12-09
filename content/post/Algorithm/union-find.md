@@ -48,7 +48,7 @@ aliases:
 ```java
 public class UnionFind {
     private int[] parent;  // parent[i] 表示元素 i 的父節點
-    private int[] rank;    // rank[i] 表示以 i 為根的樹的高度
+    private int[] rank;    // rank[i] 是以 i 為根的樹高上界（路徑壓縮後不一定等於實際高度）
     private int components; // 連通分量的數量
     
     public UnionFind(int n) {
@@ -229,7 +229,7 @@ class UnionFind {
         return true;
     }
 
-    public int components() { return components; }
+    public int getComponentCount() { return components; }  // 與基本實作同名，後面的題目兩個版本都能用
 }
 ```
 
@@ -249,8 +249,8 @@ class UnionFind {
 | 初始化 | O(n) | 建立 n 個獨立集合 |
 | Find（無優化） | O(n) | 最壞情況下需要遍歷整條鏈 |
 | Union（無優化） | O(n) | 需要呼叫 Find 操作 |
-| Find（路徑壓縮） | O(α(n)) | α(n) 是阿克曼函數的反函數 |
-| Union（按秩合併） | O(α(n)) | 近似常數時間 |
+| Find（路徑壓縮 + 按秩合併） | O(α(n)) 均攤 | 只用其中一種優化是 O(log n)，見上表 |
+| Union（路徑壓縮 + 按秩合併） | O(α(n)) 均攤 | 兩次 Find 加上常數時間的合併 |
 
 其中 α(n) 是阿克曼函數的反函數，在實際應用中可視為常數。
 

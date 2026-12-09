@@ -266,19 +266,19 @@ FIFO 在同一個 message group 內嚴格依序，不同 group 可以平行處�
 訂單成立時，庫存、出貨、會員點數三個系統都要處理。三個系統的處理速度不同，任何一個當機都不能影響其他兩個，恢復後要能補處理當機期間的訂單。應該做哪兩件事？（選兩個）
 
 - A. 訂單服務把事件發布到一個 SNS topic
-- B. 每個系統各建一個 SQS 佇列，訂閱這個 topic
-- C. 三個系統輪詢同一個 SQS 佇列
+- B. 三個系統輪詢同一個 SQS 佇列
+- C. 每個系統各建一個 SQS 佇列，訂閱這個 topic
 - D. 改用 SQS FIFO 佇列
 - E. 訂單服務依序同步呼叫三個系統
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：A、C**
 
 SNS 把事件扇出到每個系統自己的 SQS 佇列；某個系統當機時，訊息留在它的佇列裡，恢復後再處理。
 
-- C：一則訊息只會被一個系統取走，其他兩個收不到
+- B：一則訊息只會被一個系統取走，其他兩個收不到
 - D：FIFO 與一對多無關
 - E：任何一個系統當機或變慢都會拖住訂單服務
 
@@ -289,19 +289,19 @@ SNS 把事件扇出到每個系統自己的 SQS 佇列；某個系統當機時�
 一個 Lambda 函式處理 SQS 的訊息。有幾則訊息格式錯誤，每次處理都失敗，不斷重新出現，佔用函式的並行數，也讓團隊看不出真正的錯誤率。應該怎麼做？
 
 - A. 把可見性逾時設成 0
-- B. 設定 DLQ，`maxReceiveCount` 設為 3，並對 DLQ 的訊息數設告警
-- C. 縮短訊息保留期間到 1 分鐘
+- B. 縮短訊息保留期間到 1 分鐘
+- C. 設定 DLQ，`maxReceiveCount` 設為 3，並對 DLQ 的訊息數設告警
 - D. 改用 SNS
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 訊息被取走超過 3 次就移到 DLQ，不再佔用處理資源；告警讓團隊去查原因，修好後可以 redrive。
 
 - A：訊息立刻重新出現，重試更頻繁
-- C：正常的訊息也可能在處理前過期
+- B：正常的訊息也可能在處理前過期
 - D：SNS 不解決處理失敗的問題
 
 </details>
@@ -311,20 +311,20 @@ SNS 把事件扇出到每個系統自己的 SQS 佇列；某個系統當機時�
 一個遊戲平台每秒收到數十萬筆玩家事件。三個團隊要即時讀取同一份資料：一個做即時排行，一個做作弊偵測，一個寫進資料湖。作弊偵測的模型更新後，要能重新處理過去 7 天的資料。應該用什麼？
 
 - A. SQS 標準佇列
-- B. Kinesis Data Streams，保留期間 7 天以上
+- B. Amazon Data Firehose
 - C. SNS 扇出到三個 Lambda
-- D. Amazon Data Firehose
+- D. Kinesis Data Streams，保留期間 7 天以上
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Kinesis Data Streams 讓多個消費者各自讀同一份資料，保留期間內可以從任何位置重新讀取。
 
 - A：一則訊息只給一個消費者，處理完就刪除，不能重播
+- B：Firehose 只負責送到目的地，不能重播，也不能給多個自訂消費者讀
 - C：SNS 不保留，不能重播
-- D：Firehose 只負責送到目的地，不能重播，也不能給多個自訂消費者讀
 
 </details>
 
@@ -333,18 +333,18 @@ Kinesis Data Streams 讓多個消費者各自讀同一份資料，保留期間�
 一個網站要把點擊紀錄送進 Amazon Redshift 做分析，可以接受幾分鐘的延遲。團隊不想寫或維護任何消費者程式。應該用什麼？
 
 - A. Kinesis Data Streams 加上自己寫的消費者
-- B. Amazon Data Firehose，目的地設為 Redshift
-- C. SQS 加上 EC2 上的消費者
+- B. SQS 加上 EC2 上的消費者
+- C. Amazon Data Firehose，目的地設為 Redshift
 - D. Amazon MSK
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Firehose 是託管的傳送服務，緩衝後寫入 Redshift，不必寫消費者。
 
-- A、C：要自己寫與維護消費者
+- A、B：要自己寫與維護消費者
 - D：要管理 Kafka 的主題與消費者，維運負擔較大
 
 </details>
@@ -353,19 +353,19 @@ Firehose 是託管的傳送服務，緩衝後寫入 Redshift，不必寫消費�
 
 一家公司地端的訂單系統使用 Apache ActiveMQ，應用程式透過 JMS 收送訊息。公司要把它搬到 AWS，減少 broker 的維運，而且不想改應用程式的程式碼。應該用什麼？
 
-- A. Amazon SQS
-- B. Amazon MQ
+- A. Amazon MQ
+- B. Amazon SQS
 - C. Amazon SNS
 - D. Amazon Kinesis Data Streams
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 Amazon MQ 是託管的 ActiveMQ 與 RabbitMQ，支援 JMS 等標準協定，應用程式不必改寫。
 
-- A、C、D：都要改寫應用程式的收送邏輯
+- B、C、D：都要改寫應用程式的收送邏輯
 
 </details>
 

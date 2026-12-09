@@ -1,7 +1,7 @@
 ---
 title: "Spring Data JPA Pageable Pagination: Specification Queries, Slice, and Keyset Deep Paging"
 description: "Implementing pagination with Spring Data JPA Pageable: dynamic queries with Specification, pagination DTOs, and a layered design, plus the performance problem of deep OFFSET paging and how Slice and keyset pagination solve it."
-sourceHash: "ba9cbf04d79e"
+sourceHash: "4921340e1c61"
 ---
 
 > Applies to: Spring Boot 3 and later (`jakarta.persistence`, Hibernate 6 and later). This is a long post. If you only want to fix pagination performance on large data sets, jump straight to [OFFSET pagination performance and alternatives](#offset-pagination-performance-and-alternatives); for the trap of JOIN FETCH combined with paging, see [Detecting and Fixing JPA N+1 Queries](/en/post/database/jpa-n-plus-1/).
@@ -1030,19 +1030,24 @@ List<User> findNextPage(@Param("lastId") Long lastId,
 -- Create indexes on frequently queried columns
 CREATE INDEX idx_users_username ON users(username);
 CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_status ON users(status);
 CREATE INDEX idx_users_created_at ON users(created_at);
 CREATE INDEX idx_users_city_status ON users(city, status);
 
--- Composite indexes speed up multi-condition queries
+-- Composite indexes speed up multi-condition queries (a composite index that starts with status already covers status-only queries, so no single-column index is needed)
 CREATE INDEX idx_users_status_age ON users(status, age);
 CREATE INDEX idx_users_city_age_status ON users(city, age, status);
 
--- Analyze the query execution plan
+-- The query below needs (status, created_at): equality first, then the sort column, so it reads in index order and stops after 20 rows.
+-- age > 25 is a range condition; placed before created_at it would break the order, so it is filtered while reading
+CREATE INDEX idx_users_status_created_at ON users(status, created_at);
+
+-- Analyze the query execution plan: in MySQL, the Extra column should not show Using filesort
 EXPLAIN SELECT * FROM users WHERE status = 'ACTIVE' AND age > 25 ORDER BY created_at DESC LIMIT 20;
 ```
 
-### 2. JPA query optimization
+### 2. Limiting pagination parameters
+
+Spring Boot can also set these directly with `spring.data.web.pageable.default-page-size` and `spring.data.web.pageable.max-page-size`; register your own resolver only when you need finer control:
 
 ```java
 package com.example.pagination.config;
@@ -1071,7 +1076,7 @@ public class PaginationConfig implements WebMvcConfigurer {
         // Set the maximum page size
         resolver.setMaxPageSize(100);
         
-        // Make pages one-based (instead of zero-based)
+        // Page numbers start at 0 (set it to true to start at 1)
         resolver.setOneIndexedParameters(false);
         
         resolvers.add(resolver);
@@ -1096,7 +1101,8 @@ public class CachedUserService {
     /**
      * Caches the results of popular queries
      */
-    @Cacheable(value = "userPages", key = "#status + '_' + #pageable.pageNumber + '_' + #pageable.pageSize")
+    // The key must include the sort, or different sorts of the same page get the same cache entry
+    @Cacheable(value = "userPages", key = "#status + '_' + #pageable.pageNumber + '_' + #pageable.pageSize + '_' + #pageable.sort")
     public Page<User> findUsersByStatusCached(UserStatus status, Pageable pageable) {
         return userRepository.findByStatus(status, pageable);
     }
@@ -1111,7 +1117,42 @@ public class CachedUserService {
 }
 ```
 
-### 4. Batch query optimization
+### 4. Native SQL pagination: query the rows and the total separately
+
+`@Query` only works on a repository interface; on a method of a `@Service` it does nothing (and without a method body it does not compile). With native SQL pagination, the rows and the total are two queries, and the total can be cached separately. Add two methods to the earlier `UserRepository` (the previous section's `countUsersByStatus` uses `countByStatus` too):
+
+```java
+package com.example.pagination.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
+    
+    // Query methods shown earlier are omitted
+    
+    /**
+     * Query the current page's rows with native SQL
+     */
+    @Query(value = """
+        SELECT u.* FROM users u 
+        WHERE u.status = :status 
+        ORDER BY u.id DESC 
+        LIMIT :limit OFFSET :offset
+        """, nativeQuery = true)
+    List<User> findUsersWithNativeQuery(
+        @Param("status") String status,
+        @Param("limit") int limit,
+        @Param("offset") long offset
+    );
+    
+    long countByStatus(UserStatus status);
+}
+```
 
 ```java
 package com.example.pagination.service.impl;
@@ -1126,39 +1167,25 @@ import java.util.List;
 @Service
 public class OptimizedUserService {
     
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
     
-    /**
-     * Avoids the N+1 query problem
-     */
-    public Page<User> findUsersWithOptimization(Pageable pageable) {
-        // Query only the data of the current page
-        List<User> users = userRepository.findUsersWithPagination(
-            pageable.getOffset(), 
-            pageable.getPageSize()
+    public OptimizedUserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+    
+    public Page<User> findUsersByStatus(UserStatus status, Pageable pageable) {
+        // Query only the current page's rows
+        List<User> users = userRepository.findUsersWithNativeQuery(
+            status.name(),
+            pageable.getPageSize(),
+            pageable.getOffset()
         );
         
-        // Query the total separately (it can be cached)
-        long total = userRepository.countAllUsers();
+        // Query the total separately (it can use the previous section's countUsersByStatus cache)
+        long total = userRepository.countByStatus(status);
         
         return new PageImpl<>(users, pageable, total);
     }
-    
-    /**
-     * Uses native SQL to optimize queries over large data sets
-     */
-    @Query(value = """
-        SELECT u.* FROM users u 
-        WHERE u.status = :status 
-        ORDER BY u.id DESC 
-        LIMIT :limit OFFSET :offset
-        """, nativeQuery = true)
-    public List<User> findUsersWithNativeQuery(
-        @Param("status") String status,
-        @Param("limit") int limit,
-        @Param("offset") long offset
-    );
 }
 ```
 

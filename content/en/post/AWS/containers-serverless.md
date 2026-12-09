@@ -1,7 +1,7 @@
 ---
 title: "Containers and Serverless: ECS, EKS, and Fargate, Lambda Concurrency and Limits, and API Gateway and Step Functions"
 description: "AWS SAA series Part 3-2: starting from a Lambda function that exhausted the database connections, this post covers how to choose between ECS, EKS, and Fargate, Lambda concurrency and limits, RDS Proxy, and API Gateway and Step Functions."
-sourceHash: "aa0c775a98fb"
+sourceHash: "6e507a95c641"
 ---
 
 > **AWS SAA series** Part 3-2 | Previous: [EC2, Auto Scaling, and Load Balancing](/en/post/aws/ec2-autoscaling-elb/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -17,7 +17,7 @@ title: Lambda exhausts the database connections
 actors: D Driver App | S S3 | F Lambda | P PostgreSQL | A Orders API
 D -> S: Upload POD photo
 S -> F: One trigger per photo
-  After the Double 11 delivery peak, there are thousands of photos a second. S3 event notifications invoke Lambda asynchronously, and Lambda can add thousands of execution environments every 10 seconds, so it quickly scales to several hundred concurrent executions.
+  After the delivery peak of Double 11 (the November 11 online shopping festival), there are thousands of photos a second. S3 event notifications invoke Lambda asynchronously, and Lambda can add thousands of execution environments every 10 seconds, so it quickly scales to several hundred concurrent executions.
 note F: Concurrency hits 800 [danger]
 F -> P: 2 connections each [danger]
   Following best practice, the code creates a connection pool outside the handler, so each execution environment holds two connections. 800 execution environments mean 1,600 connections, far above the database's connection limit.
@@ -242,22 +242,22 @@ A task role's permissions go to the application inside the container, using shor
 
 A Lambda function triggered by SQS writes to Amazon RDS for MySQL. At traffic peaks, the database reports too many connections, and other applications cannot connect either. Which two things should you do? (Choose two.)
 
-- A. Add RDS Proxy between Lambda and the database
+- A. Change the database to a larger instance type
 - B. Set reserved concurrency on the function to limit its maximum concurrency
 - C. Increase the Lambda memory
 - D. Turn on provisioned concurrency
-- E. Change the database to a larger instance type
+- E. Add RDS Proxy between Lambda and the database
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: B, E**
 
 RDS Proxy pools and shares connections; reserved concurrency limits the function's concurrency, so the number of connections has an upper bound. With an SQS trigger, messages that are not processed stay in the queue for the next attempt; you can also set the maximum concurrency directly in the SQS event source mapping.
 
+- A: It can raise the connection limit, but it only postpones the problem; with more traffic it will fail the same way
 - C: Memory affects execution speed, not the number of connections
 - D: Provisioned concurrency solves cold starts and may even put more environments online connected at once
-- E: It can raise the connection limit, but it only postpones the problem; with more traffic it will fail the same way
 
 </details>
 
@@ -266,20 +266,20 @@ RDS Proxy pools and shares connections; reserved concurrency limits the function
 An API is built from API Gateway and Lambda. Every weekday from 9 a.m. to 10 a.m. traffic surges, and product requires that responses during this window have no delay caused by cold starts. What should you do?
 
 - A. Set reserved concurrency
-- B. Set provisioned concurrency, and raise it on a schedule before 9 a.m.
+- B. Increase the timeout
 - C. Set the function's memory to the maximum
-- D. Increase the timeout
+- D. Set provisioned concurrency, and raise it on a schedule before 9 a.m.
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Provisioned concurrency initializes execution environments in advance, so there are no cold starts; raising it on a schedule only during the peak keeps the cost down.
 
 - A: Reserved concurrency only guarantees and limits concurrency; it does not initialize anything in advance
+- B: It has nothing to do with cold starts
 - C: It may make initialization a bit faster, but cold starts still happen
-- D: It has nothing to do with cold starts
 
 </details>
 
@@ -288,19 +288,19 @@ Provisioned concurrency initializes execution environments in advance, so there 
 A Lambda function is connected to a VPC so that it can reach an RDS database in a private subnet. Now it also has to call an external payment gateway API, but the connection keeps timing out. What should you do?
 
 - A. Move the Lambda function to a public subnet
-- B. Keep Lambda in the private subnet, and point the private subnet's default route to a NAT gateway in a public subnet
-- C. Assign an Elastic IP to Lambda
+- B. Assign an Elastic IP to Lambda
+- C. Keep Lambda in the private subnet, and point the private subnet's default route to a NAT gateway in a public subnet
 - D. Create a gateway endpoint for the payment gateway
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 A Lambda function connected to a VPC has no public IP, so to reach the internet it must go through a NAT gateway.
 
 - A: In a public subnet it still has no public IP, so it still cannot get out
-- C: You cannot assign an Elastic IP to Lambda
+- B: You cannot assign an Elastic IP to Lambda
 - D: A gateway endpoint supports only S3 and DynamoDB
 
 </details>
@@ -309,19 +309,19 @@ A Lambda function connected to a VPC has no public IP, so to reach the internet 
 
 A company wants to open its data API to hundreds of paying customers. Each customer has its own API key and a monthly call limit, and the results of popular queries should be cached to reduce the backend load. What should it use?
 
-- A. API Gateway HTTP API
-- B. API Gateway REST API, with usage plans and API caching
+- A. API Gateway REST API, with usage plans and API caching
+- B. API Gateway HTTP API
 - C. ALB with Lambda
 - D. Lambda Function URL
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 REST APIs support API keys, usage plans (throttling and quotas), and caching.
 
-- A: HTTP APIs have no API keys, usage plans, or caching
+- B: HTTP APIs have no API keys, usage plans, or caching
 - C, D: Neither manages usage by customer API key
 
 </details>
@@ -331,20 +331,20 @@ REST APIs support API keys, usage plans (throttling and quotas), and caching.
 An insurance claim workflow: receive the application, check the documents automatically, wait for a claims specialist to review (which may take days), pay, and notify the customer. Every step must be traceable, failures must retry automatically, and each claim must be paid only once. What should orchestrate it?
 
 - A. One Lambda function that calls each step in order
-- B. A Step Functions Standard workflow
+- B. A chain of SQS queues
 - C. A Step Functions Express workflow
-- D. A chain of SQS queues
+- D. A Step Functions Standard workflow
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 A Standard workflow can run for up to one year, is exactly-once, lets you trace the state of every step, and costs no compute while waiting.
 
 - A: Lambda has an execution time limit, so it cannot wait for days
+- B: It can be done, but you would write the workflow state, retries, and waiting yourself
 - C: Express runs for at most 5 minutes, and for asynchronous it is at-least-once
-- D: It can be done, but you would write the workflow state, retries, and waiting yourself
 
 </details>
 
@@ -353,19 +353,19 @@ A Standard workflow can run for up to one year, is exactly-once, lets you trace 
 A video transcoding job takes 1 to 2 hours each time, needs 16 GB of memory, and is triggered by S3 upload events. It currently runs on Lambda and often fails with timeouts. The operational burden must be small. What should you do?
 
 - A. Set the Lambda timeout and memory to the maximum
-- B. Have the S3 event trigger an EventBridge rule that starts an ECS on Fargate task to run the transcoding
-- C. Switch to Step Functions Express and split the transcoding across multiple Lambda functions
+- B. Switch to Step Functions Express and split the transcoding across multiple Lambda functions
+- C. Have the S3 event trigger an EventBridge rule that starts an ECS on Fargate task to run the transcoding
 - D. Use Lambda@Edge
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Both the execution time and the memory exceed Lambda's limits; Fargate has no such limits and needs no server management.
 
 - A: Memory tops out at 10 GB, and the execution time is nowhere near 1 hour
-- C: Express runs for at most 5 minutes, and transcoding cannot always be split up
+- B: Express runs for at most 5 minutes, and transcoding cannot always be split up
 - D: Lambda@Edge has stricter limits and a different purpose
 
 </details>

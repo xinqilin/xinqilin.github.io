@@ -1,7 +1,7 @@
 ---
 title: "Final Review: 20 Mixed SAA-C03 Practice Questions, a Keyword Table, and the Most Confused Services"
 description: "AWS SAA series Part 8-1: the series review. It simulates SAA-C03 with 20 mixed-scenario questions and collects a keyword table for the four exam domains, the services most often confused, the common traps, and the logistics platform's final architecture."
-sourceHash: "0c8f5a0b63e8"
+sourceHash: "f58c8e6b40a4"
 ---
 
 > **AWS SAA series** Part 8-1 (final review) | Previous: [Cost Optimization](/en/post/aws/cost-optimization/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -196,22 +196,22 @@ Cross-account access uses a role and temporary credentials, with no long-term ke
 
 An order service receives tens of thousands of orders per second during promotions. The backend takes a few hundred milliseconds per order, requests often time out, and orders must not be lost. Which two things should you do? (Choose two)
 
-- A. The front end publishes orders to an SNS topic, and SNS pushes them directly to the backend's HTTP endpoint
-- B. The front end writes orders to an SQS queue, and the backend reads and processes them from the queue
+- A. The front end writes orders to an SQS queue, and the backend reads and processes them from the queue
+- B. The front end publishes orders to an SNS topic, and SNS pushes them directly to the backend's HTTP endpoint
 - C. Replace the backend with a larger instance and do not scale
-- D. The backend Auto Scaling group uses target tracking on "messages in the queue per instance"
-- E. Write orders to the local disk of the front-end instance first
+- D. Write orders to the local disk of the front-end instance first
+- E. The backend Auto Scaling group uses target tracking on "messages in the queue per instance"
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B, D**
+**Answer: A, E**
 
 A queue absorbs the spike, and a message does not disappear until it is processed successfully; scaling on the backlog per instance makes the number of backend instances follow the queue length.
 
-- A: SNS does not buffer for the backend; when the backend is overwhelmed, deliveries are retried and may eventually fail
+- B: SNS does not buffer for the backend; when the backend is overwhelmed, deliveries are retried and may eventually fail
 - C: the capacity is fixed, so it is still not enough at the peak
-- E: when the instance is terminated, the orders are gone
+- D: when the instance is terminated, the orders are gone
 
 </details>
 
@@ -329,22 +329,22 @@ DAX is a cache built for DynamoDB and is compatible with the DynamoDB API; swapp
 
 The bucket for delivery records must be accessible only from applications inside the production account's VPC, with no traffic over the internet; even if someone obtains credentials that have permission, they must not be able to read from outside the VPC. Which two things should you do? (Choose two)
 
-- A. Create an S3 gateway endpoint in the VPC and add it to the private subnets' route table
+- A. Turn on Macie
 - B. Let the private subnets reach S3 through a NAT Gateway
-- C. Add a condition to the bucket policy: deny every request where `aws:SourceVpce` is not this endpoint
-- D. Turn on Macie
-- E. Turn on S3 Block Public Access
+- C. Turn on S3 Block Public Access
+- D. Create an S3 gateway endpoint in the VPC and add it to the private subnets' route table
+- E. Add a condition to the bucket policy: deny every request where `aws:SourceVpce` is not this endpoint
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, C**
+**Answer: D, E**
 
 A gateway endpoint sends traffic from the VPC straight to S3; the bucket policy denies other sources with `aws:SourceVpce`, so leaked credentials cannot read from outside the VPC.
 
+- A: Macie finds sensitive data; it does not restrict access
 - B: going through NAT means using the public S3 endpoint
-- D: Macie finds sensitive data; it does not restrict access
-- E: prevents public access, but does not stop requests that carry valid credentials from outside the VPC
+- C: prevents public access, but does not stop requests that carry valid credentials from outside the VPC
 
 </details>
 
@@ -354,20 +354,20 @@ A company's API runs 24 hours a day all year on EC2 and Fargate, and usage has b
 
 - A. Move everything to Dedicated Hosts
 - B. Buy Compute Savings Plans for the steady baseline
-- C. Keep everything On-Demand and save with Auto Scaling
+- C. Run the nightly batch on Spot
 - D. Buy three-year Reserved Instances for the batch's peak capacity
-- E. Run the nightly batch on Spot
+- E. Keep everything On-Demand and save with Auto Scaling
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B, E**
+**Answer: B, C**
 
 Steady usage trades a commitment for a discount, and Compute Savings Plans cover both EC2 and Fargate; an interruptible batch uses Spot.
 
 - A: the most expensive, used for licensing or compliance
-- C: Auto Scaling saves idle capacity, not the unit price
 - D: the batch runs only a few hours a night, so reserving capacity for the whole day is not worth it
+- E: Auto Scaling saves idle capacity, not the unit price
 
 </details>
 

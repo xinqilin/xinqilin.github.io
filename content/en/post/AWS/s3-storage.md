@@ -1,7 +1,7 @@
 ---
 title: "S3: Storage Classes and Lifecycle, Versioning and Object Lock, Replication, Access Control, and Performance"
 description: "AWS SAA series Part 4-1: starting from a lifecycle rule with no prefix filter, this post covers S3 storage classes and lifecycle rules, versioning and Object Lock, replication, presigned URLs and access control, and request performance."
-sourceHash: "246d49a6aaa9"
+sourceHash: "36cf998dd53b"
 ---
 
 > **AWS SAA series** Part 4-1 | Previous: [Containers and Serverless](/en/post/aws/containers-serverless/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -244,19 +244,19 @@ Intelligent-Tiering moves each object between tiers automatically based on its a
 A securities firm must keep its trading records for 7 years by law. During that time no one may modify or delete them, including system administrators and the root user of the AWS account. What should the firm do?
 
 - A. Enable versioning and MFA Delete
-- B. Enable Object Lock in compliance mode with a 7-year retention period
-- C. Enable Object Lock in governance mode
+- B. Enable Object Lock in governance mode
+- C. Enable Object Lock in compliance mode with a 7-year retention period
 - D. Deny all `s3:DeleteObject` in the bucket policy
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 In compliance mode, no one can overwrite or delete during the retention period, including root.
 
 - A: Root can delete with MFA
-- C: A user with the `s3:BypassGovernanceRetention` permission can bypass it
+- B: A user with the `s3:BypassGovernanceRetention` permission can bypass it
 - D: An administrator can change the bucket policy
 
 </details>
@@ -265,19 +265,19 @@ In compliance mode, no one can overwrite or delete during the retention period, 
 
 A company set up cross-Region replication from its Tokyo bucket to Osaka, with versioning enabled on both. Newly uploaded objects appear in Osaka, but the tens of millions of objects that existed before the setup do not. What should the company do?
 
-- A. Recreate the replication rule
-- B. Use S3 Batch Replication to replicate the existing objects
+- A. Use S3 Batch Replication to replicate the existing objects
+- B. Recreate the replication rule
 - C. Enable Replication Time Control
 - D. Enable delete marker replication
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 Replication handles only new objects added after the setup; existing objects need Batch Replication.
 
-- A: A recreated rule still handles only new objects
+- B: A recreated rule still handles only new objects
 - C: RTC is a time guarantee for replicating new objects
 - D: Unrelated to existing objects
 
@@ -288,20 +288,20 @@ Replication handles only new objects added after the setup; existing objects nee
 A mobile app lets users upload profile photos to S3. The app must not embed any AWS credentials, the upload permission must be time-limited, and the photos must not pass through the backend server. What should the company do?
 
 - A. Make the bucket publicly writable
-- B. After the backend authenticates the user, it generates a PUT presigned URL for the app, and the app uploads directly to S3
+- B. The app sends the photo to the backend, and the backend uploads it
 - C. Embed in the app the keys of an IAM user that has only `s3:PutObject` permission
-- D. The app sends the photo to the backend, and the backend uploads it
+- D. After the backend authenticates the user, it generates a PUT presigned URL for the app, and the app uploads directly to S3
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 A presigned URL is signed with the backend's permissions and has an expiry; the app gets it and uploads directly to S3.
 
 - A: Anyone can write
+- B: Works, but the photo passes through the backend, which violates the requirement
 - C: Keys inside the app can be extracted, and they are long-term credentials
-- D: Works, but the photo passes through the backend, which violates the requirement
 
 </details>
 
@@ -355,19 +355,19 @@ Versioning makes both overwrites and deletes recoverable; the lifecycle rule rem
 An analytics job reads tens of thousands of small objects per second from S3, all under the single prefix `logs/`. The job often receives 503 Slow Down. What should the company do?
 
 - A. Switch to Glacier Instant Retrieval
-- B. Spread the objects across multiple prefixes, for example by date and service name
-- C. Enable Transfer Acceleration
+- B. Enable Transfer Acceleration
+- C. Spread the objects across multiple prefixes, for example by date and service name
 - D. Enable versioning
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 S3 request rates are counted per prefix; spreading objects across multiple prefixes multiplies the total throughput.
 
 - A: The storage class has nothing to do with the request rate limit, and adds retrieval fees
-- C: It speeds up long-distance transfers
+- B: It speeds up long-distance transfers
 - D: Unrelated to request rate
 
 </details>

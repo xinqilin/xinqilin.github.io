@@ -256,20 +256,20 @@ Geolocation 依使用者的位置決定答案，適合授權與法規；設定�
 網站的圖片放在 S3，前面有 CloudFront。安全團隊發現有人繞過 CloudFront 直接讀 S3 的物件。bucket 的物件用 SSE-KMS 加密。應該怎麼做？
 
 - A. 把 bucket 設成公開，靠 CloudFront 的快取減少直接讀取
-- B. 建立 Origin Access Control，設定到 CloudFront 的來源；bucket policy 只允許這個 distribution，並在 KMS key policy 允許 CloudFront 使用
+- B. 在 S3 開啟 Transfer Acceleration
 - C. 建立 Origin Access Identity
-- D. 在 S3 開啟 Transfer Acceleration
+- D. 建立 Origin Access Control，設定到 CloudFront 的來源；bucket policy 只允許這個 distribution，並在 KMS key policy 允許 CloudFront 使用
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 OAC 讓 bucket 只接受來自指定 CloudFront distribution 的請求，而且支援 SSE-KMS；使用 KMS 時，key policy 也要允許 CloudFront 解密。
 
 - A：公開 bucket 正好讓人繞過 CloudFront
+- B：Transfer Acceleration 加速上傳，與存取控制無關
 - C：OAI 是舊的做法，不支援 SSE-KMS（要額外的變通）
-- D：Transfer Acceleration 加速上傳，與存取控制無關
 
 </details>
 
@@ -299,19 +299,19 @@ Global Accelerator 提供兩個固定的 anycast IP，支援 UDP，內建健康�
 
 公司透過 Direct Connect 連到 AWS。VPC 裡的服務都註冊在 Route 53 的私有 hosted zone `corp.internal`。地端的伺服器要能解析這些名字，地端也要保留自己的 DNS 伺服器。應該怎麼做？
 
-- A. 把 `corp.internal` 改成公開的 hosted zone
-- B. 在 VPC 建立 VPC Resolver 的 inbound endpoint，地端 DNS 把 `corp.internal` 的查詢轉送到 endpoint 的 IP
+- A. 在 VPC 建立 VPC Resolver 的 inbound endpoint，地端 DNS 把 `corp.internal` 的查詢轉送到 endpoint 的 IP
+- B. 把 `corp.internal` 改成公開的 hosted zone
 - C. 在 VPC 建立 outbound endpoint
 - D. 在地端的 hosts 檔加上每個服務的 IP
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 Inbound endpoint 讓 VPC 外部（地端）的 DNS 查詢進到 VPC 的解析器，就能查到私有 zone。
 
-- A：內部名稱會暴露在網際網路上
+- B：內部名稱會暴露在網際網路上
 - C：outbound 方向相反，是讓 VPC 查地端的名字
 - D：IP 會變，而且每台伺服器都要維護
 
@@ -321,19 +321,19 @@ Inbound endpoint 讓 VPC 外部（地端）的 DNS 查詢進到 VPC 的解析器
 
 一個線上課程平台用 CloudFront 提供 HLS 影片，每部影片由數百個片段檔組成。只有付費會員能觀看，平台不想改動網站上既有的影片 URL。應該用什麼？
 
-- A. 對每個片段檔產生 signed URL
-- B. Signed cookie
+- A. Signed cookie
+- B. 對每個片段檔產生 signed URL
 - C. 把 S3 bucket 設為私有，不做其他設定
 - D. CloudFront 的地理限制
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 Signed cookie 一次授權一組檔案，而且不必改變 URL，正好適合 HLS 這種由很多片段組成的影片。
 
-- A：要對數百個片段各簽一個 URL，播放器也要改用這些 URL
+- B：要對數百個片段各簽一個 URL，播放器也要改用這些 URL
 - C：只阻止了所有人直接讀 S3，沒有區分會員
 - D：地理限制依國家，不依會員身分
 
@@ -344,21 +344,21 @@ Signed cookie 一次授權一組檔案，而且不必改變 URL，正好適合 H
 一家公司要把總部的資料中心接到 AWS：一週內就要連通；長期需要穩定的頻寬與延遲；主要連線故障時要有備援，成本要低。應該做哪兩件事？（選兩個）
 
 - A. 先建立 Site-to-Site VPN，之後保留作為備援
-- B. 申請 Direct Connect 作為長期的主要連線
+- B. 用 VPC Peering 連到總部
 - C. 在同一個 Direct Connect 地點申請兩條專線，取代 VPN
 - D. 為每位員工設定 Client VPN
-- E. 用 VPC Peering 連到總部
+- E. 申請 Direct Connect 作為長期的主要連線
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：A、E**
 
 VPN 幾小時就能建好，滿足一週內連通；Direct Connect 提供長期的穩定頻寬；專線拉好後 VPN 保留當備援，成本比第二組專線低。
 
+- B：VPC Peering 只能連 VPC，不能連地端
 - C：兩條專線比 VPN 貴；而且在同一個地點，地點故障時一起斷，不符合「備援、成本低」
 - D：Client VPN 是個人連線，不是資料中心對 AWS
-- E：VPC Peering 只能連 VPC，不能連地端
 
 </details>
 

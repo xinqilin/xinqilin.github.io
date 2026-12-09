@@ -146,6 +146,13 @@ public class WelcomeEmailListener {
 }
 ```
 
+**常見的坑**：
+
+- **一個觀察者丟例外，後面的都收不到**：上面 `StockTicker` 的 `observers.forEach` 遇到例外就中斷。每個觀察者各自 try/catch 並記錄，或在介面約定不丟例外。
+- **`@EventListener` 預設是同步的**：監聽端跟 `register()` 在同一條執行緒、同一個交易裡，監聽端丟例外會讓註冊失敗並回滾。
+- **交易還沒 commit，事件就送出去了**：`register()` 若在交易裡，`@Async` 監聽者可能在 commit 前執行、讀不到剛寫入的使用者，交易最後 rollback 時歡迎信也已經寄出。要「確定寫入成功才寄信」，改用 `@TransactionalEventListener`（預設 `phase = AFTER_COMMIT`）；注意沒有進行中的交易時它預設不會觸發。
+- **AFTER_COMMIT 也不保證送達**：commit 之後、監聽者執行之前程式掛掉，事件就丟了。一定要送到時，把事件和資料寫在同一個交易裡，見 [Outbox Pattern](/post/architecture/outbox-pattern/)。
+
 | 技術 | 適用場景 |
 |------|---------|
 | `PropertyChangeSupport` | JavaBean / Swing，輕量無框架依賴 |

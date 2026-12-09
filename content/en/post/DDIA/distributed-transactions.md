@@ -134,7 +134,7 @@ These approaches give up "all changes take effect at the same instant" and get i
 
 The order is the point: reserve first, then assign, and the quota never exceeds 40; in the worst case a few slots are temporarily unused. If you assign first and then deduct the quota, the quota can be exceeded in between.
 
-Why not pick a mature XA transaction manager: locks would be held across two network round trips, and the Double 11 peak would amplify lock contention; the coordinator's log must sit on durable disk with backups, which amounts to running one more database; and only one rule actually needs cross-shard atomicity. If more cross-shard rules appear later, evaluate moving to a database with built-in distributed transactions (2-2).
+Why not pick a mature XA transaction manager: locks would be held across two network round trips, and the peak of Double 11 (the November 11 online shopping festival) would amplify lock contention; the coordinator's log must sit on durable disk with backups, which amounts to running one more database; and only one rule actually needs cross-shard atomicity. If more cross-shard rules appear later, evaluate moving to a database with built-in distributed transactions (2-2).
 
 ## Review scenarios
 

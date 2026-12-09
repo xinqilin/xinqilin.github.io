@@ -3,7 +3,7 @@ title: "HikariCP 連線池調校"
 author: Bill.Lin
 date: 2024-01-15
 draft: false
-description: "HikariCP 核心參數公式推導、max-lifetime 與 MySQL wait_timeout 的關係，以及洩漏偵測與 Actuator 監控設定"
+description: "HikariCP 連線池大小（maximum-pool-size）的估算公式、max-lifetime 與 MySQL wait_timeout 的關係，以及洩漏偵測與 Actuator 監控設定"
 categories: ["Database"]
 tags: ["HikariCP", "Connection Pool", "Performance", "Spring Boot", "MySQL"]
 aliases:

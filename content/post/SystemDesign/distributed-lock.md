@@ -276,7 +276,9 @@ public class SettlementService {
                 payOnce(s, token);
             }
         } finally {
-            lock.unlock();
+            if (lock.isHeldByCurrentThread()) {   // 跑超過 30 分鐘時鎖已自動釋放，直接 unlock 會丟例外、蓋掉原本的錯誤
+                lock.unlock();
+            }
         }
     }
 

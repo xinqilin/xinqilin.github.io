@@ -215,7 +215,7 @@ The approach: redemption requests are written to a partitioned log by promo code
 
 ### 2. The 41st parcel on Double 11 (logistics)
 
-The reservation in 3-2 keeps a driver's quota strictly at no more than 40 parcels. On Double 11 night, the conditional update of the reservation becomes a hot spot, dispatch slows down, and a large number of parcels get stuck waiting for dispatch. Operations asks: does it really have to be this strict?
+The reservation in 3-2 keeps a driver's quota strictly at no more than 40 parcels. On the night of Double 11 (the November 11 online shopping festival), the conditional update of the reservation becomes a hot spot, dispatch slows down, and a large number of parcels get stuck waiting for dispatch. Operations asks: does it really have to be this strict?
 
 <details>
 <summary>Suggested answer</summary>

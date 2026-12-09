@@ -1,7 +1,7 @@
 ---
 title: "DNS, Edge, and Hybrid Connectivity: Route 53 Routing Policies, CloudFront and Global Accelerator, Site-to-Site VPN and Direct Connect"
 description: "AWS SAA series Part 2-2: starting from an acquired warehousing company that could not reach the platform, this post covers Route 53 alias records and routing policies, hybrid DNS with VPC Resolver, CloudFront and Global Accelerator, and Site-to-Site VPN versus Direct Connect."
-sourceHash: "da855e21eb72"
+sourceHash: "3e24a6a3f5b6"
 ---
 
 > **AWS SAA series** Part 2-2 | Previous: [VPC](/en/post/aws/vpc-networking/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -21,7 +21,7 @@ D --> W: Name not found [danger]
 note W: Hardcode the ALB's IP [danger]
   The warehousing company's engineers are in a hurry to go live, so they write the ALB's current private IP straight into the config file.
 W -> A: Sync over VPN
-  The VPN runs over the internet, and each tunnel carries at most about 1.25 Gbps. Double 11 outbound volume fills the tunnel, and latency swings up and down.
+  The VPN runs over the internet, and each tunnel carries at most about 1.25 Gbps. On Double 11 (the November 11 online shopping festival), outbound volume fills the tunnel, and latency swings up and down.
 note A: The ALB's IP changed [danger]
   A few weeks later the ALB scales out and its nodes get new IPs. An ALB's IPs were never fixed, which is why AWS gives it only a DNS name.
 A --> W: Connection fails, sync stops [danger]
@@ -252,20 +252,20 @@ Geolocation decides the answer by the user's location, which fits licensing and 
 A website's images are in S3 with CloudFront in front. The security team finds that someone is bypassing CloudFront and reading the S3 objects directly. The bucket's objects are encrypted with SSE-KMS. What should be done?
 
 - A. Make the bucket public and rely on the CloudFront cache to reduce direct reads
-- B. Create an Origin Access Control and set it on the CloudFront origin; have the bucket policy allow only this distribution, and allow CloudFront in the KMS key policy
+- B. Enable Transfer Acceleration on S3
 - C. Create an Origin Access Identity
-- D. Enable Transfer Acceleration on S3
+- D. Create an Origin Access Control and set it on the CloudFront origin; have the bucket policy allow only this distribution, and allow CloudFront in the KMS key policy
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 OAC makes the bucket accept requests only from the specified CloudFront distribution, and it supports SSE-KMS; when KMS is used, the key policy must also allow CloudFront to decrypt.
 
 - A: A public bucket is exactly what lets people bypass CloudFront
+- B: Transfer Acceleration speeds up uploads and has nothing to do with access control
 - C: OAI is the old approach and does not support SSE-KMS (it needs extra workarounds)
-- D: Transfer Acceleration speeds up uploads and has nothing to do with access control
 
 </details>
 
@@ -295,19 +295,19 @@ Global Accelerator provides two fixed anycast IPs, supports UDP, has built-in he
 
 A company is connected to AWS through Direct Connect. The services in the VPC are registered in the Route 53 private hosted zone `corp.internal`. On-premises servers must be able to resolve these names, and on-premises must keep its own DNS servers. What should be done?
 
-- A. Change `corp.internal` to a public hosted zone
-- B. Create a VPC Resolver inbound endpoint in the VPC, and have the on-premises DNS forward queries for `corp.internal` to the endpoint's IPs
+- A. Create a VPC Resolver inbound endpoint in the VPC, and have the on-premises DNS forward queries for `corp.internal` to the endpoint's IPs
+- B. Change `corp.internal` to a public hosted zone
 - C. Create an outbound endpoint in the VPC
 - D. Add each service's IP to the on-premises hosts file
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 An inbound endpoint lets DNS queries from outside the VPC (on-premises) reach the VPC's resolver, so the private zone can be resolved.
 
-- A: Internal names would be exposed on the internet
+- B: Internal names would be exposed on the internet
 - C: Outbound runs in the opposite direction; it lets the VPC look up on-premises names
 - D: IPs change, and every server would need to be maintained
 
@@ -317,19 +317,19 @@ An inbound endpoint lets DNS queries from outside the VPC (on-premises) reach th
 
 An online course platform serves HLS video through CloudFront, and each video consists of hundreds of segment files. Only paying members may watch, and the platform does not want to change the existing video URLs on its website. What should be used?
 
-- A. Generate a signed URL for each segment file
-- B. Signed cookies
+- A. Signed cookies
+- B. Generate a signed URL for each segment file
 - C. Make the S3 bucket private and do nothing else
 - D. CloudFront geographic restrictions
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 A signed cookie authorizes a set of files at once without changing the URLs, which fits HLS video made of many segments.
 
-- A: It needs a signed URL for each of hundreds of segments, and the player would have to switch to those URLs
+- B: It needs a signed URL for each of hundreds of segments, and the player would have to switch to those URLs
 - C: It only stops everyone from reading S3 directly and does not tell members apart
 - D: Geographic restrictions work by country, not by membership
 
@@ -340,21 +340,21 @@ A signed cookie authorizes a set of files at once without changing the URLs, whi
 A company must connect its headquarters data center to AWS: connectivity within one week; stable bandwidth and latency over the long term; a backup when the primary connection fails, at low cost. Which two things should be done? (Choose two.)
 
 - A. Set up a Site-to-Site VPN first, and keep it as the backup afterward
-- B. Order Direct Connect as the long-term primary connection
+- B. Use VPC peering to connect to headquarters
 - C. Order two dedicated lines at the same Direct Connect location, replacing the VPN
 - D. Set up Client VPN for every employee
-- E. Use VPC peering to connect to headquarters
+- E. Order Direct Connect as the long-term primary connection
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: A, E**
 
 A VPN can be up in a few hours, which meets the one-week deadline; Direct Connect provides stable bandwidth over the long term; once the dedicated line is installed, the VPN stays as the backup, which costs less than a second dedicated line.
 
+- B: VPC peering connects only VPCs, not on-premises
 - C: Two dedicated lines cost more than a VPN, and at the same location they fail together when the location fails, which does not meet "backup, low cost"
 - D: Client VPN is for individual users, not for a data center to AWS
-- E: VPC peering connects only VPCs, not on-premises
 
 </details>
 

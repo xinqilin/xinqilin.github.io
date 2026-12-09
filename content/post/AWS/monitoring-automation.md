@@ -243,20 +243,20 @@ Config 持續評估資源的設定並保留合規的歷史，修復動作用 Aut
 公司要求私有子網路裡的 EC2 不能開任何 inbound port、不能有 bastion、不能發 SSH 金鑰，但維運人員仍要能登入除錯，並保留每一次連線的操作紀錄。應該怎麼做？
 
 - A. 在公有子網路建立 bastion，只允許公司 IP
-- B. 使用 Systems Manager Session Manager，連線紀錄送到 S3 或 CloudWatch Logs
+- B. 開啟 22 port，但只允許 VPN 的網段
 - C. 用 EC2 Instance Connect 推送臨時的 SSH 金鑰
-- D. 開啟 22 port，但只允許 VPN 的網段
+- D. 使用 Systems Manager Session Manager，連線紀錄送到 S3 或 CloudWatch Logs
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Session Manager 經由 SSM Agent 建立連線，不必開 inbound port、不必 bastion 與 SSH 金鑰，連線紀錄可以保存。
 
 - A：違反不能有 bastion 的要求
+- B：違反不開 inbound port 的要求
 - C：仍然是 SSH，要開 22 port
-- D：違反不開 inbound port 的要求
 
 </details>
 
@@ -265,19 +265,19 @@ Session Manager 經由 SSM Agent 建立連線，不必開 inbound port、不必 
 一家公司用 AWS Organizations 管理 80 個帳號，每個帳號、每個使用中的 Region 都要部署同一套 IAM role 與 CloudWatch 告警，新建立的帳號也要自動套用。應該怎麼做？
 
 - A. 在每個帳號手動建立 CloudFormation 堆疊
-- B. 使用 CloudFormation StackSets，搭配 Organizations 啟用自動部署
-- C. 用 SCP 建立 IAM role
+- B. 用 SCP 建立 IAM role
+- C. 使用 CloudFormation StackSets，搭配 Organizations 啟用自動部署
 - D. 用 AWS Config conformance pack 建立告警
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 StackSets 一次操作就能部署到多個帳號與 Region，搭配 Organizations 可以自動部署到新加入的帳號。
 
 - A：80 個帳號手動操作，新帳號也容易漏
-- C：SCP 只限制權限，不能建立資源
+- B：SCP 只限制權限，不能建立資源
 - D：conformance pack 部署的是 Config 規則與修復，不是 IAM role 與告警
 
 </details>
@@ -308,21 +308,21 @@ StackSets 一次操作就能部署到多個帳號與 Region，搭配 Organizatio
 
 一個應用程式把日誌送到 CloudWatch Logs。團隊有兩個需求：一、每分鐘出現超過 10 次 `PaymentFailed` 時發出告警；二、每一筆 `FraudSuspected` 日誌要近即時交給 Lambda 處理。應該做哪兩件事？（選兩個）
 
-- A. 建立 metric filter 計算 `PaymentFailed`，再對這個指標建立告警
+- A. 開啟 CloudTrail 資料事件
 - B. 建立 subscription filter，把符合 `FraudSuspected` 的日誌送到 Lambda
 - C. 每小時把日誌匯出到 S3，再用 Lambda 處理
-- D. 開啟 CloudTrail 資料事件
+- D. 建立 metric filter 計算 `PaymentFailed`，再對這個指標建立告警
 - E. 使用 AWS Config 規則
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：B、D**
 
 Metric filter 把日誌轉成指標，再設告警；subscription filter 把符合條件的日誌近即時送到 Lambda。
 
+- A：資料事件記錄的是 API 呼叫，不是應用程式的日誌
 - C：匯出最多要等 12 小時，不是近即時
-- D：資料事件記錄的是 API 呼叫，不是應用程式的日誌
 - E：Config 處理的是資源的設定
 
 </details>
@@ -331,21 +331,21 @@ Metric filter 把日誌轉成指標，再設告警；subscription filter 把符�
 
 稽核人員要求證明 CloudTrail 的日誌在送達之後沒有被修改或刪除。應該怎麼做？
 
-- A. 開啟 CloudTrail 的 log file integrity validation
+- A. 對日誌 bucket 開啟 Transfer Acceleration
 - B. 把日誌送到 CloudWatch Logs
 - C. 開啟 CloudTrail Insights
-- D. 對日誌 bucket 開啟 Transfer Acceleration
+- D. 開啟 CloudTrail 的 log file integrity validation
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Integrity validation 產生帶數位簽章的 digest 檔，可以驗證日誌檔是否被修改或刪除。再搭配把日誌存到另一個帳號的 bucket、開啟 Object Lock（4-1），連管理員都改不了。
 
+- A：Transfer Acceleration 只加速上傳
 - B：多一份副本，但不能證明原本的檔案沒被改
 - C：Insights 找的是 API 呼叫的異常
-- D：Transfer Acceleration 只加速上傳
 
 </details>
 

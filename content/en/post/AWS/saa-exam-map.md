@@ -1,7 +1,7 @@
 ---
 title: "The SAA-C03 Map: How the Exam Works, How to Read a Question, and Regions, Availability Zones, and the Shared Responsibility Model"
 description: "AWS SAA series Part 0: the series map and the logistics platform's AWS starting point. Covers SAA-C03 question types, scoring, and the four domains, finding the answer in a question's constraints, and Regions, Availability Zones, edge locations, and shared responsibility."
-sourceHash: "266b85bb5ee5"
+sourceHash: "c340638ae923"
 ---
 
 > **AWS SAA series** Part 0 (map) | Next: [Identity and Multiple Accounts](/en/post/aws/iam-multi-account/)
@@ -303,21 +303,21 @@ In older Regions and older accounts, Availability Zone names are mapped separate
 
 A company moves a MySQL database it installed on EC2 to Amazon RDS for MySQL. After the move, which two tasks become AWS's responsibility? (Choose two.)
 
-- A. Security patching of the operating system
+- A. The Security Group rules that allow which sources can connect to the database
 - B. Database user accounts and permissions
 - C. Patching of the database engine
-- D. The Security Group rules that allow which sources can connect to the database
+- D. Security patching of the operating system
 - E. Deciding whether to encrypt the data
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, C**
+**Answer: C, D**
 
 RDS is a managed service. AWS patches the operating system and the database engine underneath, and you only choose the maintenance window.
 
+- A: Network access rules are a setting "in the cloud", and you are responsible for them
 - B: The accounts and permissions inside the database are your data, and you still manage them
-- D: Network access rules are a setting "in the cloud", and you are responsible for them
 - E: AWS provides the encryption feature, but whether to turn it on and which key to use are your decisions
 
 </details>
@@ -327,19 +327,19 @@ RDS is a managed service. AWS patches the operating system and the database engi
 An online gaming company's main system is in the Tokyo Region. It wants players in Taipei to connect to match servers with extremely low latency, while keeping the existing VPC and management approach of the Tokyo Region. Which approach fits best?
 
 - A. Use CloudFront to cache game assets
-- B. Create EC2 instances for the match servers in the Taipei Local Zone
-- C. Install AWS Outposts in the company's data center
+- B. Install AWS Outposts in the company's data center
+- C. Create EC2 instances for the match servers in the Taipei Local Zone
 - D. Use Global Accelerator to route Taipei traffic to Tokyo
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 A Local Zone extends some of a Region's services to a metropolitan area. The Taipei Local Zone belongs to the Tokyo Region, so you can extend a subnet of the Tokyo VPC into it, and the compute runs in Taipei.
 
 - A: CloudFront can only cache content; the match servers' compute cannot run there
-- C: Outposts could do it, but it has to be placed in your own data center and you are responsible for the physical environment; the question has no such requirement, and the cost is much higher
+- B: Outposts could do it, but it has to be placed in your own data center and you are responsible for the physical environment; the question has no such requirement, and the cost is much higher
 - D: Global Accelerator improves the network path, but the compute is still in Tokyo, so the latency of that distance is not saved
 
 </details>
@@ -349,20 +349,20 @@ A Local Zone extends some of a Region's services to a metropolitan area. The Tai
 A data-cleanup program that takes about 5 minutes has to run every day in the early morning, and there is no other work the rest of the time. The question requires the least operational overhead. Which approach should you choose?
 
 - A. One always-on EC2 instance, scheduled with cron
-- B. A Lambda function, triggered on a schedule by EventBridge Scheduler
+- B. Run it with cron on a server in the company's data center, then upload the results
 - C. An ECS cluster running on self-managed EC2 instances, using a scheduled task
-- D. Run it with cron on a server in the company's data center, then upload the results
+- D. A Lambda function, triggered on a schedule by EventBridge Scheduler
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 "Least operational overhead" points to managed or serverless services. Five minutes is within Lambda's maximum execution time (15 minutes), the schedule is handled by EventBridge Scheduler, there are no machines to manage, and you are billed only while it runs.
 
 - A: You have to patch and monitor a machine that sits idle all day
+- B: This has the most operational overhead, plus an extra upload step
 - C: You have to manage the EC2 instances under the cluster, which is more work than A
-- D: This has the most operational overhead, plus an extra upload step
 
 </details>
 
@@ -371,20 +371,20 @@ A data-cleanup program that takes about 5 minutes has to run every day in the ea
 An administrator created an IAM role in the Tokyo Region console that lets EC2 read S3. Later the company launches new EC2 instances in the Taipei Region that need the same permissions. What is the simplest approach?
 
 - A. Create a role with the same name again in the Taipei Region
-- B. Attach the same role directly to the EC2 instances in Taipei
+- B. Configure access keys on the EC2 instances in Taipei
 - C. Use AWS RAM to share the role to the Taipei Region
-- D. Configure access keys on the EC2 instances in Taipei
+- D. Attach the same role directly to the EC2 instances in Taipei
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 IAM is a global service. A role does not belong to any Region, and it can be used from any Region in the same account.
 
 - A: Not needed, and you cannot create a role with the same name in the same account anyway
+- B: Putting long-term keys on machines is something to avoid, as the next post covers
 - C: RAM is for sharing resources across accounts, not across Regions, and a role is not tied to a Region to begin with
-- D: Putting long-term keys on machines is something to avoid, as the next post covers
 
 </details>
 

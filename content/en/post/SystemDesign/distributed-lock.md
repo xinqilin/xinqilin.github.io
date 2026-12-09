@@ -1,7 +1,7 @@
 ---
 title: "Distributed Locks and Fencing Tokens: The Lock Expires, and the Holder Does Not Know"
 description: "System Design series Part 4-7: why lease locks fail in GC pauses and failover; Redis, Redlock, databases, etcd compared; fencing tokens and idempotency keys for payouts."
-sourceHash: "dabcce130b18"
+sourceHash: "635bf43ca228"
 ---
 
 > **System Design series** Part 4-7 | Previous: [Consensus and Raft](/en/post/systemdesign/consensus-raft/) | Next: [REST, gRPC, and GraphQL](/en/post/systemdesign/rest-grpc-graphql/) | [Series map](/en/post/systemdesign/system-design-thinking/#series-map)
@@ -272,7 +272,9 @@ public class SettlementService {
                 payOnce(s, token);
             }
         } finally {
-            lock.unlock();
+            if (lock.isHeldByCurrentThread()) {   // past 30 minutes the lock was already released; unlock would throw and hide the original error
+                lock.unlock();
+            }
         }
     }
 

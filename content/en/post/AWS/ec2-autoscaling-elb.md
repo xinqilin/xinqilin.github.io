@@ -1,7 +1,7 @@
 ---
 title: "EC2, Auto Scaling, and Load Balancing: Purchasing Options, Placement Groups, Scaling Policies, Health Checks, and ALB, NLB, and GWLB"
 description: "AWS SAA series Part 3-1: starting from a Double 11 midnight scale-out that kept failing, this post covers EC2 purchasing options and placement groups, Auto Scaling scaling policies and health checks, and how to choose between ALB, NLB, and GWLB."
-sourceHash: "a44784e30edc"
+sourceHash: "731ed36a9eaf"
 ---
 
 > **AWS SAA series** Part 3-1 | Previous: [DNS, Edge, and Hybrid Connectivity](/en/post/aws/dns-edge-hybrid/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -10,7 +10,7 @@ sourceHash: "a44784e30edc"
 
 ## In brief
 
-Most of the logistics platform's services run in containers (next post), with one exception: the vehicle dispatch and route planning service. At startup it loads the road network of all Taiwan into memory and uses a lot of CPU and memory, so it runs directly on EC2, managed by one Auto Scaling group with an ALB in front. At midnight on Double 11, merchants all submit pickup requests at once.
+Most of the logistics platform's services run in containers (next post), with one exception: the vehicle dispatch and route planning service. At startup it loads the road network of all Taiwan into memory and uses a lot of CPU and memory, so it runs directly on EC2, managed by one Auto Scaling group with an ALB in front. At midnight on Double 11 (the November 11 online shopping festival), merchants all submit pickup requests at once.
 
 ```diagram
 title: Double 11 midnight: scaled-out instances keep getting killed
@@ -216,19 +216,19 @@ Work that can be interrupted and rerun suits Spot; spreading across several type
 A company wants to move a commercial database to EC2. Its license is based on the number of physical sockets and cores, and the company wants to reuse its existing license. Which option should it use?
 
 - A. Dedicated Instances
-- B. Dedicated Hosts
-- C. On-Demand instances with shared tenancy
+- B. On-Demand instances with shared tenancy
+- C. Dedicated Hosts
 - D. Spot
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Dedicated Hosts let you see the physical host's sockets and core count and control which host an instance is placed on, which supports this kind of BYOL license.
 
 - A: Dedicated Instances give you dedicated hardware, but you cannot see the sockets and cores or control placement
-- C, D: Shared hardware cannot satisfy a license based on physical cores
+- B, D: Shared hardware cannot satisfy a license based on physical cores
 
 </details>
 
@@ -237,20 +237,20 @@ Dedicated Hosts let you see the physical host's sockets and core count and contr
 A fluid dynamics simulation runs in parallel on dozens of EC2 instances. The nodes constantly exchange data, and network latency is the bottleneck. What should you do?
 
 - A. Put the instances in a spread placement group
-- B. Put the instances in a cluster placement group in one AZ, using an instance type that supports high network bandwidth
+- B. Use a partition placement group
 - C. Spread the instances across three AZs
-- D. Use a partition placement group
+- D. Put the instances in a cluster placement group in one AZ, using an instance type that supports high network bandwidth
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 A cluster placement group places instances close together in one AZ, giving the lowest latency and the highest bandwidth.
 
 - A: Spread puts each instance on different hardware, which actually raises latency, and allows at most 7 instances per AZ
+- B: Partition is for isolating hardware failures, not for latency
 - C: Latency across AZs is higher than within one AZ
-- D: Partition is for isolating hardware failures, not for latency
 
 </details>
 
@@ -258,19 +258,19 @@ A cluster placement group places instances close together in one AZ, giving the 
 
 An Auto Scaling group uses ELB health checks. The application takes 7 minutes to start. During scale-out, new instances are terminated and replaced after a few minutes, and capacity never grows. What is the most likely fix?
 
-- A. Change the health check to use only EC2 status checks
-- B. Set the health check grace period longer than 7 minutes
+- A. Set the health check grace period longer than 7 minutes
+- B. Change the health check to use only EC2 status checks
 - C. Change the scaling policy from target tracking to simple scaling
 - D. Raise the maximum capacity
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 During the grace period, a failed health check does not cause the instance to be replaced; the grace period must be longer than the application's startup time.
 
-- A: This keeps instances from being terminated, but they also would not be replaced later when the application really fails
+- B: This keeps instances from being terminated, but they also would not be replaced later when the application really fails
 - C: The scaling policy has nothing to do with instances being marked unhealthy
 - D: The capacity limit is not the problem; the problem is that new instances do not survive
 
@@ -303,19 +303,19 @@ For a predictable peak, use scheduled scaling to have capacity ready before it; 
 A web application sits behind an ALB, which sends requests to different services by path. A large customer's firewall allows only allowlisted fixed IPs. Without changing the path routing, what should you do?
 
 - A. Assign Elastic IPs to the ALB
-- B. Create an NLB with Elastic IPs and register the ALB as a target of the NLB
-- C. Replace the ALB with a Classic Load Balancer
+- B. Replace the ALB with a Classic Load Balancer
+- C. Create an NLB with Elastic IPs and register the ALB as a target of the NLB
 - D. Create a Gateway Load Balancer
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 An NLB has a fixed IP in each AZ and you can assign Elastic IPs to it; registering the ALB as an NLB target gives you both the fixed IP and the ALB's path routing. Global Accelerator is another approach.
 
 - A: An ALB cannot be assigned Elastic IPs
-- C: CLB is the previous generation and has no fixed IP either
+- B: CLB is the previous generation and has no fixed IP either
 - D: GWLB is for chaining firewall appliances, not for serving traffic externally
 
 </details>
@@ -324,22 +324,22 @@ An NLB has a fixed IP in each AZ and you can assign Elastic IPs to it; registeri
 
 An application must send `/orders/*` and `/reports/*` to two different groups of EC2 instances, and users must first sign in through the company's OIDC identity provider. The development team does not want to implement sign-in in the application. Which two things should you do? (Choose two.)
 
-- A. Use an ALB, with listener rules that have a path-pattern condition sending to two target groups
+- A. Use a Gateway Load Balancer
 - B. Add an authenticate-oidc action to the ALB's HTTPS listener
 - C. Use an NLB, separating the two EC2 groups by port
 - D. Allow only the company's IPs in the security group
-- E. Use a Gateway Load Balancer
+- E. Use an ALB, with listener rules that have a path-pattern condition sending to two target groups
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: B, E**
 
 The ALB listener rules route by path; the ALB authentication action on the HTTPS listener redirects users to the OIDC identity provider to sign in, so the application does not have to implement it.
 
+- A: GWLB is for chaining network appliances
 - C: An NLB cannot see the HTTP path and has no user authentication
 - D: Restricting IPs is not the same as user sign-in
-- E: GWLB is for chaining network appliances
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 title: "Architecture"
-description: "Hands-on software architecture and design: SOLID, code smells, UML, CQRS, hexagonal architecture, and how to implement the Outbox pattern and Snowflake IDs; the trade-offs of evolving an architecture are in the System Design series."
+description: "Hands-on architecture in English: CQRS, the Outbox pattern, and Snowflake IDs; the trade-offs of evolving an architecture are in the System Design series. More notes are in Chinese."
 ---
 
 This category holds the implementation details of architecture and design; the concepts and the choices for the same topics are in the System Design series, and the two link to each other.

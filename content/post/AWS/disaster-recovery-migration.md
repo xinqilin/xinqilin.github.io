@@ -238,21 +238,21 @@ Warm standby 在另一個 Region 跑著縮小但完整運作的環境，災難�
 
 一家公司有 30 個帳號，使用 EBS、RDS、DynamoDB 與 EFS。資安團隊要集中管理所有備份，並複製到一個專用的備份帳號；即使攻擊者取得管理員權限，也不能刪除那個帳號裡的備份。應該做哪兩件事？（選兩個）
 
-- A. 用 AWS Backup 建立備份計畫，透過 Organizations 的 backup policy 套用到所有帳號，並自動複製到備份帳號
-- B. 在備份帳號的 vault 開啟 compliance 模式的 Vault Lock
-- C. 每個服務各自寫 Lambda 函式建立快照
-- D. 在備份帳號開啟 CloudTrail
+- A. 每個服務各自寫 Lambda 函式建立快照
+- B. 在備份帳號開啟 CloudTrail
+- C. 用 AWS Backup 建立備份計畫，透過 Organizations 的 backup policy 套用到所有帳號，並自動複製到備份帳號
+- D. 在備份帳號的 vault 開啟 compliance 模式的 Vault Lock
 - E. 用 S3 生命週期規則管理快照
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：C、D**
 
 AWS Backup 用同一個計畫管理多種服務與多個帳號；compliance 模式的 Vault Lock 在冷卻期之後，任何人都不能刪除備份。
 
-- C：要維護大量的自訂程式，也做不到不可刪除
-- D：只記錄誰刪了，不能阻止
+- A：要維護大量的自訂程式，也做不到不可刪除
+- B：只記錄誰刪了，不能阻止
 - E：EBS 與 RDS 的快照不歸 S3 的生命週期管理
 
 </details>
@@ -283,21 +283,21 @@ AWS Backup 用同一個計畫管理多種服務與多個帳號；compliance 模�
 
 一家公司的資料中心合約明年到期，要在三個月內把 300 台 VMware 虛擬機搬到 AWS，應用程式不做任何修改，每台的停機要最短。應該用什麼？
 
-- A. AWS Application Migration Service
+- A. 全部改寫成容器再部署到 ECS
 - B. 每台虛擬機手動匯出映像檔再匯入
 - C. AWS DMS
-- D. 全部改寫成容器再部署到 ECS
+- D. AWS Application Migration Service
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 MGN 持續複寫伺服器的區塊層級資料，可以先啟動測試，再在短暫的切換時間內 cutover，適合大量的 rehost。
 
+- A：refactor 需要時間，違反不修改與三個月的條件
 - B：300 台手動處理太慢，停機時間也長
 - C：DMS 搬的是資料庫，不是整台伺服器
-- D：refactor 需要時間，違反不修改與三個月的條件
 
 </details>
 
@@ -305,20 +305,20 @@ MGN 持續複寫伺服器的區塊層級資料，可以先啟動測試，再在�
 
 一家公司地端的 NAS 透過 NFS 提供 80 TB 的檔案，要持續同步到 S3 作為分析的來源。每晚只能使用一部分專線頻寬，傳完要驗證資料完整。應該用什麼？
 
-- A. AWS DataSync，排程在夜間執行並限制頻寬
+- A. 在一台 EC2 上用 rsync 掛載 NAS
 - B. AWS Transfer Family
-- C. 在一台 EC2 上用 rsync 掛載 NAS
+- C. AWS DataSync，排程在夜間執行並限制頻寬
 - D. S3 Transfer Acceleration
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：C**
 
 DataSync 是線上的資料傳輸服務，支援 NFS 等來源，自動加密與驗證完整性，可以排程與限制頻寬。
 
+- A：要自己處理平行、重試、驗證與排程
 - B：Transfer Family 提供 SFTP 等端點給別人上傳，不負責同步地端的 NAS
-- C：要自己處理平行、重試、驗證與排程
 - D：只加速上傳，不負責同步與驗證
 
 </details>
@@ -327,21 +327,21 @@ DataSync 是線上的資料傳輸服務，支援 NFS 等來源，自動加密與
 
 一家物流公司的數百個供應商每天用 SFTP 上傳出貨清單到公司的 SFTP 伺服器。公司要把伺服器搬到 AWS，檔案直接存進 S3，但供應商的客戶端與帳號流程都不能改。應該用什麼？
 
-- A. AWS Transfer Family 的 SFTP 端點，存放在 S3
+- A. S3 presigned URL
 - B. AWS DataSync
 - C. 一台 EC2 跑 SFTP 伺服器，定期把檔案複製到 S3
-- D. S3 presigned URL
+- D. AWS Transfer Family 的 SFTP 端點，存放在 S3
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Transfer Family 提供託管的 SFTP 端點，檔案直接存進 S3，供應商只要換連線位址。
 
+- A：供應商要改成 HTTP 上傳，違反不改客戶端的條件
 - B：DataSync 不提供給外部連線的 SFTP 端點
 - C：可行，但要自己維運伺服器與高可用
-- D：供應商要改成 HTTP 上傳，違反不改客戶端的條件
 
 </details>
 

@@ -307,21 +307,21 @@ AWS 負責「雲端本身」的安全：機房、硬體、網路、虛擬化層�
 
 公司把自己裝在 EC2 上的 MySQL 搬到 Amazon RDS for MySQL。搬完之後，哪兩項工作改由 AWS 負責？（選兩個）
 
-- A. 作業系統的安全性修補
+- A. 允許哪些來源連到資料庫的 Security Group 規則
 - B. 資料庫使用者的帳號與權限
 - C. 資料庫引擎的修補
-- D. 允許哪些來源連到資料庫的 Security Group 規則
+- D. 作業系統的安全性修補
 - E. 決定資料要不要加密
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、C**
+**答案：C、D**
 
 RDS 是託管服務，底下的作業系統與資料庫引擎由 AWS 修補，你只決定維護時段。
 
+- A：網路存取規則是「雲端裡面」的設定，由你負責
 - B：資料庫裡的帳號與權限是你的資料，仍由你管理
-- D：網路存取規則是「雲端裡面」的設定，由你負責
 - E：AWS 提供加密功能，但要不要開、用哪把金鑰是你的決定
 
 </details>
@@ -331,19 +331,19 @@ RDS 是託管服務，底下的作業系統與資料庫引擎由 AWS 修補，�
 一家線上遊戲公司的主要系統在東京 Region。它想讓台北的玩家連到延遲極低的對戰伺服器，並且沿用東京 Region 既有的 VPC 與管理方式。哪個做法最適合？
 
 - A. 用 CloudFront 快取遊戲素材
-- B. 在台北的 Local Zone 建立對戰伺服器的 EC2 執行個體
-- C. 在公司機房裝設 AWS Outposts
+- B. 在公司機房裝設 AWS Outposts
+- C. 在台北的 Local Zone 建立對戰伺服器的 EC2 執行個體
 - D. 用 Global Accelerator 把台北的流量導到東京
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Local Zone 把 Region 的部分服務延伸到都會區，台北的 Local Zone 隸屬東京 Region，可以把東京 VPC 的子網路延伸過去，運算就在台北。
 
 - A：CloudFront 只能快取內容，對戰伺服器的運算放不上去
-- C：Outposts 可以做到，但要放在自己的機房、自己負責實體環境，題目沒有這個需求，成本也高得多
+- B：Outposts 可以做到，但要放在自己的機房、自己負責實體環境，題目沒有這個需求，成本也高得多
 - D：Global Accelerator 改善網路路徑，但運算仍在東京，延遲省不掉那段距離
 
 </details>
@@ -353,20 +353,20 @@ Local Zone 把 Region 的部分服務延伸到都會區，台北的 Local Zone �
 每天凌晨要執行一段約 5 分鐘的資料整理程式，其他時間沒有任何工作。題目要求維運負擔最小。應該選哪個做法？
 
 - A. 一台常駐的 EC2，用 cron 排程
-- B. Lambda 函式，由 EventBridge Scheduler 定時觸發
+- B. 在公司機房的伺服器上用 cron 執行，再把結果上傳
 - C. ECS 叢集跑在自己管理的 EC2 上，用排程任務執行
-- D. 在公司機房的伺服器上用 cron 執行，再把結果上傳
+- D. Lambda 函式，由 EventBridge Scheduler 定時觸發
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 「維運負擔最小」指向託管或無伺服器的服務。5 分鐘在 Lambda 的執行時間上限（15 分鐘）以內，排程交給 EventBridge Scheduler，不用管任何機器，也只在執行時計費。
 
 - A：要自己修補與監控一台整天閒置的機器
+- B：維運負擔最大，還多了上傳的步驟
 - C：要管理叢集底下的 EC2，比 A 還多事
-- D：維運負擔最大，還多了上傳的步驟
 
 </details>
 
@@ -375,20 +375,20 @@ Local Zone 把 Region 的部分服務延伸到都會區，台北的 Local Zone �
 管理員在東京 Region 的主控台建立了一個 IAM role，給 EC2 讀取 S3。之後公司在台北 Region 開了新的 EC2，要用同樣的權限。最簡單的做法是？
 
 - A. 在台北 Region 重新建立一個同名的 role
-- B. 直接把同一個 role 掛到台北的 EC2 上
+- B. 在台北的 EC2 上設定存取金鑰
 - C. 用 AWS RAM 把 role 分享到台北 Region
-- D. 在台北的 EC2 上設定存取金鑰
+- D. 直接把同一個 role 掛到台北的 EC2 上
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 IAM 是全球服務，role 不屬於任何 Region，同一個帳號裡的任何 Region 都能用。
 
 - A：不需要，也無法在同一個帳號建立同名的 role
+- B：把長期金鑰放在機器上是要避免的做法，下一篇會談
 - C：RAM 用來跨帳號分享資源，不是跨 Region，而且 role 本來就不分 Region
-- D：把長期金鑰放在機器上是要避免的做法，下一篇會談
 
 </details>
 

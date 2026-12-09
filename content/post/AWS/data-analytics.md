@@ -174,22 +174,22 @@ Athena 直接用 SQL 查 S3，無伺服器，只為實際執行的查詢付費�
 
 一家公司用 Athena 查詢 S3 上的 CSV 檔，幾乎所有查詢都只看最近幾天的資料，而且只用到 50 個欄位中的幾個。Athena 的費用越來越高。應該做哪兩件事？（選兩個）
 
-- A. 把資料轉成 Parquet
+- A. 在查詢裡加上 `LIMIT 100`
 - B. 依日期分區
 - C. 把資料移到 S3 Glacier Flexible Retrieval
 - D. 改用更大的 Athena 工作群組
-- E. 在查詢裡加上 `LIMIT 100`
+- E. 把資料轉成 Parquet
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：B、E**
 
 Parquet 只讀需要的欄位，分區讓查詢只讀需要的日期，兩者都直接減少掃描量。
 
+- A：`LIMIT` 只限制回傳的列數，沒有分區與列式格式時仍可能掃描大量資料
 - C：Athena 不能直接查 Glacier Flexible Retrieval 的物件
 - D：工作群組不是用大小計費的，也不會減少掃描量
-- E：`LIMIT` 只限制回傳的列數，沒有分區與列式格式時仍可能掃描大量資料
 
 </details>
 
@@ -264,20 +264,20 @@ EMR 執行既有的 Spark 工作幾乎不必改；task 節點不存 HDFS 資料�
 一個電商網站要在商品頁提供全文搜尋，支援模糊比對與相關性排序；運維團隊也要即時分析應用程式日誌，並用圖表呈現。應該用什麼？
 
 - A. Amazon Athena
-- B. Amazon OpenSearch Service
+- B. Amazon DynamoDB
 - C. Amazon Redshift
-- D. Amazon DynamoDB
+- D. Amazon OpenSearch Service
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 OpenSearch 是搜尋與分析引擎，提供全文搜尋、相關性排序與日誌分析，內建 Dashboards。
 
 - A：適合 SQL 查詢 S3，不是搜尋引擎
+- B：只能用鍵查詢
 - C：資料倉儲，不提供全文搜尋與相關性排序
-- D：只能用鍵查詢
 
 </details>
 
@@ -286,19 +286,19 @@ OpenSearch 是搜尋與分析引擎，提供全文搜尋、相關性排序與日
 一家公司的 Redshift 存放最近一年的資料，三年以上的歷史資料以 Parquet 存在 S3，很少被查詢。分析師偶爾要把今年的資料和歷史資料一起查。成本要最低。應該怎麼做？
 
 - A. 把歷史資料全部載入 Redshift
-- B. 用 Redshift Spectrum 直接查 S3 上的歷史資料
-- C. 每次需要時用 Glue 把歷史資料複製進 Redshift，查完再刪除
+- B. 每次需要時用 Glue 把歷史資料複製進 Redshift，查完再刪除
+- C. 用 Redshift Spectrum 直接查 S3 上的歷史資料
 - D. 把今年的資料也匯出到 S3，全部改用 Athena
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Spectrum 讓 Redshift 的查詢直接讀 S3 上的資料，歷史資料不必載入，不佔叢集的儲存。
 
 - A：很少查詢的資料佔用叢集的儲存，比較貴
-- C：每次都要搬資料，又慢又麻煩
+- B：每次都要搬資料，又慢又麻煩
 - D：今年的報表仍需要資料倉儲的效能
 
 </details>
@@ -307,21 +307,21 @@ Spectrum 讓 Redshift 的查詢直接讀 S3 上的資料，歷史資料不必載
 
 一個 Aurora MySQL 資料庫支援線上訂單系統。業務團隊希望在 Redshift 上分析幾乎即時的訂單資料，但開發團隊不想建立與維護任何 ETL 管線。應該怎麼做？
 
-- A. 建立 Aurora 到 Redshift 的 zero-ETL 整合
+- A. 寫一個 Lambda，每分鐘查詢 Aurora 並寫入 Redshift
 - B. 每小時匯出 Aurora 快照到 S3，再用 COPY 載入
 - C. 讓業務團隊直接查 Aurora 的讀取複本
-- D. 寫一個 Lambda，每分鐘查詢 Aurora 並寫入 Redshift
+- D. 建立 Aurora 到 Redshift 的 zero-ETL 整合
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Zero-ETL 整合自動把 Aurora 的資料同步到 Redshift，不必自己寫或維護管線。
 
+- A：要自己寫與維護同步邏輯，也容易漏資料
 - B：不是即時，還要維護匯出與載入的流程
 - C：可行，但不是 Redshift，複雜分析也會拖累複本
-- D：要自己寫與維護同步邏輯，也容易漏資料
 
 </details>
 

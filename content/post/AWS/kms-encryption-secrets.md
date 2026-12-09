@@ -255,19 +255,19 @@ RDS 只能在建立時開啟加密。既有的執行個體要透過快照：複�
 公司要把一個 AMI 分享給合作夥伴的 AWS 帳號，AMI 的 EBS 快照用帳號預設的 `aws/ebs` 加密。對方啟動執行個體時失敗。應該怎麼修正？
 
 - A. 把 `aws/ebs` 的 key policy 加上對方帳號
-- B. 用 customer managed key 重新加密快照（複製 AMI 時指定），在 key policy 允許對方帳號使用，再分享 AMI
-- C. 把快照改成不加密再分享
+- B. 把快照改成不加密再分享
+- C. 用 customer managed key 重新加密快照（複製 AMI 時指定），在 key policy 允許對方帳號使用，再分享 AMI
 - D. 叫對方在自己的帳號建立同名的 `aws/ebs` 金鑰
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 用 AWS managed key 加密的快照不能分享，因為它的 key policy 改不了。要用 customer managed key 重新加密，並在 key policy 允許對方帳號使用這把 key。
 
 - A：AWS managed key 的 key policy 不能修改
-- C：加密的快照不能直接變成不加密，而且違反安全要求
+- B：加密的快照不能直接變成不加密，而且違反安全要求
 - D：每個帳號的 `aws/ebs` 都是不同的 key，名稱相同沒有意義
 
 </details>
@@ -277,20 +277,20 @@ RDS 只能在建立時開啟加密。既有的執行個體要透過快照：複�
 應用程式連線到 Amazon Aurora MySQL。公司要求資料庫密碼每 30 天自動更換，應用程式不能把密碼寫在程式或設定檔裡，維運負擔要最小。應該選哪個做法？
 
 - A. 存在 Parameter Store 的 SecureString，每 30 天由工程師手動更新
-- B. 存在 Secrets Manager，開啟託管輪替，應用程式在連線時從 Secrets Manager 取得密碼
+- B. 用 IAM user 的存取金鑰連線資料庫
 - C. 存在 S3 的加密物件，寫一個 Lambda 每 30 天更新
-- D. 用 IAM user 的存取金鑰連線資料庫
+- D. 存在 Secrets Manager，開啟託管輪替，應用程式在連線時從 Secrets Manager 取得密碼
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Secrets Manager 對 Aurora 有託管輪替，不用自己寫輪替函式；應用程式每次從 Secrets Manager 讀取，密碼換了也不用改程式。
 
 - A：Parameter Store 沒有自動輪替，手動更新不符合維運最少
+- B：存取金鑰不是資料庫密碼；Aurora 支援 IAM 資料庫驗證，但要用 role 產生的暫時 token，不是長期金鑰
 - C：要自己寫輪替與同步資料庫密碼的邏輯，維運負擔大
-- D：存取金鑰不是資料庫密碼；Aurora 支援 IAM 資料庫驗證，但要用 role 產生的暫時 token，不是長期金鑰
 
 </details>
 
@@ -298,19 +298,19 @@ Secrets Manager 對 Aurora 有託管輪替，不用自己寫輪替函式；應�
 
 一家金融機構的法規要求：加密金鑰必須存放在單租戶、只有公司能管理的硬體安全模組裡。同時，公司希望 S3 與 EBS 能繼續使用原生的伺服器端加密。最適合的做法是？
 
-- A. 使用 KMS 的 AWS managed key
-- B. 使用 KMS 的 customer managed key，金鑰材料存放在公司自己的 CloudHSM 叢集（CloudHSM key store）
+- A. 使用 KMS 的 customer managed key，金鑰材料存放在公司自己的 CloudHSM 叢集（CloudHSM key store）
+- B. 使用 KMS 的 AWS managed key
 - C. 直接在應用程式呼叫 CloudHSM 加密每個物件，再上傳到 S3
 - D. 使用 SSE-S3
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 CloudHSM key store 讓 KMS key 的金鑰材料放在你自己管理的單租戶 CloudHSM 叢集，同時保有 KMS 和 S3、EBS 的原生整合。
 
-- A、D：金鑰在多租戶的 KMS 或由 S3 管理，不符合單租戶的要求
+- B、D：金鑰在多租戶的 KMS 或由 S3 管理，不符合單租戶的要求
 - C：可以符合法規，但失去原生整合，每個應用程式都要自己處理加密，不符合「繼續使用原生加密」
 
 </details>
@@ -342,20 +342,20 @@ CloudFront 只能使用美東（`us-east-1`）的 ACM 憑證。ALB 的憑證仍�
 公司在東京與新加坡各有一套系統。應用程式在東京用 KMS 對資料做用戶端加密後，把密文複製到新加坡，新加坡的系統要能直接解密，而且不希望每次解密都跨 Region 呼叫東京的 KMS。應該用什麼？
 
 - A. 兩個 Region 各建立一把 customer managed key
-- B. Multi-Region key
+- B. 改用 SSE-S3
 - C. 把東京的 KMS key 匯出到新加坡
-- D. 改用 SSE-S3
+- D. Multi-Region key
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Multi-Region key 在不同 Region 有相同的 key ID 與金鑰材料，在一個 Region 加密的資料可以在另一個 Region 用對應的 key 解密。
 
 - A：兩把獨立的 key 金鑰材料不同，新加坡解不開東京加密的資料
+- B：SSE-S3 是 S3 端的加密，不適用於應用程式自己做的用戶端加密
 - C：KMS key 的金鑰材料不能匯出
-- D：SSE-S3 是 S3 端的加密，不適用於應用程式自己做的用戶端加密
 
 </details>
 
@@ -363,22 +363,22 @@ Multi-Region key 在不同 Region 有相同的 key ID 與金鑰材料，在一�
 
 一個存放報表的 S3 bucket 要符合稽核要求：所有物件都必須用公司的 KMS key 加密，而且只能透過 HTTPS 存取。應該做哪兩件事？（選兩個）
 
-- A. 把 bucket 的預設加密設成 SSE-KMS，指定公司的 customer managed key
-- B. 在 bucket policy 拒絕 `aws:SecureTransport` 為 false 的請求
+- A. 開啟 S3 Transfer Acceleration
+- B. 開啟 Amazon Macie
 - C. 開啟版本控制
-- D. 開啟 S3 Transfer Acceleration
-- E. 開啟 Amazon Macie
+- D. 把 bucket 的預設加密設成 SSE-KMS，指定公司的 customer managed key
+- E. 在 bucket policy 拒絕 `aws:SecureTransport` 為 false 的請求
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：D、E**
 
 預設加密確保新物件用指定的 KMS key 加密；bucket policy 的 `aws:SecureTransport` 條件拒絕所有非 HTTPS 的請求。
 
+- A：Transfer Acceleration 加速長距離上傳，不強制加密
+- B：Macie 找出敏感資料，不負責加密
 - C：版本控制保護的是誤刪與覆寫，跟加密無關
-- D：Transfer Acceleration 加速長距離上傳，不強制加密
-- E：Macie 找出敏感資料，不負責加密
 
 </details>
 

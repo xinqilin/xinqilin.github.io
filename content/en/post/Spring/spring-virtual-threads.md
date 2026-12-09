@@ -1,8 +1,10 @@
 ---
 title: "Spring Boot 3 + Virtual Threads in Practice"
 description: "How Project Loom virtual threads work, how to enable them in Spring Boot 3.2 and later, the pinning problem and the ThreadLocal trap with the ReentrantLock and ScopedValue fixes, and how to monitor virtual threads with jcmd and Micrometer."
-sourceHash: "3bc9275046e0"
+sourceHash: "3d00fd5bc346"
 ---
+
+> Applies to Java 21 and later and Spring Boot 3.2 and later. From JDK 24, `synchronized` no longer causes pinning; each section notes where versions differ.
 
 ## What virtual threads are
 
@@ -37,9 +39,9 @@ spring:
       enabled: true
 ```
 
-Spring Boot automatically switches `TomcatProtocolHandler` to use a `VirtualThreadExecutor`, so Tomcat gives each request its own virtual thread.
+Spring Boot automatically switches `TomcatProtocolHandler` to use a `VirtualThreadExecutor`, so Tomcat gives each request its own virtual thread. The same setting also moves Boot's auto-configured `applicationTaskExecutor` (the default for `@Async`) and its scheduler to virtual threads; thread pool settings such as `spring.task.execution.pool.*` stop having any effect.
 
-### Option 2: configure an Executor manually
+### Option 2: an Executor only for your own tasks
 
 ```java
 @Configuration
@@ -52,13 +54,15 @@ public class ThreadConfig {
 }
 ```
 
+This bean does not make Tomcat run requests on virtual threads; it only affects the places that name it explicitly (`@Async("virtualThreadExecutor")` or your own `submit`). Also, as soon as the context has any `Executor` bean, Boot stops auto-configuring `applicationTaskExecutor`; if you already enabled option 1, you do not need this bean.
+
 ### Verifying it works
 
-After startup, check with `jcmd`:
+After startup, take a thread dump in text format with `jcmd`; the header line of a virtual thread carries a `virtual` marker:
 
 ```bash
-jcmd <pid> Thread.dump_to_file -format=json /tmp/threads.json
-# A thread with virtual=true is a virtual thread
+jcmd <pid> Thread.dump_to_file /tmp/threads.txt
+grep -c '" virtual' /tmp/threads.txt   # number of virtual threads
 ```
 
 Or look in the log: Spring Boot prints `tomcat-handler-x` with a virtual thread marker.
@@ -69,7 +73,7 @@ Or look in the log: Spring Boot prints `tomcat-handler-x` with a virtual thread 
 
 | Scenario | Virtual thread effect |
 |------|-------------------|
-| JDBC queries (blocking) | Throughput improves a lot, because the carrier thread is not idle during I/O waits |
+| JDBC queries (blocking) | Throughput improves, because the carrier thread is not idle during I/O waits; but the bottleneck moves to the connection pool (see Trap 3) |
 | HTTP client (`RestClient`) | Same as above |
 | CPU-bound work (matrix math, image processing) | **No gain, even a regression**, because the carrier thread is already busy, so there is no chance to "unmount" |
 | Sleep / pure waiting | Can run in huge numbers in parallel, with far less memory than platform threads |
@@ -84,8 +88,10 @@ Or look in the log: Spring Boot prints `tomcat-handler-x` with a virtual thread 
 
 In the following two cases, a virtual thread **pins** its carrier thread, so the carrier thread cannot serve other virtual threads:
 
-1. **Blocking inside a `synchronized` block / method**
-2. **Calling a native method**
+1. **Blocking inside a `synchronized` block / method** (JDK 21-23 only)
+2. **Blocking during a native method or FFM call** (for example, native code that calls back into Java, which then blocks)
+
+From JDK 24 (JEP 491), a virtual thread that blocks inside `synchronized` can unmount, so point 1 no longer holds; point 2 still does.
 
 ```java
 // Dangerous: synchronized + blocking I/O = pinning
@@ -96,7 +102,7 @@ public synchronized String fetchData() {
 
 If many requests enter this method at the same time, all carrier threads get pinned and throughput collapses.
 
-### Fix: use ReentrantLock
+### Fix (JDK 21-23): use ReentrantLock
 
 ```java
 private final ReentrantLock lock = new ReentrantLock();
@@ -111,14 +117,19 @@ public String fetchData() {
 }
 ```
 
-`ReentrantLock` does not cause pinning; a virtual thread waiting for the lock can be unmounted from its carrier thread normally.
+`ReentrantLock` does not cause pinning; a virtual thread waiting for the lock can be unmounted from its carrier thread normally. On JDK 24 and later, there is no need to rewrite `synchronized` because of pinning.
 
 ### Detecting pinning
 
-Add a JVM flag to print a warning when pinning happens:
+On JDK 21-23 you can add a JVM flag that prints a stack trace when pinning happens (not needed from JDK 24); every version can use the JFR event `jdk.VirtualThreadPinned`, which by default records pinning that lasts longer than 20 ms:
 
 ```bash
+# JDK 21-23
 -Djdk.tracePinnedThreads=full
+
+# JDK 21 and later: record 60 seconds of JFR and list the pinning events
+jcmd <pid> JFR.start name=pin duration=60s filename=/tmp/pin.jfr
+jfr print --events jdk.VirtualThreadPinned /tmp/pin.jfr
 ```
 
 ---
@@ -142,7 +153,7 @@ try {
 }
 ```
 
-### Java 21 preview: ScopedValue
+### ScopedValue (final in Java 25)
 
 `ScopedValue` is the successor to `ThreadLocal`, designed for virtual threads:
 
@@ -159,7 +170,18 @@ ScopedValue.where(USER_CTX, new UserContext("alice"))
 // Cleared automatically when the scope ends, no finally needed
 ```
 
-Java 21 has it as a preview, and Java 23 has finalized it.
+Java 21 to 24 have it as a preview (it needs `--enable-preview`); Java 25 made it final (JEP 506).
+
+---
+
+## Trap 3: the bottleneck moves to the connection pool
+
+With platform threads, Tomcat's 200 threads (the `server.tomcat.threads.max` default) were also a throttle: at most 200 requests reached the service layer at once. With one virtual thread per request, that throttle is gone, and the number of requests handled at once is limited only by the number of connections (`server.tomcat.max-connections`, 8192 by default).
+
+All of those requests end up queuing in front of the HikariCP pool. The pool has only 10 connections by default, and a request that cannot get one fails after `connection-timeout` (30 seconds by default); the pressure that used to queue in Tomcat now queues in the pool, where thread counts no longer show it.
+
+- For the database and downstream services, limit concurrency explicitly with a `Semaphore` or the pool size; do not assume virtual threads made the downstream faster too
+- For how to size the pool and its timeouts, see [HikariCP Connection Pool Tuning](/en/post/database/hikaricp-tuning/)
 
 ---
 
@@ -215,8 +237,8 @@ With `spring.threads.virtual.enabled: true`, Tomcat runs each request on its own
 | Case | Reason |
 |------|------|
 | CPU-bound tasks (FFT, image compression) | No I/O waits, so nothing can be "unmounted"; it only adds scheduling overhead |
-| Third-party libraries that use `synchronized` heavily | Prone to pinning; wait for the library to upgrade |
-| Heavy use of native method calls | Same as above |
+| Third-party libraries that use `synchronized` heavily (JDK 21-23) | Prone to pinning; upgrading to JDK 24 solves it |
+| Heavy use of native method calls | Blocking during the call still pins |
 | Scenarios that need precise control over parallelism | The virtual-thread-per-task model has no bounded pool; use a Semaphore to limit concurrency |
 
 ---
@@ -226,11 +248,9 @@ With `spring.threads.virtual.enabled: true`, Tomcat runs each request on its own
 ### jcmd thread dump
 
 ```bash
-# Take a thread dump in JSON format, including virtual thread information
+# JSON format: threads are grouped by container; list each container and its thread count
 jcmd <pid> Thread.dump_to_file -format=json /tmp/threads.json
-
-# Count virtual threads
-cat /tmp/threads.json | jq '[.threadDump.threads[] | select(.virtual == true)] | length'
+jq -r '.threadDump.threadContainers[] | "\(.threadCount)\t\(.container)"' /tmp/threads.json
 ```
 
 ### JVM metrics (Micrometer)
@@ -256,7 +276,7 @@ management:
 | Maximum count | Thousands (OS limit) | Millions (memory limit) |
 | Behavior on blocking I/O | Holds the OS thread | Unmounted automatically |
 | Debugging tool support | Full | Fully supported since Java 21 |
-| `synchronized` pinning | Not an issue | Needs attention |
+| `synchronized` pinning | Not an issue | Needs attention on JDK 21-23; solved from 24 |
 | Good fit for | CPU-bound | I/O-bound |
 
 ---
@@ -264,6 +284,15 @@ management:
 ## Summary
 
 - **Enabling takes one line of yaml**, with almost no change to existing synchronous code.
-- **Pinning is the biggest risk**: audit the code for `synchronized` combined with I/O, and replace it with `ReentrantLock`.
-- **Clear your ThreadLocals**, or migrate to `ScopedValue` (Java 21+).
+- **Watch for pinning on JDK 21-23**: audit the code for `synchronized` combined with I/O, and replace it with `ReentrantLock`; from JDK 24 only native/FFM calls pin.
+- **The bottleneck moves to the connection pool**: Tomcat no longer throttles, so limit concurrency toward downstream systems with a `Semaphore` or the pool size.
+- **Clear your ThreadLocals**, or migrate to `ScopedValue` (final in Java 25).
 - Keep CPU-bound tasks on `ForkJoinPool` or a dedicated platform thread pool; do not mix them.
+
+## References
+
+- [JEP 444: Virtual Threads](https://openjdk.org/jeps/444)
+- [JEP 491: Synchronize Virtual Threads without Pinning](https://openjdk.org/jeps/491)
+- [JEP 506: Scoped Values](https://openjdk.org/jeps/506)
+- [Spring Boot Reference: Virtual threads](https://docs.spring.io/spring-boot/reference/features/spring-application.html)
+- [Spring Boot Reference: Task Execution and Scheduling](https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html)

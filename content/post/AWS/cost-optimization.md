@@ -230,21 +230,21 @@ Compute Savings Plans 不限家族、大小、Region 與作業系統，也涵蓋
 
 一家公司讓開發者在 sandbox 帳號自由實驗。財務要求：預測當月的花費會超過預算時就通知負責人；實際超過時，自動禁止再建立新的 EC2。應該做哪兩件事？（選兩個）
 
-- A. 建立 AWS Budgets 的預算，對預測值設定告警
-- B. 設定 budget action，超過時對 sandbox 帳號套用禁止建立 EC2 的 SCP
-- C. 每天早上由專人查看 Cost Explorer
-- D. 建立 CloudWatch 的帳單告警，觸發時寄信
+- A. 每天早上由專人查看 Cost Explorer
+- B. 建立 CloudWatch 的帳單告警，觸發時寄信
+- C. 建立 AWS Budgets 的預算，對預測值設定告警
+- D. 設定 budget action，超過時對 sandbox 帳號套用禁止建立 EC2 的 SCP
 - E. 開啟 Trusted Advisor
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：C、D**
 
 Budgets 可以依預測值告警；budget action 在超過時自動套用 SCP 或 IAM policy。
 
-- C：靠人工，不是自動，也可能晚一天才發現
-- D：帳單告警看的是目前的預估費用，不是月底的預測，也不能套用 SCP
+- A：靠人工，不是自動，也可能晚一天才發現
+- B：帳單告警看的是目前的預估費用，不是月底的預測，也不能套用 SCP
 - E：Trusted Advisor 找閒置資源，不負責預算
 
 </details>
@@ -275,21 +275,21 @@ Budgets 可以依預測值告警；budget action 在超過時自動套用 SCP �
 
 一家公司有 60 個帳號，每個帳號的花費差異很大，也會隨季節變動，很難設定固定的預算門檻。財務要在某個服務或帳號的花費突然異常時，盡快收到通知。應該用什麼？
 
-- A. AWS Cost Anomaly Detection
+- A. AWS Compute Optimizer
 - B. AWS Budgets，每個帳號設定固定門檻
 - C. AWS Pricing Calculator
-- D. AWS Compute Optimizer
+- D. AWS Cost Anomaly Detection
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Cost Anomaly Detection 用機器學習學習平常的花費模式，找出異常，不必自己設定門檻。
 
+- A：給的是規格建議，不是異常通知
 - B：固定門檻難以反映季節變動，也要維護 60 份
 - C：用在事前估算
-- D：給的是規格建議，不是異常通知
 
 </details>
 
@@ -297,20 +297,20 @@ Cost Anomaly Detection 用機器學習學習平常的花費模式，找出異常
 
 一個團隊懷疑自己的 EC2 與 Lambda 設定都過大，想依過去的實際用量，取得縮小規格的建議，而且不想自己寫分析程式。應該用什麼？
 
-- A. AWS Compute Optimizer
+- A. AWS Budgets
 - B. AWS Cost Explorer 的預測
-- C. AWS Budgets
+- C. AWS Compute Optimizer
 - D. AWS Config
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：C**
 
 Compute Optimizer 分析 CloudWatch 指標，對 EC2、Auto Scaling group、EBS、Lambda 等提出規格建議。
 
+- A：管理預算與通知
 - B：預測的是未來的花費，不是規格
-- C：管理預算與通知
 - D：記錄設定，不分析用量
 
 </details>
@@ -319,21 +319,21 @@ Compute Optimizer 分析 CloudWatch 指標，對 EC2、Auto Scaling group、EBS�
 
 一家研究機構在 S3 公開提供數百 TB 的資料集，其他公司的 AWS 帳號會大量下載。機構希望傳輸與請求的費用由下載的帳號支付。應該怎麼做？
 
-- A. 在 bucket 開啟 Requester Pays
+- A. 為每個下載者建立 IAM user
 - B. 把資料集放到 CloudFront 後面
 - C. 改用 S3 Glacier Deep Archive
-- D. 為每個下載者建立 IAM user
+- D. 在 bucket 開啟 Requester Pays
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 開啟 Requester Pays 後，請求者支付請求與傳輸的費用，bucket 擁有者只付儲存。
 
+- A：增加管理負擔，不改變誰付費
 - B：降低延遲與部分傳輸費，但費用仍由機構支付
 - C：取回要等待，也不改變誰付費
-- D：增加管理負擔，不改變誰付費
 
 </details>
 
@@ -342,19 +342,19 @@ Compute Optimizer 分析 CloudWatch 指標，對 EC2、Auto Scaling group、EBS�
 一個開發團隊在週五晚上停止了所有 EC2 執行個體，週一卻發現週末仍然有相關的費用。哪兩項費用在執行個體停止時仍會產生？（選兩個）
 
 - A. 掛載的 EBS 磁碟區
-- B. 配置給執行個體的 Elastic IP
+- B. 執行個體的資料傳輸費
 - C. 執行個體的使用時數
-- D. 執行個體的資料傳輸費
+- D. 配置給執行個體的 Elastic IP
 - E. 執行個體的 vCPU 授權費
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：A、D**
 
 EBS 磁碟區與 Elastic IP 不論執行個體是什麼狀態都會收費。
 
-- C、D：停止的執行個體不收使用費與資料傳輸費
+- B、C：停止的執行個體不收使用費與資料傳輸費
 - E：作業系統的授權費包含在執行個體的使用費裡，停止時也不收
 
 </details>

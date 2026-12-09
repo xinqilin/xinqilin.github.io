@@ -1,7 +1,7 @@
 ---
 title: "Identity and Multiple Accounts: IAM Evaluation Logic, Roles and Cross-Account Access, Organizations SCPs, and Identity Center and Cognito"
 description: "AWS SAA series Part 1-1: starting from a leaked access key, this post covers IAM policy types and evaluation logic, roles and cross-account access, Organizations SCPs, and IAM Identity Center and Amazon Cognito, with practice questions."
-sourceHash: "b58a3eb3a83f"
+sourceHash: "b1a72dc96c1c"
 ---
 
 > **AWS SAA series** Part 1-1 | Previous: [The SAA-C03 Map](/en/post/aws/saa-exam-map/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -335,20 +335,20 @@ The actual permissions are the intersection of the SCP and the IAM policy: the S
 The development team needs to create Lambda execution roles by itself. The security team does not want to review each one, but must guarantee that developers cannot gain more permissions than they have through newly created roles. What should be used?
 
 - A. SCP
-- B. A permissions boundary, and require that newly created roles must have it attached
+- B. Give developers `IAMFullAccess` and audit afterward with CloudTrail
 - C. IAM Access Analyzer
-- D. Give developers `IAMFullAccess` and audit afterward with CloudTrail
+- D. A permissions boundary, and require that newly created roles must have it attached
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 A permissions boundary sets the maximum permissions of a role. If roles created by developers must carry the specified boundary, the new roles' permissions cannot exceed the boundary, and developers cannot raise their privileges through them.
 
 - A: an SCP applies to the whole account and cannot distinguish "roles created by developers" from other roles
+- B: auditing afterward does not stop privilege escalation, and `IAMFullAccess` is far more than needed
 - C: Access Analyzer can find problems but cannot prevent them in advance
-- D: auditing afterward does not stop privilege escalation, and `IAMFullAccess` is far more than needed
 
 </details>
 
@@ -356,20 +356,20 @@ A permissions boundary sets the maximum permissions of a role. If roles created 
 
 A mobile app lets users sign up and sign in with an email or a social account, and after signing in, upload photos directly to a personal folder in S3 without going through the company's servers. Which two components should be used? (Choose two.)
 
-- A. An Amazon Cognito user pool, to handle sign-up and sign-in
+- A. Create an IAM user for each app user
 - B. An Amazon Cognito identity pool, to exchange the sign-in token for AWS temporary credentials that can write only to the personal folder
-- C. Create an IAM user for each app user
+- C. An Amazon Cognito user pool, to handle sign-up and sign-in
 - D. Embed one set of access keys in the app
 - E. Make the bucket publicly writable
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: B, C**
 
 The user pool is the user directory that handles sign-up and sign-in and issues tokens; the identity pool exchanges the token for AWS temporary credentials with limited permissions, and the policy can use the user's identity ID to restrict writes to their own path.
 
-- C: IAM users are not meant for large numbers of end users, and there is also a limit on their number
+- A: IAM users are not meant for large numbers of end users, and there is also a limit on their number
 - D: an app can be decompiled, so an embedded key is effectively public
 - E: anyone could write, which is not acceptable
 
@@ -379,19 +379,19 @@ The user pool is the user directory that handles sign-up and sign-in and issues 
 
 The company has 30 AWS accounts, and the employee accounts are all in Okta. The company wants employees to access their assigned accounts by signing in with Okta, with automatic sync when people change roles, and no more IAM users. What is the best approach?
 
-- A. Create IAM users in every account and sync them with Okta using a script
-- B. IAM Identity Center with Okta as the external identity provider, sync users and groups with SCIM, and assign accounts and permissions with permission sets
+- A. IAM Identity Center with Okta as the external identity provider, sync users and groups with SCIM, and assign accounts and permissions with permission sets
+- B. Create IAM users in every account and sync them with Okta using a script
 - C. An Amazon Cognito user pool connected to Okta
 - D. Configure a SAML identity provider and roles separately in every account
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 Identity Center is the standard way for employees to access multiple accounts: connect Okta once, SCIM syncs people automatically, and permission sets define permissions centrally and assign them to accounts.
 
-- A: it breaks the "no IAM users" requirement, and the sync script is extra operational work
+- B: it breaks the "no IAM users" requirement, and the sync script is extra operational work
 - C: Cognito is for the app's end users, not for employees accessing AWS accounts
 - D: feasible, but configuring it separately in 30 accounts is a far larger operational burden than B
 
@@ -402,19 +402,19 @@ Identity Center is the standard way for employees to access multiple accounts: c
 A Lambda function in account A must read files from an S3 bucket in account B every day, process them, and write the results to a bucket in account A. What is the simplest and secure permission design?
 
 - A. Lambda assumes a role in account B to read the files, then uses the same credentials to write to the bucket in account A
-- B. Account B's bucket policy allows the Lambda execution role of account A to read; the Lambda execution role allows reading B's bucket and writing A's bucket
-- C. Create an IAM user in account B and put the key in the Lambda environment variables
+- B. Create an IAM user in account B and put the key in the Lambda environment variables
+- C. Account B's bucket policy allows the Lambda execution role of account A to read; the Lambda execution role allows reading B's bucket and writing A's bucket
 - D. Make account B's bucket publicly readable
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Using a resource-based policy across accounts, Lambda keeps its own account's permissions, and one set of credentials can read B and write A. For cross-account access both sides must allow: B's bucket policy and A's execution role are both required.
 
 - A: after assuming B's role only the role's permissions remain, so it cannot write unless A's bucket also allows that role
-- C: a long-term key, and in an environment variable at that
+- B: a long-term key, and in an environment variable at that
 - D: public read does not meet the security requirement
 
 </details>
@@ -424,20 +424,20 @@ Using a resource-based policy across accounts, Lambda keeps its own account's pe
 A security audit requires listing all S3 buckets, KMS keys, and IAM roles that are shared with parties outside the organization. Which tool should be used?
 
 - A. IAM credential report
-- B. IAM Access Analyzer
+- B. Access Advisor in the console
 - C. CloudTrail
-- D. Access Advisor in the console
+- D. IAM Access Analyzer
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Access Analyzer's external access analyzer analyzes resource-based policies and finds resources shared outside the organization or account.
 
 - A: the credential report lists only the credential status of IAM users
+- B: Access Advisor shows when permissions were last used, which is for taking back unused permissions
 - C: CloudTrail records API calls and does not analyze who "can" access
-- D: Access Advisor shows when permissions were last used, which is for taking back unused permissions
 
 </details>
 

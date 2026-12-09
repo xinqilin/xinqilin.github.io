@@ -1,7 +1,7 @@
 ---
 title: "Monitoring and Automation: CloudWatch Metrics, Alarms, and Logs, CloudTrail, Config, Systems Manager, and CloudFormation"
 description: "AWS SAA series Part 7-1: starting from the night a disk filled up with no alarm, this post covers CloudWatch metrics, alarms, and logs, how CloudTrail and Config divide the work, and how Systems Manager and CloudFormation manage machines and changes."
-sourceHash: "f4b73a77343f"
+sourceHash: "9f620371d1a5"
 ---
 
 > **AWS SAA series** Part 7-1 | Previous: [Data Analytics](/en/post/aws/data-analytics/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -16,7 +16,7 @@ The route-planning service from 3-1 runs on EC2 and writes its logs to the local
 title: The disk filled up, and no alarm rang
 actors: R Route plan EC2 | L ALB | W CloudWatch | D Dispatcher
 note R: Logs fill the root disk [danger]
-  The log rotation was misconfigured, so old files were never deleted. A week before Double 11, traffic tripled the logs, and the root disk filled up in the middle of the night.
+  The log rotation was misconfigured, so old files were never deleted. A week before Double 11 (the November 11 online shopping festival), traffic tripled the logs, and the root disk filled up in the middle of the night.
 L -> R: Health check /health
 R --> L: 200 OK
   The health check endpoint returns a fixed 200 and never touches the disk. The ALB thinks every machine is healthy and keeps sending requests.
@@ -239,20 +239,20 @@ Config continuously evaluates resource configuration and keeps the compliance hi
 A company requires that EC2 instances in private subnets have no inbound ports open, no bastion, and no SSH keys issued, but operators must still be able to log in to debug, and every session's activity must be recorded. What should they do?
 
 - A. Build a bastion in a public subnet that allows only the company's IP
-- B. Use Systems Manager Session Manager, with session records sent to S3 or CloudWatch Logs
+- B. Open port 22, but allow only the VPN's CIDR range
 - C. Use EC2 Instance Connect to push temporary SSH keys
-- D. Open port 22, but allow only the VPN's CIDR range
+- D. Use Systems Manager Session Manager, with session records sent to S3 or CloudWatch Logs
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Session Manager connects through the SSM Agent, so it needs no inbound port, no bastion, and no SSH keys, and the session records can be kept.
 
 - A: Violates the no-bastion requirement
+- B: Violates the no-inbound-port requirement
 - C: Still SSH, so port 22 must be open
-- D: Violates the no-inbound-port requirement
 
 </details>
 
@@ -261,19 +261,19 @@ Session Manager connects through the SSM Agent, so it needs no inbound port, no 
 A company manages 80 accounts with AWS Organizations. Every account, in every Region in use, needs the same IAM role and CloudWatch alarms, and newly created accounts must get them automatically. What should they do?
 
 - A. Create a CloudFormation stack manually in each account
-- B. Use CloudFormation StackSets with automatic deployment enabled through Organizations
-- C. Create the IAM role with an SCP
+- B. Create the IAM role with an SCP
+- C. Use CloudFormation StackSets with automatic deployment enabled through Organizations
 - D. Create the alarms with an AWS Config conformance pack
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 StackSets deploys to multiple accounts and Regions in one operation, and with Organizations it can deploy automatically to newly joined accounts.
 
 - A: Doing it by hand in 80 accounts is error-prone, and new accounts are easy to miss
-- C: An SCP only limits permissions and cannot create resources
+- B: An SCP only limits permissions and cannot create resources
 - D: A conformance pack deploys Config rules and remediation, not IAM roles and alarms
 
 </details>
@@ -304,21 +304,21 @@ A CloudFormation stack contains an RDS database. The team worries that someone m
 
 An application sends its logs to CloudWatch Logs. The team has two needs: first, raise an alarm when `PaymentFailed` appears more than 10 times per minute; second, hand every `FraudSuspected` log entry to Lambda in near real time. Which two things should they do? (Choose two)
 
-- A. Create a metric filter that counts `PaymentFailed`, then create an alarm on that metric
+- A. Turn on CloudTrail data events
 - B. Create a subscription filter that sends logs matching `FraudSuspected` to Lambda
 - C. Export logs to S3 every hour, then process them with Lambda
-- D. Turn on CloudTrail data events
+- D. Create a metric filter that counts `PaymentFailed`, then create an alarm on that metric
 - E. Use an AWS Config rule
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A, B**
+**Answer: B, D**
 
 A metric filter turns logs into a metric so you can set an alarm; a subscription filter sends matching logs to Lambda in near real time.
 
+- A: Data events record API calls, not application logs
 - C: An export can take up to 12 hours, so it is not near real time
-- D: Data events record API calls, not application logs
 - E: Config deals with resource configuration
 
 </details>
@@ -327,21 +327,21 @@ A metric filter turns logs into a metric so you can set an alarm; a subscription
 
 An auditor requires proof that CloudTrail logs were not modified or deleted after delivery. What should they do?
 
-- A. Turn on CloudTrail log file integrity validation
+- A. Turn on Transfer Acceleration for the log bucket
 - B. Send the logs to CloudWatch Logs
 - C. Turn on CloudTrail Insights
-- D. Turn on Transfer Acceleration for the log bucket
+- D. Turn on CloudTrail log file integrity validation
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Integrity validation produces digest files with digital signatures, which can verify whether log files were modified or deleted. Add storing the logs in a bucket in another account with Object Lock turned on (4-1), and even administrators cannot change them.
 
+- A: Transfer Acceleration only speeds up uploads
 - B: It adds a copy but cannot prove the original files were not changed
 - C: Insights finds unusual API calls
-- D: Transfer Acceleration only speeds up uploads
 
 </details>
 

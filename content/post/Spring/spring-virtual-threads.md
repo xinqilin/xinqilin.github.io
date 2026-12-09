@@ -10,6 +10,8 @@ aliases:
   - /post/backend/spring-virtual-threads/
 ---
 
+> 適用版本：Java 21 以上、Spring Boot 3.2 以上。JDK 24 起 `synchronized` 不再造成 pinning，版本差異在各節標出。
+
 ## 什麼是 Virtual Threads
 
 Java 21 正式引入 Virtual Threads（Project Loom），目的是讓 **I/O-bound** 的應用在不改變同步程式碼風格的前提下，獲得接近非同步的吞吐量。
@@ -43,9 +45,9 @@ spring:
       enabled: true
 ```
 
-Spring Boot 會自動將 `TomcatProtocolHandler` 改用 `VirtualThreadExecutor`，Tomcat 每個請求分配一條 virtual thread。
+Spring Boot 會自動將 `TomcatProtocolHandler` 改用 `VirtualThreadExecutor`，Tomcat 每個請求分配一條 virtual thread。同一個設定也讓 Boot 自動設定的 `applicationTaskExecutor`（`@Async` 預設用它）與排程器改用 virtual threads；`spring.task.execution.pool.*` 這類執行緒池設定隨之失效。
 
-### 方式二：手動設定 Executor
+### 方式二：只給自己的工作用的 Executor
 
 ```java
 @Configuration
@@ -58,13 +60,15 @@ public class ThreadConfig {
 }
 ```
 
+這個 bean 不會讓 Tomcat 的請求跑在 virtual thread 上，只影響明確指定它的地方（`@Async("virtualThreadExecutor")` 或自己 `submit`）。另外，context 裡只要有任何 `Executor` bean，Boot 就不再自動設定 `applicationTaskExecutor`；已經用方式一啟用的話，不需要這個 bean。
+
 ### 確認生效
 
-啟動後用 `jcmd` 確認：
+啟動後用 `jcmd` 取文字格式的 thread dump，virtual thread 的標題行帶有 `virtual` 標記：
 
 ```bash
-jcmd <pid> Thread.dump_to_file -format=json /tmp/threads.json
-# 看到 virtual=true 的 thread 即為 virtual thread
+jcmd <pid> Thread.dump_to_file /tmp/threads.txt
+grep -c '" virtual' /tmp/threads.txt   # virtual thread 的數量
 ```
 
 或在 log 中觀察，Spring Boot 會印出 `tomcat-handler-x` 的 virtual thread 字樣。
@@ -75,7 +79,7 @@ jcmd <pid> Thread.dump_to_file -format=json /tmp/threads.json
 
 | 情境 | Virtual Thread 效果 |
 |------|-------------------|
-| JDBC 查詢（blocking）| 大幅提升吞吐量，因 I/O 等待期間 carrier thread 不閒置 |
+| JDBC 查詢（blocking）| 吞吐量提升，因 I/O 等待期間 carrier thread 不閒置；但瓶頸會移到連線池（見陷阱三） |
 | HTTP client（`RestClient`）| 同上 |
 | CPU 密集（矩陣運算、影像處理）| **無效甚至退化**，因 carrier thread 本來就在用，不存在「卸載」機會 |
 | Sleep / 純等待 | 可大量並行，記憶體佔用遠低於 platform threads |
@@ -90,8 +94,10 @@ jcmd <pid> Thread.dump_to_file -format=json /tmp/threads.json
 
 Virtual thread 在以下兩種情況會**釘住（pin）** carrier thread，使 carrier thread 無法服務其他 virtual threads：
 
-1. **`synchronized` 區塊 / 方法內發生阻塞**
-2. **呼叫 native method**
+1. **`synchronized` 區塊 / 方法內發生阻塞**（只有 JDK 21-23）
+2. **native method 或 FFM 呼叫期間阻塞**（例如 native 程式回呼 Java 後阻塞）
+
+JDK 24 起（JEP 491），virtual thread 在 `synchronized` 內阻塞時可以卸載，第 1 點不再成立；第 2 點仍然存在。
 
 ```java
 // 危險：synchronized + 阻塞 I/O = pinning
@@ -102,7 +108,7 @@ public synchronized String fetchData() {
 
 若有大量請求同時進入此方法，carrier threads 全部被 pin，吞吐量崩潰。
 
-### 解法：改用 ReentrantLock
+### 解法（JDK 21-23）：改用 ReentrantLock
 
 ```java
 private final ReentrantLock lock = new ReentrantLock();
@@ -117,14 +123,19 @@ public String fetchData() {
 }
 ```
 
-`ReentrantLock` 不會造成 pinning，virtual thread 等待鎖時可正常從 carrier thread 卸載。
+`ReentrantLock` 不會造成 pinning，virtual thread 等待鎖時可正常從 carrier thread 卸載。升到 JDK 24 以上，就不必為了 pinning 改寫 `synchronized`。
 
 ### 偵測 Pinning
 
-加上 JVM flag，遇到 pinning 時列印警告：
+JDK 21-23 可加上 JVM flag，遇到 pinning 時印出 stack trace（JDK 24 起不再需要）；各版本都能用 JFR 的 `jdk.VirtualThreadPinned` 事件，預設記錄被 pin 超過 20 ms 的情況：
 
 ```bash
+# JDK 21-23
 -Djdk.tracePinnedThreads=full
+
+# JDK 21 以上：錄 60 秒 JFR，列出 pinning 事件
+jcmd <pid> JFR.start name=pin duration=60s filename=/tmp/pin.jfr
+jfr print --events jdk.VirtualThreadPinned /tmp/pin.jfr
 ```
 
 ---
@@ -148,7 +159,7 @@ try {
 }
 ```
 
-### Java 21 Preview：ScopedValue
+### ScopedValue（Java 25 正式）
 
 `ScopedValue` 是 `ThreadLocal` 的繼任者，設計給 virtual threads：
 
@@ -165,7 +176,18 @@ ScopedValue.where(USER_CTX, new UserContext("alice"))
 // scope 結束後自動清除，無需 finally
 ```
 
-Java 21 為 preview，Java 23 已 finalized。
+Java 21 到 24 是 preview（需要 `--enable-preview`），Java 25 正式釋出（JEP 506）。
+
+---
+
+## 陷阱三：瓶頸移到連線池
+
+用 platform threads 時，Tomcat 的 200 條執行緒（`server.tomcat.threads.max` 預設值）同時也是限流閥：最多 200 個請求同時進到 service 層。改成每個請求一條 virtual thread 後，這道閥門消失了，同時處理的請求只受連線數限制（`server.tomcat.max-connections` 預設 8192）。
+
+這些請求最後都擠到 HikariCP 連線池前面排隊。連線池預設只有 10 條連線，等不到連線的請求會在 `connection-timeout`（預設 30 秒）後失敗；原本在 Tomcat 排隊的壓力，換成在連線池排隊，而且更難從執行緒數看出來。
+
+- 對資料庫與下游服務，用 `Semaphore` 或連線池大小明確限制並行數，不要以為 virtual threads 讓下游也變快了
+- 連線池大小與逾時的估算方式，見 [HikariCP 連線池調校](/post/database/hikaricp-tuning/)
 
 ---
 
@@ -221,8 +243,8 @@ public class OrderService {
 | 情況 | 原因 |
 |------|------|
 | CPU 密集任務（FFT、影像壓縮）| 沒有 I/O 等待，無法「卸載」，反而增加調度開銷 |
-| 大量使用 `synchronized` 的第三方函式庫 | 容易 pinning，需等函式庫升級 |
-| native method 密集呼叫 | 同上 |
+| 大量使用 `synchronized` 的第三方函式庫（JDK 21-23）| 容易 pinning；升到 JDK 24 即可解決 |
+| native method 密集呼叫 | 呼叫期間阻塞仍會 pinning |
 | 需精確控制並行數的場景 | Virtual thread per task 模型不支援 bounded pool；用 Semaphore 限流 |
 
 ---
@@ -232,11 +254,9 @@ public class OrderService {
 ### jcmd Thread dump
 
 ```bash
-# 以 JSON 格式取 thread dump，含 virtual thread 資訊
+# JSON 格式：執行緒依所屬容器分組，列出每個容器與執行緒數
 jcmd <pid> Thread.dump_to_file -format=json /tmp/threads.json
-
-# 統計 virtual thread 數量
-cat /tmp/threads.json | jq '[.threadDump.threads[] | select(.virtual == true)] | length'
+jq -r '.threadDump.threadContainers[] | "\(.threadCount)\t\(.container)"' /tmp/threads.json
 ```
 
 ### JVM Metrics（Micrometer）
@@ -262,7 +282,7 @@ management:
 | 數量上限 | 數千（OS 限制） | 數百萬（記憶體限制） |
 | I/O 阻塞行為 | 佔住 OS thread | 自動卸載 |
 | 調試工具支援 | 完整 | Java 21+ 已完整支援 |
-| `synchronized` pinning | 無此問題 | 需注意 |
+| `synchronized` pinning | 無此問題 | JDK 21-23 需注意；24 起已解決 |
 | 適合場景 | CPU 密集 | I/O 密集 |
 
 ---
@@ -270,6 +290,15 @@ management:
 ## 小結
 
 - **啟用只需一行 yaml**，對現有同步程式碼幾乎零改動。
-- **Pinning 是最大風險**：盤點程式碼中 `synchronized` + I/O 的組合，替換為 `ReentrantLock`。
-- **ThreadLocal 要清除**，或遷移到 `ScopedValue`（Java 21+）。
+- **JDK 21-23 要注意 pinning**：盤點程式碼中 `synchronized` + I/O 的組合，替換為 `ReentrantLock`；JDK 24 起只剩 native／FFM 呼叫會 pin。
+- **瓶頸會移到連線池**：Tomcat 不再限流，用 `Semaphore` 或連線池大小控制對下游的並行數。
+- **ThreadLocal 要清除**，或遷移到 `ScopedValue`（Java 25 正式）。
 - CPU 密集任務繼續用 `ForkJoinPool` 或專用 platform thread pool，不要混用。
+
+## 參考資料
+
+- [JEP 444: Virtual Threads](https://openjdk.org/jeps/444)
+- [JEP 491: Synchronize Virtual Threads without Pinning](https://openjdk.org/jeps/491)
+- [JEP 506: Scoped Values](https://openjdk.org/jeps/506)
+- [Spring Boot Reference: Virtual threads](https://docs.spring.io/spring-boot/reference/features/spring-application.html)
+- [Spring Boot Reference: Task Execution and Scheduling](https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html)

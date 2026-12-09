@@ -212,19 +212,19 @@ Multi-AZ 同步複寫到另一個 AZ 的備用節點，故障時自動切換，�
 一家金融服務公司的交易系統使用 Aurora MySQL，部署在東京。法規要求另一個 Region 要有可以接手的資料庫，RPO 要以秒計，RTO 要在幾分鐘內。應該怎麼做？
 
 - A. 每小時把快照複製到大阪
-- B. 在大阪建立 Aurora Global Database 的次要叢集
-- C. 在東京加開三個 Aurora 複本
+- B. 在東京加開三個 Aurora 複本
+- C. 在大阪建立 Aurora Global Database 的次要叢集
 - D. 開啟 Backtrack
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Global Database 的複寫延遲通常不到一秒，主要 Region 故障時可以把次要叢集 failover 成主要叢集。
 
 - A：RPO 是一小時，還原也要時間
-- C：都在同一個 Region，擋不住 Region 層級的故障
+- B：都在同一個 Region，擋不住 Region 層級的故障
 - D：Backtrack 是倒回時間，與跨 Region 無關
 
 </details>
@@ -234,19 +234,19 @@ Global Database 的複寫延遲通常不到一秒，主要 Region 故障時可�
 一個內部工具的資料庫只在平日上班時間被使用，晚上與週末完全閒置，白天的負載也很難預測。公司想把資料庫費用降到最低，又不想自己寫排程開關機。應該用什麼？
 
 - A. Aurora 一般的執行個體，購買 Reserved Instance
-- B. Aurora Serverless v2，最低容量設為 0 ACU
+- B. RDS for MySQL 加上兩個讀取複本
 - C. RDS Multi-AZ DB 叢集
-- D. RDS for MySQL 加上兩個讀取複本
+- D. Aurora Serverless v2，最低容量設為 0 ACU
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Serverless v2 依負載自動調整容量，閒置時可以降到 0 ACU 並自動暫停。
 
 - A：Reserved Instance 適合全天候穩定的負載，閒置時也在付費
-- C、D：都是固定的執行個體，閒置時照樣計費，而且更貴
+- B、C：都是固定的執行個體，閒置時照樣計費，而且更貴
 
 </details>
 
@@ -275,19 +275,19 @@ Serverless v2 依負載自動調整容量，閒置時可以降到 0 ACU 並自�
 
 一個 Aurora PostgreSQL 叢集有一個 writer 與四個複本，應用程式的讀取都走 reader endpoint。資料團隊開始在複本上跑分析查詢，應用程式的讀取延遲變得不穩定。應該怎麼做？
 
-- A. 讓分析查詢改連 cluster endpoint
-- B. 建立 custom endpoint，只包含兩個專給分析用的複本；應用程式改用另一個只包含其他複本的 custom endpoint
+- A. 建立 custom endpoint，只包含兩個專給分析用的複本；應用程式改用另一個只包含其他複本的 custom endpoint
+- B. 讓分析查詢改連 cluster endpoint
 - C. 把所有複本都換成更大的類型
 - D. 開啟 Aurora Global Database
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 Custom endpoint 把連線限定在指定的一組執行個體，分析與應用程式的讀取就不會落在同一台。
 
-- A：cluster endpoint 是主節點，分析查詢會拖慢寫入
+- B：cluster endpoint 是主節點，分析查詢會拖慢寫入
 - C：更貴，而且兩種讀取仍然混在一起
 - D：與隔離讀取無關
 
@@ -298,21 +298,21 @@ Custom endpoint 把連線限定在指定的一組執行個體，分析與應用�
 一個新聞網站使用 Aurora MySQL，突發新聞時讀取量會在幾分鐘內暴增十倍，其他時間很低。公司要自動應付高峰，又不想一直開著大量的執行個體。應該做哪兩件事？（選兩個）
 
 - A. 設定 Aurora Auto Scaling，依 CPU 或連線數增減複本
-- B. 應用程式的讀取改用 reader endpoint
+- B. 改成 RDS Multi-AZ（執行個體）部署
 - C. 應用程式的讀取改用 cluster endpoint
 - D. 把 writer 換成最大的執行個體類型
-- E. 改成 RDS Multi-AZ（執行個體）部署
+- E. 應用程式的讀取改用 reader endpoint
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A、B**
+**答案：A、E**
 
 Auto Scaling 自動增減複本；reader endpoint 把連線分散到所有複本，新加入的複本也會自動分到流量。
 
+- B：備用節點不能讀，對讀取高峰沒有幫助
 - C：cluster endpoint 只連主節點，加了複本也用不到
 - D：一直開著最大的執行個體，平時浪費
-- E：備用節點不能讀，對讀取高峰沒有幫助
 
 </details>
 
@@ -321,20 +321,20 @@ Auto Scaling 自動增減複本；reader endpoint 把連線分散到所有複本
 公司要把 RDS for MySQL 升級到新的大版本，希望先在一份和正式環境一樣的資料上驗證，切換時的停機要最短、不能遺失資料。應該怎麼做？
 
 - A. 直接在正式資料庫上執行大版本升級
-- B. 使用 RDS Blue/Green Deployments
+- B. Promote 一個讀取複本，再升級它
 - C. 還原一份快照升級，驗證後把應用程式改連過去
-- D. Promote 一個讀取複本，再升級它
+- D. 使用 RDS Blue/Green Deployments
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Blue/Green Deployments 建立一份持續同步的複製環境，在上面升級與驗證，切換通常不到一分鐘、不遺失資料。
 
 - A：升級期間停機，出問題也沒有回頭路
+- B：promote 之後就不再同步，同樣會遺失之後的寫入
 - C：快照之後的寫入會遺失，要另外補
-- D：promote 之後就不再同步，同樣會遺失之後的寫入
 
 </details>
 
