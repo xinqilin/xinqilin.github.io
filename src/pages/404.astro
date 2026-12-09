@@ -1,0 +1,14 @@
+---
+// GitHub Pages serves dist/404.html for every missing URL, Chinese or English, so it carries one English line.
+import ListPage from '../components/ListPage.astro';
+---
+<ListPage title="找不到這一頁" kicker="404" description="網址可能打錯了，或文章已經搬家。可以用頁首的搜尋，或從下面的入口找。" alternate="/en/">
+  <div class="prose">
+    <ul>
+      <li><a href="/">首頁</a></li>
+      <li><a href="/categories/">分類</a>：依主題瀏覽</li>
+      <li><a href="/posts/">全部文章</a>：依日期排列</li>
+    </ul>
+    <p lang="en">Page not found. The English site starts at <a href="/en/">/en/</a>.</p>
+  </div>
+</ListPage>

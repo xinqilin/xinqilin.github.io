@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import PostCard from './PostCard.astro';
 import ProfileCard from './ProfileCard.astro';
-import { categoryLabel, getPosts, getSections, getSeries, groupByCategory, postPath, sectionPath, SERIES } from '../lib/site';
+import { categoryLabel, categoryOf, getPosts, getSections, getSeries, groupByCategory, postPath, sectionPath, SERIES } from '../lib/site';
 import { prefix, UI, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -12,8 +12,10 @@ interface Props {
 const { lang } = Astro.props;
 const t = UI[lang];
 const posts = await getPosts(lang);
-const recent = posts.slice(0, 6);
-const seriesBlocks = (await Promise.all(SERIES.map(async (s) => ({ title: s.title[lang], parts: await getSeries(s, lang) }))))
+// Newest post of each category, so one series published in a batch does not fill the whole list.
+const seen = new Set<string>();
+const recent = posts.filter((post) => !seen.has(categoryOf(post)) && seen.add(categoryOf(post))).slice(0, 6);
+const seriesBlocks = (await Promise.all(SERIES.map(async (s) => ({ title: s.title[lang], category: s.category, parts: await getSeries(s, lang) }))))
   .filter((s) => s.parts.length > 0);
 const sections = new Map((await getSections(lang)).map((s) => [s.id, s.section?.data.description ?? '']));
 const categories = await Promise.all(
@@ -35,7 +37,7 @@ const p = prefix(lang);
       {
         seriesBlocks.map((s) => (
           <section class="block">
-            <h2>{s.title} <small>{t.parts(s.parts.length)} · {t.posts(s.parts.reduce((n, part) => n + part.posts.length, 0))}</small></h2>
+            <h2>{s.title} <a href={sectionPath(s.category, lang)}>{t.parts(s.parts.length)} · {t.posts(s.parts.reduce((n, part) => n + part.posts.length, 0))} &rarr;</a></h2>
             <div class="tiles">
               {
                 s.parts.map((part) => (

@@ -15,12 +15,24 @@ function setup(fig: HTMLElement) {
   const count = fig.querySelector<HTMLElement>('.dg-count');
   const playBtn = fig.querySelector<HTMLButtonElement>('[data-act="play"]');
   const packet = fig.querySelector<SVGCircleElement>('.dg-packet'); // sequence diagrams only
+  const canvas = fig.querySelector<HTMLElement>('.dg-canvas');
   if (!steps.length || !count || !playBtn) return;
 
   const last = steps.length - 1;
   const start = Math.min(Number(fig.dataset.start ?? last), last);
   let cur = start;
   let timer: number | undefined;
+
+  // On a narrow screen the canvas scrolls sideways (the SVG keeps a minimum width so its text stays
+  // readable): bring the current step into view when it is outside.
+  function follow(i: number) {
+    if (!canvas || canvas.scrollWidth <= canvas.clientWidth) return;
+    const box = canvas.getBoundingClientRect();
+    const r = steps[i].getBoundingClientRect();
+    if (!r.width || (r.left >= box.left && r.right <= box.right)) return;
+    const left = canvas.scrollLeft + r.left - box.left + r.width / 2 - box.width / 2;
+    canvas.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
+  }
 
   function show(i: number, animate: boolean) {
     cur = i;
@@ -30,6 +42,7 @@ function setup(fig: HTMLElement) {
     });
     says.forEach((li, j) => li.classList.toggle('is-now', j === i));
     count!.textContent = `${i + 1} / ${steps.length}`;
+    if (animate) follow(i);
 
     if (!packet) return;
     packet.getAnimations().forEach((a) => a.cancel());

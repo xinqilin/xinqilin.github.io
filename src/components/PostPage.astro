@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Comments from './Comments.astro';
 import {
-  categoryLabel, categoryOf, counterpart, formatDate, isStale, langOf, postPath, readingMinutes, sectionPath, sidebarFor, tagPath, type Post,
+  categoryLabel, categoryOf, counterpart, formatDate, isStale, langOf, linkedTagSlugs, postPath, readingMinutes, sectionPath, sidebarFor, tagPath, tagSlug, type Post,
 } from '../lib/site';
 import { englishLabels, UI } from '../lib/i18n';
 
@@ -14,6 +14,7 @@ interface Props {
 const { post } = Astro.props;
 const lang = langOf(post);
 const t = UI[lang];
+const linkedTags = await linkedTagSlugs(lang);
 // A translation is served from its stored HTML so the labels the Markdown plugins wrote can be swapped for English ones.
 const rendered = post.collection === 'post' ? await render(post) : undefined;
 const Content = rendered?.Content;
@@ -71,7 +72,7 @@ const stale = await isStale(post);
           {post.data.author && <span>{post.data.author}</span>}
           <span>{t.reading(readingMinutes(post.body))}</span>
         </div>
-        <div class="tags">{post.data.tags.map((tag) => <a href={tagPath(tag, lang)}>{tag}</a>)}</div>
+        <div class="tags">{post.data.tags.map((tag) => (linkedTags.has(tagSlug(tag)) ? <a href={tagPath(tag, lang)}>{tag}</a> : <span>{tag}</span>))}</div>
       </header>
 
       {

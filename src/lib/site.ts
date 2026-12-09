@@ -177,6 +177,14 @@ export function groupByCategory(posts: Post[]) {
   return map;
 }
 
+/**
+ * Slugs of tags shared by at least two posts. Only these are linked from posts and the tag list and go in the
+ * sitemap: a one-post tag page only leads back to the post. The pages themselves still exist (old URLs keep working).
+ */
+export async function linkedTagSlugs(lang: Lang = 'zh') {
+  return new Set([...groupByTag(await getPosts(lang))].filter(([, t]) => t.posts.length > 1).map(([slug]) => slug));
+}
+
 /** Tags grouped by URL slug; the first spelling seen becomes the display name. */
 export function groupByTag(posts: Post[]) {
   const map = new Map<string, { name: string; posts: Post[] }>();

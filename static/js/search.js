@@ -35,6 +35,8 @@ const SEARCH_SYNONYMS = [
     ['具名 volume', 'named volume'],
     ['提示注入', '提示詞注入', 'prompt injection'],
     ['隔離等級', '隔離級別', 'isolation level'],
+    ['一致性雜湊', '一致性哈希', 'consistent hashing'],
+    ['分庫分表', '分片', 'sharding'],
     // GoF patterns: the Chinese names in the Design Pattern titles, common alternatives, and the English name.
     ['抽象工廠模式', '抽象工廠', 'abstract factory'],
     ['工廠方法模式', '工廠方法', 'factory method'],
@@ -229,30 +231,52 @@ document.addEventListener('DOMContentLoaded', function () {
         partial: (missing) => (missing.length ? `Nothing on the site matches "${missing.join('", "')}". ` : '')
             + 'No post matches every keyword; these posts match some of them.',
         more: (n) => `Show all ${n} results`,
+        loading: 'Loading the search index...',
+        failed: 'The search index failed to load. Reload the page and try again.',
     } : {
         index: '/index.json',
         none: (q) => `找不到「${q}」相關的文章。試試其他關鍵字，或到<a href="/categories/">分類</a>瀏覽。`,
         partial: (missing) => (missing.length ? `全站找不到「${missing.join('、')}」，` : '')
             + '沒有文章同時符合所有關鍵字，以下是符合部分關鍵字的結果。',
         more: (n) => `顯示全部 ${n} 筆`,
+        loading: '載入搜尋索引中…',
+        failed: '搜尋索引載入失敗，請重新整理頁面再試一次。',
     };
 
     let searchData = null;
+    let loading = null;
 
-    async function loadSearchData() {
-        if (!searchData) {
-            try {
-                const response = await fetch(TEXT.index);
-                searchData = await response.json();
-            } catch (error) {
-                console.error('Error loading search data:', error);
-            }
+    // One request at a time; a failed load can be retried by the next search.
+    function loadSearchData() {
+        if (!loading) {
+            loading = fetch(TEXT.index)
+                .then((response) => response.json())
+                .then((data) => { searchData = data; })
+                .catch((error) => {
+                    loading = null;
+                    console.error('Error loading search data:', error);
+                });
         }
+        return loading;
+    }
+
+    function showNote(text) {
+        resultsContainer.innerHTML = `<p class="search-note">${text}</p>`;
+        resultsContainer.style.display = 'block';
     }
 
     function performSearch(query) {
-        if (!query.trim() || !searchData) {
+        if (!query.trim()) {
             resultsContainer.style.display = 'none';
+            return;
+        }
+        // Typed before the index arrived: say so, then search for whatever is in the box once it loads.
+        if (!searchData) {
+            showNote(TEXT.loading);
+            loadSearchData().then(() => {
+                if (searchData) performSearch(searchInput.value);
+                else showNote(TEXT.failed);
+            });
             return;
         }
 

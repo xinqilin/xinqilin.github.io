@@ -108,7 +108,7 @@ a { color: var(--accent); }
 :lang(en) .prose a:is([href^="/post/"], [href^="/tags/"], [href^="/categories/"])::after { content: " (Chinese)"; color: var(--muted); font-size: 0.85em; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font: 0.86rem var(--label); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.tags a { font: 0.78rem var(--label); padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); text-decoration: none; background: var(--surface); }
+.tags a, .tags > span { font: 0.78rem var(--label); padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); text-decoration: none; background: var(--surface); }
 .tags a:hover { border-color: var(--accent); color: var(--accent); }
 
 .doc-inline { display: none; gap: 8px; }
@@ -120,6 +120,8 @@ a { color: var(--accent); }
 
 /* ---------- markdown content ---------- */
 .prose { min-width: 0; }
+/* A bare URL as link text has no break points; without this it widens the page on a phone. */
+.prose a { overflow-wrap: anywhere; }
 .prose > * { margin: 0 0 1.1em; }
 .prose > :last-child { margin-bottom: 0; }
 .prose h2 { font-family: var(--head); font-size: 1.4rem; line-height: 1.4; margin: 2em 0 0.8em; padding-bottom: 6px; border-bottom: 1px solid var(--line); text-wrap: balance; }
@@ -156,6 +158,14 @@ pre.mermaid { margin: 0 0 1.1em; padding: 16px; background: var(--surface); bord
 .dg-controls button:hover { border-color: var(--accent); color: var(--accent); }
 .dg-count { min-width: 3.6em; text-align: center; font: 0.75rem var(--mono); color: var(--muted); }
 .dg-canvas { overflow-x: auto; padding: 8px 4px 0; }
+/* Scroll shadows: an edge darkens only where more of the diagram is hidden that way (phone widths). */
+.dg-canvas {
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right / 28px 100% no-repeat local,
+    linear-gradient(to right, rgb(15 23 42 / 0.16), transparent) left / 12px 100% no-repeat scroll,
+    linear-gradient(to left, rgb(15 23 42 / 0.16), transparent) right / 12px 100% no-repeat scroll;
+}
 .dg-canvas svg { display: block; width: 100%; min-width: 560px; height: auto; margin: 0 auto; font-family: var(--body); }
 .dg text { font-size: 13px; text-anchor: middle; dominant-baseline: central; fill: var(--text); }
 .dg .dg-actor-name { font-weight: 600; }
@@ -236,9 +246,10 @@ pre.mermaid { margin: 0 0 1.1em; padding: 16px; background: var(--surface); bord
 .tile small { font: 500 0.72rem var(--mono); color: var(--accent); letter-spacing: 0.04em; }
 
 .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag-cloud a { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: 0.88rem; line-height: 1.6; }
+.tag-cloud a, .tag-cloud .t-solo { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: 0.88rem; line-height: 1.6; }
 .tag-cloud a:hover { border-color: var(--accent); color: var(--accent); }
-.tag-cloud span { font: 0.72rem var(--mono); color: var(--muted); }
+.tag-cloud span span, .tag-cloud a span { font: 0.72rem var(--mono); color: var(--muted); }
+.tag-cloud .t-solo { color: var(--muted); }
 .tag-cloud .t-hot { font-weight: 600; border-color: var(--accent); }
 
 /* ---------- avatar: rainbow ring + hover pulse + sparkle (from the Hugo site) ---------- */
