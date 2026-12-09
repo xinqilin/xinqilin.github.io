@@ -193,7 +193,7 @@ public class RegistrationEventPublisher {
 }
 ```
 
-`send` is asynchronous, so check whether the returned future failed. As in the previous post, the dual-write problem between "committing to the database" and "sending the event" is solved with an outbox ([Sagas and the Outbox Pattern](/en/post/systemdesign/saga-outbox/), [Outbox Pattern](/post/architecture/outbox-pattern/)).
+`send` is asynchronous, so check whether the returned future failed. As in the previous post, the dual-write problem between "committing to the database" and "sending the event" is solved with an outbox ([Sagas and the Outbox Pattern](/en/post/systemdesign/saga-outbox/), [Outbox Pattern](/en/post/architecture/outbox-pattern/)).
 
 ### 2. Error handling: a limited number of blocking retries, then the DLT
 

@@ -206,7 +206,7 @@ Why **delete** the cache entry instead of **writing** the new value into it? Bec
 |---|---|---|
 | Deleting the cache inside the transaction | Deleted but not yet committed; a reader reads the old value from the database and fills the cache | **Delete only after commit** (Spring's `transactionAware()`, `@TransactionalEventListener`) |
 | Filling from a replica | Deleted, then a reader reads the old value from a replica that has not caught up yet | Read the primary on a miss; or delete again a few hundred milliseconds later (delayed double delete) |
-| A failed delete | Redis times out, or the process dies before the delete | Retry; or delete from the database binlog (CDC), so it does not depend on the application ([Outbox Pattern](/post/architecture/outbox-pattern/)) |
+| A failed delete | Redis times out, or the process dies before the delete | Retry; or delete from the database binlog (CDC), so it does not depend on the application ([Outbox Pattern](/en/post/architecture/outbox-pattern/)) |
 | The rare race from the previous section | The reader's write-back lands after the delete | Cap it with a TTL; leases; carry a version number on writes and accept only newer versions |
 | Multi-level caches | One instance misses an invalidation message | Give the local cache a shorter TTL |
 

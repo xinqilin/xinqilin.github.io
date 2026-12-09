@@ -188,7 +188,7 @@ spring:
       max-lifetime: 240000         # shorter than the idle timeouts of MySQL and any proxy in between
 ```
 
-How `max-lifetime` relates to `wait_timeout` is covered in detail in [the HikariCP tuning post](/post/database/hikaricp-tuning/). What to add here is `connection-timeout`: during a failover, the default of 30 seconds means every request hangs for 30 seconds, tying up all threads and upstream connections. Shorten it so requests fail fast, which gives the upstream a chance to retry or degrade.
+How `max-lifetime` relates to `wait_timeout` is covered in detail in [the HikariCP tuning post](/en/post/database/hikaricp-tuning/). What to add here is `connection-timeout`: during a failover, the default of 30 seconds means every request hangs for 30 seconds, tying up all threads and upstream connections. Shorten it so requests fail fast, which gives the upstream a chance to retry or degrade.
 
 ```java
 public static void main(String[] args) {

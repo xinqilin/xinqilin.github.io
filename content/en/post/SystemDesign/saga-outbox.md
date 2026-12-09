@@ -128,7 +128,7 @@ The coordinator should own only the "flow": what to do next, and what to compens
 
 Each saga step is "update your own database" plus "notify the next step". If these two happen separately, you are back to the dual-write problem from the [Message Queue post](/en/post/systemdesign/message-queue/): the database commits, the message never goes out, and the saga gets stuck halfway.
 
-The fix is the **transactional outbox**: write the outgoing message to an `outbox` table in the same database, committed in the **same local transaction** as the business data; a separate process then sends the outbox contents to the broker. The two ways of sending them, polling and CDC, are covered in full in [Outbox Pattern](/post/architecture/outbox-pattern/).
+The fix is the **transactional outbox**: write the outgoing message to an `outbox` table in the same database, committed in the **same local transaction** as the business data; a separate process then sends the outbox contents to the broker. The two ways of sending them, polling and CDC, are covered in full in [Outbox Pattern](/en/post/architecture/outbox-pattern/).
 
 The outbox guarantees at-least-once delivery, so **every receiver must be idempotent** ([Idempotency post](/en/post/systemdesign/idempotency-key/)): the payment service uses the saga ID as the Idempotency Key, so even if the same charge command arrives twice, it charges only once.
 
@@ -218,7 +218,7 @@ public class Outbox {
 }
 ```
 
-For the relay that sends the outbox contents to Kafka (polling or Debezium), see [Outbox Pattern](/post/architecture/outbox-pattern/). The message key is the saga ID, so messages from the same saga go to the same partition and are processed in order ([Pub/Sub post](/en/post/systemdesign/pubsub-delivery-semantics/)).
+For the relay that sends the outbox contents to Kafka (polling or Debezium), see [Outbox Pattern](/en/post/architecture/outbox-pattern/). The message key is the saga ID, so messages from the same saga go to the same partition and are processed in order ([Pub/Sub post](/en/post/systemdesign/pubsub-delivery-semantics/)).
 
 ### 3. The checkout coordinator
 

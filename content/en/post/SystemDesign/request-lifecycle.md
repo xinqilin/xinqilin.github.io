@@ -205,7 +205,7 @@ server:
 
 `%D` is the time Tomcat spent processing the request (in microseconds since Tomcat 10). It does not include DNS, the handshakes, or network transfer, so subtract it from the total time measured on the client and you know whether the time went to the network or the server.
 
-You also need to watch queueing inside the server: HikariCP exports `hikaricp.connections.acquire` (time spent waiting to get a connection) and `hikaricp.connections.pending` (the number of threads currently waiting) through Micrometer. For how to size the connection pool, see [HikariCP tuning](/post/database/hikaricp-tuning/).
+You also need to watch queueing inside the server: HikariCP exports `hikaricp.connections.acquire` (time spent waiting to get a connection) and `hikaricp.connections.pending` (the number of threads currently waiting) through Micrometer. For how to size the connection pool, see [HikariCP tuning](/en/post/database/hikaricp-tuning/).
 
 ### 4. The JVM's DNS cache
 

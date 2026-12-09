@@ -271,7 +271,7 @@ public class AuditLog {
 }
 ```
 
-The ECS format outputs the `addKeyValue` fields together with the trace ID from the MDC. The audit log's appender writes to append-only storage (for example, object storage with Object Lock enabled), kept and authorized separately from ordinary logs. When regulations are stricter, write the audit record to the database in the same transaction as the business data, or send it through an [Outbox](/post/architecture/outbox-pattern/), so that "doing it" and "recording it" never succeed on only one side.
+The ECS format outputs the `addKeyValue` fields together with the trace ID from the MDC. The audit log's appender writes to append-only storage (for example, object storage with Object Lock enabled), kept and authorized separately from ordinary logs. When regulations are stricter, write the audit record to the database in the same transaction as the business data, or send it through an [Outbox](/en/post/architecture/outbox-pattern/), so that "doing it" and "recording it" never succeed on only one side.
 
 ### 4. Burn-rate alerts
 

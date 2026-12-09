@@ -159,7 +159,7 @@ Secrets are the credentials that give a system its privileges: database password
 **Rotation**:
 
 - Rotation has to work **without downtime**: keep two valid sets of credentials at the same time (the new one takes effect, then the old one is revoked), or give the database two accounts that take turns
-- A connection pool uses the password only when it opens a new connection; connections that are already open are unaffected. HikariCP can update the password at runtime through `HikariConfigMXBean` ([HikariCP tuning](/post/database/hikaricp-tuning/))
+- A connection pool uses the password only when it opens a new connection; connections that are already open are unaffected. HikariCP can update the password at runtime through `HikariConfigMXBean` ([HikariCP tuning](/en/post/database/hikaricp-tuning/))
 
 **After a leak**: **rotate** first, then clean up. Removing it from Git history only limits how far it spreads; that secret must be treated as leaked. Add secret scanning to CI to block it at push time.
 

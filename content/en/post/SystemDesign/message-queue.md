@@ -130,7 +130,7 @@ A sign-up has to write to the database and also send a message, and the two cann
 | Send the message, then commit the transaction | The transaction rolls back but the message is already out: a confirmation email for a sign-up that does not exist |
 | Commit the transaction, then send the message | The message is never sent: the sign-up succeeded, but the confirmation email will never go out |
 
-The "database as a queue" approach above happens not to have this problem, because the "pending job" is in the same transaction as the sign-up. Combine that idea with a broker and you get the transactional outbox: first write to an outbox table inside the transaction, then have a separate process send the outbox contents to the broker ([Outbox Pattern](/post/architecture/outbox-pattern/), [covered in detail in Part 7](/en/post/systemdesign/saga-outbox/)).
+The "database as a queue" approach above happens not to have this problem, because the "pending job" is in the same transaction as the sign-up. Combine that idea with a broker and you get the transactional outbox: first write to an outbox table inside the transaction, then have a separate process send the outbox contents to the broker ([Outbox Pattern](/en/post/architecture/outbox-pattern/), [covered in detail in Part 7](/en/post/systemdesign/saga-outbox/)).
 
 ### What goes in a message
 

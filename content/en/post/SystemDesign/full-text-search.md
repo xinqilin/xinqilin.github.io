@@ -309,7 +309,7 @@ The search index is **derived data**, and the database is the single source of t
 | Approach | How | Problem |
 |---|---|---|
 | Dual writes | The application writes to the database, then to Elasticsearch | If the second step fails, the two disagree, and nobody knows |
-| Outbox | Write an event to an event table in the same transaction as the business data, then a background process sends it to the index (see [Outbox Pattern](/post/architecture/outbox-pattern/)) | One more table and one more background process |
+| Outbox | Write an event to an event table in the same transaction as the business data, then a background process sends it to the index (see [Outbox Pattern](/en/post/architecture/outbox-pattern/)) | One more table and one more background process |
 | CDC | Read the database binlog and send the changes to the index | One more CDC component |
 | Periodic full rebuild | Build a new index, load the data, then switch over with an alias | Only for data that can tolerate the delay |
 

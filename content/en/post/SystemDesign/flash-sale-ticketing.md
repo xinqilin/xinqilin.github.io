@@ -54,7 +54,7 @@ note DB: No overselling
 
 Reuse option A from the introduction and add more application servers:
 
-- The application servers can scale horizontally, but every request ends up queuing for the lock on **the same row**. 200,000 requests a second hit the database, the connection pool runs dry instantly ([HikariCP tuning](/post/database/hikaricp-tuning/)), requests waiting for the lock time out, users retry, and the load doubles
+- The application servers can scale horizontally, but every request ends up queuing for the lock on **the same row**. 200,000 requests a second hit the database, the connection pool runs dry instantly ([HikariCP tuning](/en/post/database/hikaricp-tuning/)), requests waiting for the lock time out, users retry, and the load doubles
 - Once the database is dragged down, **every feature** on the platform stops working, not just this talk
 - Autoscaling is too slow: from detecting the traffic rise to new instances being able to serve takes tens of seconds to a few minutes, and a flash sale is over within seconds ([Stateless Services post](/en/post/systemdesign/scaling-stateless/))
 

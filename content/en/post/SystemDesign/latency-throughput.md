@@ -206,7 +206,7 @@ Growing the pool to 200 at this point only makes the already slow database take 
 2. **Shorten `connection-timeout`** so requests that cannot get a connection fail fast and free their threads. But as long as "arrival rate × wait time" is still larger than the thread count, the threads still run out, which is why you also need point 3
 3. **Add circuit breaking and load shedding on the caller side**, so a broken downstream does not take the upstream down with it ([Circuit Breakers and Bulkheads in Part 6](/en/post/systemdesign/circuit-breaker-bulkhead/))
 
-For tuning the pool size in practice, see [HikariCP tuning](/post/database/hikaricp-tuning/).
+For tuning the pool size in practice, see [HikariCP tuning](/en/post/database/hikaricp-tuning/).
 
 ### 2. Make Spring Boot publish percentiles you can aggregate
 

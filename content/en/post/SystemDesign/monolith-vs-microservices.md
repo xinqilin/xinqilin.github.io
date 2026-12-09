@@ -248,7 +248,7 @@ class ConfirmationMailer {
 ```
 
 - `@ApplicationModuleListener` is an event listener that runs after the transaction commits, asynchronously, in a new transaction. The sign-up transaction does not roll back because sending the email failed, and no email goes out after a sign-up rolls back
-- Once you add `spring-modulith-starter-jdbc`, the Event Publication Registry writes a "pending delivery" record **in the same transaction as the sign-up**, and marks it complete only after the listener succeeds. If the application crashes midway, incomplete records can be redelivered through `IncompleteEventPublications`. This is an in-process [Outbox](/post/architecture/outbox-pattern/). Redelivery means the listener may run twice, so the mailer uses `eventId` as the idempotency key ([Idempotency and Idempotency Keys](/en/post/systemdesign/idempotency-key/))
+- Once you add `spring-modulith-starter-jdbc`, the Event Publication Registry writes a "pending delivery" record **in the same transaction as the sign-up**, and marks it complete only after the listener succeeds. If the application crashes midway, incomplete records can be redelivered through `IncompleteEventPublications`. This is an in-process [Outbox](/en/post/architecture/outbox-pattern/). Redelivery means the listener may run twice, so the mailer uses `eventId` as the idempotency key ([Idempotency and Idempotency Keys](/en/post/systemdesign/idempotency-key/))
 - When the notification module one day has to become a separate service, add `@Externalized` to the event and Spring Modulith sends it to Kafka or RabbitMQ. The sign-up module's code does not change:
 
 ```java

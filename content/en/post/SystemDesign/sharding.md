@@ -323,7 +323,7 @@ public class ShardRouter {
 
 ### 2. Sign-ups sharded by talk
 
-The sign-up transaction completes inside the talk's shard. The same transaction writes to the outbox, and a background job relays it to the index table on the member's shard ([Outbox Pattern](/post/architecture/outbox-pattern/)):
+The sign-up transaction completes inside the talk's shard. The same transaction writes to the outbox, and a background job relays it to the index table on the member's shard ([Outbox Pattern](/en/post/architecture/outbox-pattern/)):
 
 ```java
 package sharding;
