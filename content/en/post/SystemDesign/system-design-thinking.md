@@ -39,7 +39,7 @@ How to read this series:
 - **Beginner path**: Part 0 → Part 1 → Part 2 → the first four posts of Part 3 (up to 3-4 Transactions and Isolation Levels) → 6-2 Timeouts and Retries and 6-3 Circuit Breakers → any problem from Part 9, of which 9-1 URL Shortener is the easiest start. Specialized topics such as Bloom filters, full-text search, and Geohash can wait until you need them
 - **Length**: 51 posts, about 11 to 28 minutes each. The threat modeling in the second half of this post can also wait until you have read Part 8
 - **Versions**: code examples target Spring Boot 4.1; the Redis examples in 2-1 and 2-3 are written for Boot 3.x, with the Boot 4 differences noted in the text
-- **Related**: the [Agent series](/post/agent/what-is-an-agent/) uses an on-call incident assistant to show how an LLM agent copes with the timeouts, retries, and observability covered here; the JPA and connection pool implementations are in the [Database category](/post/database/)
+- **Related**: the [Agent series](/en/post/agent/what-is-an-agent/) uses an on-call incident assistant to show how an LLM agent copes with the timeouts, retries, and observability covered here; the JPA and connection pool implementations are in the [Database category](/post/database/)
 
 ## Scenario and problem
 

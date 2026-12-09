@@ -341,7 +341,7 @@ public class PaymentStatusClient {
 - **Retry**: temporary errors and idempotent operations (or ones with an Idempotency Key), with exponential backoff, jitter, and a retry budget, at only one layer
 - **Do not retry**: 4xx, bugs, and non-idempotent operations without an Idempotency Key; requests the user has already stopped waiting for; and calls to a downstream that is clearly down already (leave that to the circuit breaker)
 
-> Further reading: timeouts, retries, and fallbacks when an LLM agent calls a model service, in the Agent series [Part 5-1 Exception Handling and Recovery](/post/agent/exception-recovery/).
+> Further reading: timeouts, retries, and fallbacks when an LLM agent calls a model service, in the Agent series [Part 5-1 Exception Handling and Recovery](/en/post/agent/exception-recovery/).
 
 ## References
 

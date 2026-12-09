@@ -299,7 +299,7 @@ Replace `--start-position` with the binlog position the full backup recorded. Pu
 - **Depends on the business**: cross-region warm standby or active-active. First use RPO and RTO to work out the cost of downtime and lost data, then compare it with the cost of the redundancy
 - **Don't**: invest in multi-region active-active before you have reliable backups and a restore process. Complexity rises sharply, and it solves none of the data correctness problems (accidental deletes, ransomware)
 
-> Further reading: handing this failure-handling experience to an LLM agent that helps with on-call, in the Agent series [Part 6-2 Designing an On-Call Incident Assistant](/post/agent/oncall-assistant-design/).
+> Further reading: handing this failure-handling experience to an LLM agent that helps with on-call, in the Agent series [Part 6-2 Designing an On-Call Incident Assistant](/en/post/agent/oncall-assistant-design/).
 
 ## References
 

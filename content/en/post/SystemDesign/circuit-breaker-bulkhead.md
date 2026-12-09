@@ -300,7 +300,7 @@ Only when you are **sure the request was not sent** (rejected by the breaker or 
 - **Use a bulkhead**: when one service depends on several downstreams, or has both cheap and expensive endpoints, especially with virtual threads, where the thread count is no longer a natural limit
 - **Do not use them**: for calls to code in the same process; with only one dependency and no fallback, a breaker adds little (it can still fail fast, but weigh it against the added complexity); for resources such as databases that already have a connection pool limit, tune the pool and the timeouts first
 
-> Further reading: how an agent falls back and stops when the model service fails, in the Agent series [Part 5-1 Exception Handling and Recovery](/post/agent/exception-recovery/).
+> Further reading: how an agent falls back and stops when the model service fails, in the Agent series [Part 5-1 Exception Handling and Recovery](/en/post/agent/exception-recovery/).
 
 ## References
 

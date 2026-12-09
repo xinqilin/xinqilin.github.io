@@ -329,7 +329,7 @@ groups:
 - **Depends on scale**: distributed tracing has limited value with only one or two services, and becomes almost indispensable once the number of services grows and call chains get longer; bring in tail sampling when traffic grows large enough that cost becomes a problem
 - **Do not**: set an alert on every metric; put unbounded labels in metrics; write full request bodies into logs before you have a masking mechanism
 
-> Further reading: evaluating LLM agents with traces and replayed incidents, in the Agent series [Part 5-4 Evaluation and Observability](/post/agent/evaluation-observability/).
+> Further reading: evaluating LLM agents with traces and replayed incidents, in the Agent series [Part 5-4 Evaluation and Observability](/en/post/agent/evaluation-observability/).
 
 ## References
 
