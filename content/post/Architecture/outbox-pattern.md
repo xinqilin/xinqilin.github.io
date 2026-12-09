@@ -210,7 +210,17 @@ public class OutboxPollingPublisher {
 
         for (OutboxEvent event : events) {
             String topic = resolveTopicName(event.getEventType());
-            kafkaTemplate.send(topic, event.getAggregateId(), event.getPayload());
+            try {
+                // send() 是非同步的：等 Kafka 確認收到才能標成 SENT，get 一定要帶逾時
+                kafkaTemplate.send(topic, event.getAggregateId(), event.getPayload())
+                    .get(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while publishing outbox event for " + event.getAggregateId(), e);
+            } catch (ExecutionException | TimeoutException e) {
+                // 丟出例外讓整批 rollback：這批已送出的事件也回到 PENDING，下次會重送（at-least-once）
+                throw new IllegalStateException("Failed to publish outbox event for " + event.getAggregateId(), e);
+            }
             event.markSent();
             outboxRepository.save(event);
         }
@@ -264,7 +274,10 @@ services:
     "database.port": "3306",
     "database.user": "debezium",
     "database.password": "dbz",
-    "database.server.name": "myapp",
+    "database.server.id": "184054",
+    "topic.prefix": "myapp",
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
+    "schema.history.internal.kafka.topic": "schema-changes.myapp",
     "table.include.list": "mydb.outbox_events",
     "transforms": "outbox",
     "transforms.outbox.type": "io.debezium.transforms.outbox.EventRouter",

@@ -1,7 +1,7 @@
 ---
 title: "HikariCP Connection Pool Tuning"
 description: "How the core HikariCP parameters are derived, how max-lifetime relates to MySQL wait_timeout, and how to set up leak detection and Actuator monitoring, with sizing formulas, recommended values per workload, and fixes for common errors."
-sourceHash: "3b7ca7b3ee49"
+sourceHash: "97fa3cd6b350"
 ---
 
 ## Why you need a connection pool
@@ -183,18 +183,17 @@ public ReportDto generateReport(Long userId) {
 **The fix**: move the external API call outside the `@Transactional` scope.
 
 ```java
-// Correct: call the external API first, then open the transaction
+// Correct: call the external API first, then use TransactionTemplate for a transaction that covers only the DB work
 public ReportDto generateReport(Long userId) {
     ExternalData data = slowExternalApiClient.fetch(userId); // not inside a transaction
-    return createReportInTransaction(userId, data);
-}
-
-@Transactional
-private ReportDto createReportInTransaction(Long userId, ExternalData data) {
-    User user = userRepository.findById(userId).orElseThrow();
-    return buildReport(user, data);
+    return transactionTemplate.execute(status -> {
+        User user = userRepository.findById(userId).orElseThrow();
+        return buildReport(user, data);
+    });
 }
 ```
+
+Do not write the DB part as an `@Transactional` method in the same class and call it from `generateReport`: by default `@Transactional` works through a proxy, a call inside the same object does not go through the proxy, and no transaction is opened at all. If you want the annotation, put that part in a public method on another bean.
 
 ---
 

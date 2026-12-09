@@ -1,7 +1,7 @@
 ---
 title: "Outbox Pattern: Saving Data and Events in One Local Transaction"
 description: "Why dual-writing to a database and Kafka breaks, and how the Outbox Pattern fixes it with one local transaction. Covers a Polling publisher, Debezium CDC, at-least-once delivery with idempotent consumers, and Spring Modulith's built-in support."
-sourceHash: "301e8bb251b9"
+sourceHash: "fb222e280615"
 ---
 
 > This post covers how to implement an Outbox (Polling, Debezium CDC, Spring Modulith). For where the Outbox sits in a cross-service flow and how it works with a Saga, see [Part 7-3 Sagas and the Outbox Pattern](/en/post/systemdesign/saga-outbox/) in the System Design series.
@@ -206,7 +206,17 @@ public class OutboxPollingPublisher {
 
         for (OutboxEvent event : events) {
             String topic = resolveTopicName(event.getEventType());
-            kafkaTemplate.send(topic, event.getAggregateId(), event.getPayload());
+            try {
+                // send() is asynchronous: mark SENT only after Kafka acknowledges, and always wait with a timeout
+                kafkaTemplate.send(topic, event.getAggregateId(), event.getPayload())
+                    .get(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while publishing outbox event for " + event.getAggregateId(), e);
+            } catch (ExecutionException | TimeoutException e) {
+                // Throw so the whole batch rolls back: events already sent in it go back to PENDING and are sent again next time (at-least-once)
+                throw new IllegalStateException("Failed to publish outbox event for " + event.getAggregateId(), e);
+            }
             event.markSent();
             outboxRepository.save(event);
         }
@@ -260,7 +270,10 @@ services:
     "database.port": "3306",
     "database.user": "debezium",
     "database.password": "dbz",
-    "database.server.name": "myapp",
+    "database.server.id": "184054",
+    "topic.prefix": "myapp",
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
+    "schema.history.internal.kafka.topic": "schema-changes.myapp",
     "table.include.list": "mydb.outbox_events",
     "transforms": "outbox",
     "transforms.outbox.type": "io.debezium.transforms.outbox.EventRouter",

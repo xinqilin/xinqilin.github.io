@@ -189,18 +189,17 @@ public ReportDto generateReport(Long userId) {
 **修法**：將外部 API 呼叫移到 `@Transactional` 範圍外。
 
 ```java
-// 正確：先呼叫外部 API，再開 transaction
+// 正確：先呼叫外部 API，再用 TransactionTemplate 開一段只包住 DB 工作的 transaction
 public ReportDto generateReport(Long userId) {
     ExternalData data = slowExternalApiClient.fetch(userId); // 不在 transaction 內
-    return createReportInTransaction(userId, data);
-}
-
-@Transactional
-private ReportDto createReportInTransaction(Long userId, ExternalData data) {
-    User user = userRepository.findById(userId).orElseThrow();
-    return buildReport(user, data);
+    return transactionTemplate.execute(status -> {
+        User user = userRepository.findById(userId).orElseThrow();
+        return buildReport(user, data);
+    });
 }
 ```
+
+不要把 DB 那段寫成同一個類別裡的 `@Transactional` 方法，再從 `generateReport` 呼叫它：`@Transactional` 預設靠 proxy 生效，同一個物件內部的呼叫不經過 proxy，transaction 根本不會開。要用註解，就把那段放到另一個 bean 的 public 方法。
 
 ---
 
