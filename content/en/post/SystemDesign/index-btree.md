@@ -317,7 +317,7 @@ Whatever the page number, it reads 20 rows down from one position in the index. 
 | Sort requirements | None | The combination of sort columns must be unique (add the primary key) |
 | Good for | Back-office tools, small data sets, when page numbers are needed | Infinite scroll, APIs, exporting large amounts of data |
 
-For pagination with Spring Data JPA's `Pageable`, see the [Spring Data JPA pagination post](/post/database/jpa-pagination/).
+For pagination with Spring Data JPA's `Pageable`, see the [Spring Data JPA pagination post](/en/post/database/jpa-pagination/).
 
 ### Index types
 

@@ -183,7 +183,7 @@ The key is the third step: there is a delay between "telling the LB to remove th
 | One instance dies | All of its users are logged out | Unaffected | Unaffected |
 | Rolling deploy | Every instance deployed kicks out a batch of users | Unaffected | Unaffected |
 | Load distribution | Can be uneven (heavy users stick to one instance) | Even | Even |
-| Forced logout | Delete the session | Delete the Redis key, effective immediately | Hard; needs a denylist or a shorter expiry (see the [JWT post](/post/security/jwt-spring-security/)) |
+| Forced logout | Delete the session | Delete the Redis key, effective immediately | Hard; needs a denylist or a shorter expiry (see the [JWT post](/en/post/security/jwt-spring-security/)) |
 | Extra dependency | None | Redis, and it must be highly available | Key management and rotation |
 | Cost per request | None | One Redis read (about 0.5 ms) | One signature check (CPU) |
 

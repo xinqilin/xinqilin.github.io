@@ -304,7 +304,7 @@ PostgreSQL's built-in full-text search cannot split Chinese; it needs an extensi
 
 ### Syncing data to Elasticsearch
 
-The search index is **derived data**, and the database is the single source of truth. This is the same idea as the read model in [CQRS](/post/architecture/cqrs/). Common ways to sync:
+The search index is **derived data**, and the database is the single source of truth. This is the same idea as the read model in [CQRS](/en/post/architecture/cqrs/). Common ways to sync:
 
 | Approach | How | Problem |
 |---|---|---|

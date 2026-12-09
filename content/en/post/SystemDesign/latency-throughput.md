@@ -169,7 +169,7 @@ The second example shows one thing: **a slow downstream turns directly into reso
 | Virtual threads | More concurrent requests when I/O-bound | A single request is no faster | The downstream is still the bottleneck; on JDK 21–23, blocking inside `synchronized` causes pinning |
 | Hedged request (send another copy if there is no reply after p95) | Almost unchanged | The tail drops noticeably | A little extra load; only for idempotent reads |
 
-For the details of virtual threads, see [Spring Virtual Threads](/post/spring/spring-virtual-threads/).
+For the details of virtual threads, see [Spring Virtual Threads](/en/post/spring/spring-virtual-threads/).
 
 ## In Java
 

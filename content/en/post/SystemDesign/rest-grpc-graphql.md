@@ -76,7 +76,7 @@ Other points of REST design:
 - **Put the version in the path** (`/v1/lectures`), and bump it only for incompatible changes; adding a field or an optional parameter does not count
 - **Use cursor pagination for large data sets**: the cursor encodes "the sort column's value + the primary key", not an offset under another name
 - **One error format**: standard Problem Details (RFC 9457) or a format your team defines both work. What matters is that every API is consistent and carries an error code for programs to check. HTTP status codes still have to be correct
-- **Describe the contract with OpenAPI** ([springdoc-openapi](/post/spring/springdoc-openapi/))
+- **Describe the contract with OpenAPI** ([springdoc-openapi](/en/post/spring/springdoc-openapi/))
 
 ### gRPC: define the contract first, then generate code
 

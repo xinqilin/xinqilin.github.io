@@ -149,7 +149,7 @@ Using cookies means defending against **CSRF**: `SameSite` blocks most cross-sit
 
 - **Keep access tokens short**: 5 to 15 minutes. That is the cap on the damage when one is stolen, and the cap on how long revocation takes
 - **Rotate refresh tokens**: every time a refresh token is used, the authorization server issues a new one and invalidates the old one. If an invalidated refresh token is used again, two parties hold the same token (one of them is the attacker), and the authorization server should revoke the whole chain of refresh tokens and force a new login (RFC 9700)
-- **Bind tokens to their holder**: an ordinary bearer token works for whoever has it. DPoP (RFC 9449) and mTLS binding (RFC 8705) bind the token to the client's key, so a stolen token is useless without the matching private key (for DPoP in Spring Security, see [DPoP in practice](/post/security/dpop-proof-of-possession/))
+- **Bind tokens to their holder**: an ordinary bearer token works for whoever has it. DPoP (RFC 9449) and mTLS binding (RFC 8705) bind the token to the client's key, so a stolen token is useless without the matching private key (for DPoP in Spring Security, see [DPoP in practice](/en/post/security/dpop-proof-of-possession/))
 - **Logout**: the BFF deletes the session, calls the authorization server's revocation endpoint (RFC 7009) to invalidate the refresh token, and ends the login at the IdP with OIDC RP-Initiated Logout. Access tokens already issued stay valid until they expire, which is why they must be short
 
 ### Passwords, MFA, and passkeys
@@ -325,7 +325,7 @@ SecurityFilterChain loginFilterChain(HttpSecurity http) throws Exception {
 - `Argon2PasswordEncoder` needs the Bouncy Castle library
 - Spring Security 7 supports multi-factor authentication (`@EnableMultiFactorAuthentication`, `FactorGrantedAuthority`), so you can require both factors, a password and a passkey, for the speaker back office
 
-> The configuration and code above follow the official Spring Boot 4.1 and Spring Security 7.1 documentation and have not been compiled or run. For the details of issuing your own JWTs, see [Issuing your own JWTs with Spring Security](/post/security/jwt-spring-security/); the frontend example in that post keeps the token in `localStorage`, and under this post's threat model, web apps that handle personal data or payments should use a BFF instead.
+> The configuration and code above follow the official Spring Boot 4.1 and Spring Security 7.1 documentation and have not been compiled or run. For the details of issuing your own JWTs, see [Issuing your own JWTs with Spring Security](/en/post/security/jwt-spring-security/); the frontend example in that post keeps the token in `localStorage`, and under this post's threat model, web apps that handle personal data or payments should use a BFF instead.
 
 ## Pitfalls and gotchas
 
@@ -347,7 +347,7 @@ SecurityFilterChain loginFilterChain(HttpSecurity http) throws Exception {
 | Token theft via XSS | An injected script reads the token and takes it away | BFF, so there are no tokens in the browser; CSP reduces the chance of XSS |
 | CSRF | Another site makes the logged-in browser send a state-changing request | `SameSite` cookies plus CSRF tokens |
 | Session fixation | The attacker first gets the victim to use a known session ID, then waits for them to log in | Change the session ID at login |
-| JWT algorithm attacks | Change the header to `alg: none`, or switch RS256 to HS256 and use the public key as the HMAC secret; or point `jku` or `kid` at a key the attacker controls | Pin the allowed algorithms, and get public keys only from the configured IdP (RFC 8725; for the verification steps see [the JOSE post](/post/security/jose-jwt-jwk/)) |
+| JWT algorithm attacks | Change the header to `alg: none`, or switch RS256 to HS256 and use the public key as the HMAC secret; or point `jku` or `kid` at a key the attacker controls | Pin the allowed algorithms, and get public keys only from the configured IdP (RFC 8725; for the verification steps see [the JOSE post](/en/post/security/jose-jwt-jwk/)) |
 | Token reused at another service | A token that a low-privilege service received is forwarded by that service (or by whoever compromised it) to a high-privilege API | Every API checks `aud`; when identity has to be passed downstream, use token exchange ([8-3](/en/post/systemdesign/identity-propagation/)) |
 | Authorization code interception or injection | A malicious app registers the same redirect scheme, or the attacker slips their own authorization code into the victim's flow | PKCE, `state`, exact redirect URI matching |
 | Account takeover via email | Register the victim's email at an IdP that does not verify email, then log in with SSO | Identify external identities by `iss` plus `sub`; linking accounts must be an explicit action while logged in |

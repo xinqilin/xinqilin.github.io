@@ -140,7 +140,7 @@ When sign-ups open for a popular talk, a flood of real users arrives in the same
 
 - Users first enter a waiting page and get a signed queue number that cannot be forged
 - The system lets a fixed number of people a second into the sign-up page, at the rate the sign-up service can handle
-- Add a human verification check (for example [Cloudflare Turnstile](/post/security/cloudflare-turnstile-vue-spring-boot/)) to filter out automated programs
+- Add a human verification check (for example [Cloudflare Turnstile](/en/post/security/cloudflare-turnstile-vue-spring-boot/)) to filter out automated programs
 
 Rate limiting protects the system; the waiting room protects the user experience and fairness.
 

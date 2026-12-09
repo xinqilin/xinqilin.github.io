@@ -234,7 +234,7 @@ public enum ProductCategory {
 }
 ```
 
-`@JdbcTypeCode(SqlTypes.JSON)` goes on the field. The attribute values are deliberately a `Map<String, String>`, for the same reason as the problem in the [Session post](/en/post/systemdesign/scaling-stateless/): after a round trip through JSON, a `Map<String, Object>` gets the types of numbers wrong. The attributes allowed for each category live in the enum (for how to map enums, see the [JPA enum post](/post/database/jpa-enum-mapping/)). This is what moving the "schema" from the database back into the application looks like in practice: the structure still exists, only now the code checks it.
+`@JdbcTypeCode(SqlTypes.JSON)` goes on the field. The attribute values are deliberately a `Map<String, String>`, for the same reason as the problem in the [Session post](/en/post/systemdesign/scaling-stateless/): after a round trip through JSON, a `Map<String, Object>` gets the types of numbers wrong. The attributes allowed for each category live in the enum (for how to map enums, see the [JPA enum post](/en/post/database/jpa-enum-mapping/)). This is what moving the "schema" from the database back into the application looks like in practice: the structure still exists, only now the code checks it.
 
 ### 2. View history: partitioning by date
 
@@ -339,7 +339,7 @@ On the write side, use JDBC batches. MySQL Connector/J needs `rewriteBatchedStat
 
 - **Default to a relational database**: requirements are still changing, you need transactions, queries are varied, or the team knows it best. MySQL and PostgreSQL, with JSON columns, partitioned tables, read/write splitting, and caching, can handle far more scale than most people expect
 - **Signals to switch to NoSQL**: access patterns are fixed and simple (almost all by key), write volume clearly exceeds what one machine can do, you need writes in several regions at once, or the data is naturally an independent tree or a graph
-- **When to re-evaluate**: single-machine writes to the partitioned table approach the load test limit; queries on the JSON column keep getting more complex and the functional indexes keep piling up; the same data starts needing several completely different ways to query it (what you may need then is CQRS plus a dedicated read database; see the [CQRS post](/post/architecture/cqrs/))
+- **When to re-evaluate**: single-machine writes to the partitioned table approach the load test limit; queries on the JSON column keep getting more complex and the functional indexes keep piling up; the same data starts needing several completely different ways to query it (what you may need then is CQRS plus a dedicated read database; see the [CQRS post](/en/post/architecture/cqrs/))
 
 ## References
 

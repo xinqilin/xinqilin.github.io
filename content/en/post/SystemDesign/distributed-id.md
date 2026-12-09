@@ -211,7 +211,7 @@ The upside: 64 bits, time-ordered, and every machine generates its own. The cost
 - **Machine ID**: if two machines get the same machine ID, they generate the same IDs. On Kubernetes, Pods can be recreated at any time, so the machine ID has to come from the StatefulSet ordinal, or from a lease in a database or ZooKeeper
 - **Clock rollback**: when an NTP correction moves the system time backward, new timestamps may repeat earlier ones. Detect rollback: wait when it is small, and refuse to issue IDs when it is large
 
-Full implementations of both are in [The Snowflake Algorithm and an Enterprise-Grade Implementation](/post/architecture/snowflake-distributed-id/).
+Full implementations of both are in [The Snowflake Algorithm and an Enterprise-Grade Implementation](/en/post/architecture/snowflake-distributed-id/).
 
 ### UUIDv7 and ULID
 
@@ -435,7 +435,7 @@ app-c first 3 IDs issued: [1, 3, 4]
 
 ### 3. Snowflake
 
-For assigning machine IDs and handling clock rollback, see [The Snowflake Algorithm and an Enterprise-Grade Implementation](/post/architecture/snowflake-distributed-id/).
+For assigning machine IDs and handling clock rollback, see [The Snowflake Algorithm and an Enterprise-Grade Implementation](/en/post/architecture/snowflake-distributed-id/).
 
 ## Pitfalls and gotchas
 

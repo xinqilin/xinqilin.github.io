@@ -7,8 +7,8 @@ This category holds the implementation details of data access; database principl
 
 ## Suggested reading order for JPA performance
 
-1. [Detecting and fixing JPA N+1](/post/database/jpa-n-plus-1/): first recognize N+1, then choose JOIN FETCH, EntityGraph, or BatchSize for the situation
-2. The OFFSET section of [Spring Data JPA Pageable pagination](/post/database/jpa-pagination/#offset-分頁效能問題與替代方案): why deep pagination is slow, and switching to Slice or keyset pagination
+1. [Detecting and fixing JPA N+1](/en/post/database/jpa-n-plus-1/): first recognize N+1, then choose JOIN FETCH, EntityGraph, or BatchSize for the situation
+2. The OFFSET section of [Spring Data JPA Pageable pagination](/en/post/database/jpa-pagination/#offset-pagination-performance-and-alternatives): why deep pagination is slow, and switching to Slice or keyset pagination
 3. [HikariCP Connection Pool Tuning](/en/post/database/hikaricp-tuning/): once the queries themselves are fine, look at pool size, timeouts, and leak detection
 
 ## Related series posts

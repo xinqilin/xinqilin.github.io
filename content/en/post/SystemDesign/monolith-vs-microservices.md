@@ -112,7 +112,7 @@ The question that tests the boundaries: **how many modules does the most common 
 Each piece of data has exactly one owner, and **only the owner can read and write its tables directly**. Other modules get the data in one of two ways:
 
 - **Call the owner's API**: the data is always current, but you add a runtime dependency
-- **Subscribe to the owner's events and keep your own copy of what you need**: speaker settlement subscribes to the "sign-up completed" and "refund completed" events and adds up each speaker's revenue in its own table. It does not depend on the sign-up service being available; the cost is that the data lags behind ([CQRS](/post/architecture/cqrs/) read models are the same idea)
+- **Subscribe to the owner's events and keep your own copy of what you need**: speaker settlement subscribes to the "sign-up completed" and "refund completed" events and adds up each speaker's revenue in its own table. It does not depend on the sign-up service being available; the cost is that the data lags behind ([CQRS](/en/post/architecture/cqrs/) read models are the same idea)
 
 A shared database is the most hidden kind of coupling. On the surface the services are separate, but any one service changing a column can break the others, and neither the compiler nor the tests will catch it.
 

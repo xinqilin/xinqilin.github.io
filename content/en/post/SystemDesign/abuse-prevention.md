@@ -95,7 +95,7 @@ Where a lottery does not fit, there are other flow-level options:
 | Dimension | Signals | Caveats |
 |---|---|---|
 | Network | IP reputation, whether it comes from a data center or a known proxy, the IPv6 /64 prefix | IPv6 users usually own an entire /64, and an attacker can rotate addresses inside it endlessly, so count IPv6 per /64 |
-| Client | Browser challenges (such as [Cloudflare Turnstile](/post/security/cloudflare-turnstile-vue-spring-boot/)), device attestation in the app | Can be bypassed, but raises the cost of large-scale automation |
+| Client | Browser challenges (such as [Cloudflare Turnstile](/en/post/security/cloudflare-turnstile-vue-spring-boot/)), device attestation in the app | Can be bypassed, but raises the cost of large-scale automation |
 | Account | Account age, whether it is verified, past behavior, whether MFA is enabled | A burst of new accounts right before a popular event is itself a signal |
 | Behavior | Actions per minute, the order of actions (calling the sign-up API directly without viewing the talk page first) | Normal users behave in many different ways too, so tune thresholds on real data |
 | Business | The same card, phone number, or shipping address tied to several accounts | Hardest to fake, because each one costs money to obtain |
@@ -268,7 +268,7 @@ public class LotteryEntryController {
 ```
 
 - `sinceLecturePageView` comes from the client and can be forged, so it is only one of the signals that add to the score; it can never decide on its own to let a request through
-- For Turnstile's server-side verification (`action`, hostname, replay protection), see [Cloudflare Turnstile in Practice](/post/security/cloudflare-turnstile-vue-spring-boot/)
+- For Turnstile's server-side verification (`action`, hostname, replay protection), see [Cloudflare Turnstile in Practice](/en/post/security/cloudflare-turnstile-vue-spring-boot/)
 - Tune the scores and thresholds on real data; launch first in a "log only, do not block" mode and watch the false positive rate
 
 ### 3. Lottery: one verified identity gets one entry

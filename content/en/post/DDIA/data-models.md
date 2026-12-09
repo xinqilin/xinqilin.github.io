@@ -6,7 +6,7 @@ sourceHash: "f31d10719452"
 
 > **DDIA series** Part 1-2 | Previous: [Storage and Retrieval](/en/post/ddia/storage-retrieval/) | Next: [Encoding and Evolution](/en/post/ddia/encoding-evolution/) | [Series map](/en/post/ddia/data-system-tradeoffs/#series-map)
 >
-> Read first: [1-1 Storage and Retrieval](/en/post/ddia/storage-retrieval/). For choosing among databases, see [SQL vs NoSQL](/en/post/systemdesign/sql-vs-nosql/) in the System Design series; for a Spring implementation of CQRS and Event Sourcing, see [CQRS](/post/architecture/cqrs/).
+> Read first: [1-1 Storage and Retrieval](/en/post/ddia/storage-retrieval/). For choosing among databases, see [SQL vs NoSQL](/en/post/systemdesign/sql-vs-nosql/) in the System Design series; for a Spring implementation of CQRS and Event Sourcing, see [CQRS](/en/post/architecture/cqrs/).
 
 ## In brief
 
@@ -44,7 +44,7 @@ Both problems had the same root: the shape of the data had changed, and the mode
 
 ### Relational and document
 
-There is a gap between objects and tables (the impedance mismatch). In code, an order is one object that contains a list of parcels, and each parcel has items. Stored in a relational database, it is split into three tables and put back together on read. An ORM does this for you, but it is also easy to slip into N+1 queries (see [JPA N+1](/post/database/jpa-n-plus-1/)).
+There is a gap between objects and tables (the impedance mismatch). In code, an order is one object that contains a list of parcels, and each parcel has items. Stored in a relational database, it is split into three tables and put back together on read. An ORM does this for you, but it is also easy to slip into N+1 queries (see [JPA N+1](/en/post/database/jpa-n-plus-1/)).
 
 **A one-to-many tree suits documents.** An order, its parcels, and its items form a tree that is usually read as a whole. Stored as one JSON document, a single read returns everything, with no join.
 
