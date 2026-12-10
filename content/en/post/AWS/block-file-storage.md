@@ -1,7 +1,7 @@
 ---
 title: "Block and File Storage: EBS Types and Snapshots, Instance Store, EFS, the Four FSx Systems, and Storage Gateway"
 description: "AWS SAA series Part 4-2: starting from a warehouse Windows file server failure, this post covers EBS volume types and snapshots, instance store, how to choose between EFS and the four FSx file systems, and how Storage Gateway connects on-premises sites to AWS."
-sourceHash: "ae532cb74f1e"
+sourceHash: "c71242bbb3f3"
 ---
 
 > **AWS SAA series** Part 4-2 | Previous: [S3](/en/post/aws/s3-storage/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -160,19 +160,19 @@ Common traps:
 A self-managed transactional database on EC2 needs 200,000 IOPS and consistent sub-millisecond latency. Which EBS volume type should it use?
 
 - A. gp3
-- B. io2 Block Express
-- C. st1
+- B. st1
+- C. io2 Block Express
 - D. gp2, grown to 16 TiB
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 io2 Block Express supports up to 256,000 IOPS and is designed for critical databases that need consistent low latency.
 
 - A: The gp3 limit is below 200,000 IOPS
-- C: st1 is HDD, with very low IOPS
+- B: st1 is HDD, with very low IOPS
 - D: gp2 tops out at 16,000 IOPS
 
 </details>
@@ -181,19 +181,19 @@ io2 Block Express supports up to 256,000 IOPS and is designed for critical datab
 
 An EC2 instance uses a 200 GiB gp2 volume. Performance is normal most of the time, but after the nightly batch job has run for a while, IOPS drops to about 600 and the batch becomes very slow. What is the most cost-effective fix?
 
-- A. Grow the gp2 volume to 2 TiB
-- B. Switch to gp3 and provision the IOPS the batch needs
+- A. Switch to gp3 and provision the IOPS the batch needs
+- B. Grow the gp2 volume to 2 TiB
 - C. Switch to io2
 - D. Switch to st1
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 The baseline of a 200 GiB gp2 volume is 600 IOPS, and normally it bursts to 3,000 using I/O credits; once the batch runs long enough to use up the credits, it falls back to the baseline. gp3 has a baseline of 3,000 IOPS at any size, you can buy more if that is not enough, and it is usually cheaper than gp2.
 
-- A: It would raise the baseline, but you would pay for capacity you do not use
+- B: It would raise the baseline, but you would pay for capacity you do not use
 - C: io2 costs more than gp3 and this requirement does not need it
 - D: HDD is a poor fit for random I/O
 
@@ -203,20 +203,20 @@ The baseline of a 200 GiB gp2 volume is 600 IOPS, and normally it bursts to 3,00
 
 An image processing job stores a large number of intermediate files on EC2 and needs the highest read and write performance. If the job is interrupted it can rerun from the start, so losing the intermediate files is fine. Cost must be low. Where should the intermediate files go?
 
-- A. Instance store
+- A. S3
 - B. An io2 volume
 - C. EFS
-- D. S3
+- D. Instance store
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Instance store is physically attached to the host, with the lowest latency and the highest performance, and its cost is included in the instance price; the data can be lost, but that is acceptable in this scenario.
 
+- A, C: They go over the network, so latency is higher than a local disk
 - B: Good performance, but it costs extra
-- C, D: They go over the network, so latency is higher than a local disk
 
 </details>
 
@@ -247,20 +247,20 @@ EFS is an NFS file system that instances in multiple AZs can mount at the same t
 A company is moving its on-premises Windows file server to AWS. Users sign in with AD accounts and permissions are set on NTFS; after the move, the system must survive the failure of one AZ. What should they use?
 
 - A. EFS
-- B. One EC2 Windows Server with EBS
+- B. FSx for Windows File Server, Multi-AZ, joined to the company's AD
 - C. S3 File Gateway
-- D. FSx for Windows File Server, Multi-AZ, joined to the company's AD
+- D. One EC2 Windows Server with EBS
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: B**
 
 FSx for Windows File Server provides SMB and AD integration, and a Multi-AZ deployment fails over automatically when an AZ fails.
 
 - A: EFS does not support Windows
-- B: You would manage Windows and high availability yourself, and a single instance cannot survive an AZ failure
 - C: The data is stored in S3, the on-premises gateway is still a single point of failure, and the goal is not to keep the files on-premises
+- D: You would manage Windows and high availability yourself, and a single instance cannot survive an AZ failure
 
 </details>
 
@@ -268,21 +268,21 @@ FSx for Windows File Server provides SMB and AD integration, and a Multi-AZ depl
 
 A genomics analysis job processes hundreds of TB of data in S3 every week, and the compute cluster needs extremely high parallel read performance. Results are written back to S3, and the cluster and file system are deleted when the job finishes. What should they use?
 
-- A. FSx for Lustre, scratch deployment, linked to the S3 bucket
+- A. EBS attached to every node, with the data copied in first
 - B. EFS
 - C. FSx for NetApp ONTAP
-- D. EBS attached to every node, with the data copied in first
+- D. FSx for Lustre, scratch deployment, linked to the S3 bucket
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 FSx for Lustre is designed for HPC. It can read S3 objects as files and write results back to S3, and a scratch deployment suits short-lived processing at lower cost.
 
+- A: You would have to move the data yourself, and copying hundreds of TB is slow
 - B: EFS has less parallel performance than Lustre and no link to S3
 - C: ONTAP is an enterprise NAS, not designed for HPC
-- D: You would have to move the data yourself, and copying hundreds of TB is slow
 
 </details>
 
@@ -313,19 +313,19 @@ S3 File Gateway provides an NFS/SMB share and stores each file as an S3 object; 
 An EC2 instance in AZ A has an EBS volume attached that holds data. The company wants to launch a new instance in AZ B that uses the same data. What should they do?
 
 - A. Detach the volume and attach it to the instance in AZ B
-- B. Turn on Multi-Attach so the instance in AZ B can attach it too
-- C. Create a snapshot of the volume, create a new volume from the snapshot in AZ B, and attach it
+- B. Create a snapshot of the volume, create a new volume from the snapshot in AZ B, and attach it
+- C. Turn on Multi-Attach so the instance in AZ B can attach it too
 - D. Use Elastic Volumes to change the volume's AZ
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: B**
 
 An EBS volume can attach only to instances in the same AZ; a snapshot is stored at the Region level, so you can create a new volume from it in any AZ.
 
 - A: You cannot attach across AZs
-- B: Multi-Attach works only within the same AZ
+- C: Multi-Attach works only within the same AZ
 - D: Elastic Volumes changes size, type, and performance, not the AZ
 
 </details>

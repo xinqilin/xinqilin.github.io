@@ -1,7 +1,7 @@
 ---
 title: "Spring Boot 3 + Virtual Threads in Practice"
 description: "How Project Loom virtual threads work, how to enable them in Spring Boot 3.2 and later, the pinning problem and the ThreadLocal trap with the ReentrantLock and ScopedValue fixes, and how to monitor virtual threads with jcmd and Micrometer."
-sourceHash: "3d00fd5bc346"
+sourceHash: "8e1e2a1babc8"
 ---
 
 > Applies to Java 21 and later and Spring Boot 3.2 and later. From JDK 24, `synchronized` no longer causes pinning; each section notes where versions differ.
@@ -91,7 +91,7 @@ In the following two cases, a virtual thread **pins** its carrier thread, so the
 1. **Blocking inside a `synchronized` block / method** (JDK 21-23 only)
 2. **Blocking during a native method or FFM call** (for example, native code that calls back into Java, which then blocks)
 
-From JDK 24 (JEP 491), a virtual thread that blocks inside `synchronized` can unmount, so point 1 no longer holds; point 2 still does.
+From JDK 24 (JEP 491), a virtual thread that blocks inside `synchronized` can unmount, so point 1 no longer holds; point 2 still does. A rarer case is waiting for another thread to finish initializing a class (for example, two virtual threads using the same class for the first time at once): JDK 24 and 25 still pin there, and from JDK 26 most such waits can unmount (JDK-8369238).
 
 ```java
 // Dangerous: synchronized + blocking I/O = pinning
@@ -294,5 +294,6 @@ management:
 - [JEP 444: Virtual Threads](https://openjdk.org/jeps/444)
 - [JEP 491: Synchronize Virtual Threads without Pinning](https://openjdk.org/jeps/491)
 - [JEP 506: Scoped Values](https://openjdk.org/jeps/506)
+- [JDK-8369238: Allow virtual thread preemption on some common class initialization paths](https://bugs.openjdk.org/browse/JDK-8369238)
 - [Spring Boot Reference: Virtual threads](https://docs.spring.io/spring-boot/reference/features/spring-application.html)
 - [Spring Boot Reference: Task Execution and Scheduling](https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html)

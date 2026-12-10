@@ -131,6 +131,8 @@ public int find(int x) {
 }
 ```
 
+注意：只做路徑壓縮、沒有按秩合併時，樹在第一次 `find` 之前可能退化成一條長鏈，遞迴深度等於鏈長，鏈夠長就會 `StackOverflowError`；改寫成迭代版本（先走到根，再走第二趟把沿途節點指向根），或搭配下一節的按秩合併把樹高壓在 O(log n)，就不會有這個問題。
+
 ### 2. 按秩合併（Union by Rank）
 
 總是將較矮的樹合併到較高的樹下，避免樹變得過高。
@@ -461,9 +463,10 @@ Kruskal 演算法使用並查集來檢測環的存在：
 
 ```java
 public class KruskalMST {
+    // 回傳 MST 總權重；圖不連通（沒有生成樹）時回傳 -1
     public int kruskalMST(int n, int[][] edges) {
         // 按權重排序邊
-        Arrays.sort(edges, (a, b) -> a[2] - b[2]);
+        Arrays.sort(edges, (a, b) -> Integer.compare(a[2], b[2]));
         
         UnionFind uf = new UnionFind(n);
         int mstWeight = 0;
@@ -484,7 +487,8 @@ public class KruskalMST {
             }
         }
         
-        return mstWeight;
+        // 圖不連通時湊不出 n-1 條邊，不存在生成樹
+        return edgesUsed == n - 1 ? mstWeight : -1;
     }
 }
 ```

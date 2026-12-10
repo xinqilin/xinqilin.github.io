@@ -1,7 +1,7 @@
 ---
 title: "EC2, Auto Scaling, and Load Balancing: Purchasing Options, Placement Groups, Scaling Policies, Health Checks, and ALB, NLB, and GWLB"
-description: "AWS SAA series Part 3-1: starting from a Double 11 midnight scale-out that kept failing, this post covers EC2 purchasing options and placement groups, Auto Scaling scaling policies and health checks, and how to choose between ALB, NLB, and GWLB."
-sourceHash: "731ed36a9eaf"
+description: "AWS SAA series Part 3-1: starting from a midnight scale-out for the November 11 shopping festival that kept failing, this post covers EC2 purchasing options and placement groups, Auto Scaling scaling policies and health checks, and how to choose between ALB, NLB, and GWLB."
+sourceHash: "92beefa1860b"
 ---
 
 > **AWS SAA series** Part 3-1 | Previous: [DNS, Edge, and Hybrid Connectivity](/en/post/aws/dns-edge-hybrid/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -172,20 +172,20 @@ Common traps:
 A company's service runs steadily 24 hours a day and is expected to run for at least 3 more years. It currently runs on the EC2 M family, may switch to Graviton instances next year, and plans to move some services to Fargate. Which purchasing option saves the most money while keeping flexibility?
 
 - A. 3-year Standard Reserved Instances
-- B. 3-year Compute Savings Plans
+- B. Spot
 - C. 3-year EC2 Instance Savings Plans
-- D. Spot
+- D. 3-year Compute Savings Plans
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Compute Savings Plans are not limited by instance family, size, or Region, and also cover Fargate and Lambda, so the discount continues after a family change or a move to Fargate.
 
 - A: Standard RIs are tied to instance attributes, so changing family loses the discount
+- B: Spot can be interrupted, so it does not suit a 24-hour service
 - C: EC2 Instance Savings Plans are tied to a family and do not cover Fargate
-- D: Spot can be interrupted, so it does not suit a 24-hour service
 
 </details>
 
@@ -194,19 +194,19 @@ Compute Savings Plans are not limited by instance family, size, or Region, and a
 An image processing job handles hundreds of thousands of images a day. It can be split into batches and rerun, and there is no strict completion time. What should you do to get the lowest cost?
 
 - A. On-Demand instances
-- B. Spot, using several instance types and several AZs, with the price-capacity-optimized allocation strategy
-- C. Dedicated Hosts
+- B. Dedicated Hosts
+- C. Spot, using several instance types and several AZs, with the price-capacity-optimized allocation strategy
 - D. 1-year Reserved Instances
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Work that can be interrupted and rerun suits Spot; spreading across several types and AZs with price-capacity-optimized lowers the chance of interruption.
 
 - A: No discount
-- C: One of the most expensive options, used for licensing or compliance
+- B: One of the most expensive options, used for licensing or compliance
 - D: For a job that runs only part of each day, a long commitment wastes money
 
 </details>
@@ -215,20 +215,20 @@ Work that can be interrupted and rerun suits Spot; spreading across several type
 
 A company wants to move a commercial database to EC2. Its license is based on the number of physical sockets and cores, and the company wants to reuse its existing license. Which option should it use?
 
-- A. Dedicated Instances
+- A. Dedicated Hosts
 - B. On-Demand instances with shared tenancy
-- C. Dedicated Hosts
+- C. Dedicated Instances
 - D. Spot
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 Dedicated Hosts let you see the physical host's sockets and core count and control which host an instance is placed on, which supports this kind of BYOL license.
 
-- A: Dedicated Instances give you dedicated hardware, but you cannot see the sockets and cores or control placement
 - B, D: Shared hardware cannot satisfy a license based on physical cores
+- C: Dedicated Instances give you dedicated hardware, but you cannot see the sockets and cores or control placement
 
 </details>
 
@@ -238,19 +238,19 @@ A fluid dynamics simulation runs in parallel on dozens of EC2 instances. The nod
 
 - A. Put the instances in a spread placement group
 - B. Use a partition placement group
-- C. Spread the instances across three AZs
-- D. Put the instances in a cluster placement group in one AZ, using an instance type that supports high network bandwidth
+- C. Put the instances in a cluster placement group in one AZ, using an instance type that supports high network bandwidth
+- D. Spread the instances across three AZs
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: C**
 
 A cluster placement group places instances close together in one AZ, giving the lowest latency and the highest bandwidth.
 
 - A: Spread puts each instance on different hardware, which actually raises latency, and allows at most 7 instances per AZ
 - B: Partition is for isolating hardware failures, not for latency
-- C: Latency across AZs is higher than within one AZ
+- D: Latency across AZs is higher than within one AZ
 
 </details>
 
@@ -258,21 +258,21 @@ A cluster placement group places instances close together in one AZ, giving the 
 
 An Auto Scaling group uses ELB health checks. The application takes 7 minutes to start. During scale-out, new instances are terminated and replaced after a few minutes, and capacity never grows. What is the most likely fix?
 
-- A. Set the health check grace period longer than 7 minutes
+- A. Raise the maximum capacity
 - B. Change the health check to use only EC2 status checks
 - C. Change the scaling policy from target tracking to simple scaling
-- D. Raise the maximum capacity
+- D. Set the health check grace period longer than 7 minutes
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 During the grace period, a failed health check does not cause the instance to be replaced; the grace period must be longer than the application's startup time.
 
+- A: The capacity limit is not the problem; the problem is that new instances do not survive
 - B: This keeps instances from being terminated, but they also would not be replaced later when the application really fails
 - C: The scaling policy has nothing to do with instances being marked unhealthy
-- D: The capacity limit is not the problem; the problem is that new instances do not survive
 
 </details>
 
@@ -280,19 +280,19 @@ During the grace period, a failed health check does not cause the instance to be
 
 An internal system has a fixed login peak every workday from 8:50 to 9:10 a.m. Target tracking reacts too slowly, and users complain that the first few minutes are slow. What should you do with the least configuration?
 
-- A. Use scheduled scaling at 8:30 to raise the desired capacity
-- B. Switch to step scaling
+- A. Switch to step scaling
+- B. Use scheduled scaling at 8:30 to raise the desired capacity
 - C. Shorten the cooldown
 - D. Set the minimum capacity permanently to the peak size
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 For a predictable peak, use scheduled scaling to have capacity ready before it; predictive scaling can also handle this kind of pattern, but a schedule is the most direct.
 
-- B: It still waits for a metric to breach before reacting, so it is just as slow
+- A: It still waits for a metric to breach before reacting, so it is just as slow
 - C: The cooldown affects the wait between two simple scaling actions and cannot make the first scale-out happen earlier
 - D: It works, but wastes money the rest of the time
 
@@ -302,20 +302,20 @@ For a predictable peak, use scheduled scaling to have capacity ready before it; 
 
 A web application sits behind an ALB, which sends requests to different services by path. A large customer's firewall allows only allowlisted fixed IPs. Without changing the path routing, what should you do?
 
-- A. Assign Elastic IPs to the ALB
+- A. Create an NLB with Elastic IPs and register the ALB as a target of the NLB
 - B. Replace the ALB with a Classic Load Balancer
-- C. Create an NLB with Elastic IPs and register the ALB as a target of the NLB
+- C. Assign Elastic IPs to the ALB
 - D. Create a Gateway Load Balancer
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 An NLB has a fixed IP in each AZ and you can assign Elastic IPs to it; registering the ALB as an NLB target gives you both the fixed IP and the ALB's path routing. Global Accelerator is another approach.
 
-- A: An ALB cannot be assigned Elastic IPs
 - B: CLB is the previous generation and has no fixed IP either
+- C: An ALB cannot be assigned Elastic IPs
 - D: GWLB is for chaining firewall appliances, not for serving traffic externally
 
 </details>

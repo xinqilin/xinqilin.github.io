@@ -1,7 +1,7 @@
 ---
 title: "Issuing Your Own JWTs with Spring Security: Token Generation, Verification Filter, and Refresh Tokens"
 description: "Implementing JWT issuing and verification yourself with Spring Security: token generation, a verification filter, refresh tokens, and security configuration, plus the limits of this approach that matter in 2026."
-sourceHash: "17da3e79c318"
+sourceHash: "6a29ef973440"
 ---
 
 > **Written in 2021**: this post shows how to issue and verify JWTs yourself, and the frontend example keeps the token in `localStorage`, where any XSS can steal it. For new projects, have the API verify tokens issued by an IdP with Spring Security's OAuth2 Resource Server, and use a BFF for web apps that handle personal data or payments; for the trade-offs see [Authentication: Sessions, Tokens, and OAuth 2.0/OIDC](/en/post/systemdesign/authentication-session-token-oidc/) in the System Design series. For algorithm attacks and key rotation of JWTs see [JWT, JWS, and JWK Explained](/en/post/security/jose-jwt-jwk/), and for binding a token to a key see [DPoP in Practice](/en/post/security/dpop-proof-of-possession/).
@@ -439,6 +439,7 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Component
@@ -455,6 +456,11 @@ public class JwtUtil {
     @Value("${jwt.refresh-expiration}")
     private long refreshExpiration;
     
+    // Private claim: tells access tokens and refresh tokens apart
+    private static final String TOKEN_USE_CLAIM = "token_use";
+    private static final String TOKEN_USE_ACCESS = "access";
+    private static final String TOKEN_USE_REFRESH = "refresh";
+    
     /**
      * Extract the username from the token
      */
@@ -467,6 +473,13 @@ public class JwtUtil {
      */
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
+    }
+    
+    /**
+     * Extract the jti (the token's unique identifier) from the token
+     */
+    public String extractJti(String token) {
+        return extractClaim(token, Claims::getId);
     }
     
     /**
@@ -519,25 +532,27 @@ public class JwtUtil {
     public String generateAccessToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("roles", userDetails.getAuthorities());
-        return createToken(claims, userDetails.getUsername(), jwtExpiration);
+        return createToken(claims, userDetails.getUsername(), jwtExpiration, TOKEN_USE_ACCESS);
     }
     
     /**
      * Generate a refresh token
      */
     public String generateRefreshToken(UserDetails userDetails) {
-        return createToken(new HashMap<>(), userDetails.getUsername(), refreshExpiration);
+        return createToken(new HashMap<>(), userDetails.getUsername(), refreshExpiration, TOKEN_USE_REFRESH);
     }
     
     /**
      * Create a token
      */
-    private String createToken(Map<String, Object> claims, String subject, long expiration) {
+    private String createToken(Map<String, Object> claims, String subject, long expiration, String tokenUse) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expiration);
         
         return Jwts.builder()
                 .claims(claims)
+                .claim(TOKEN_USE_CLAIM, tokenUse)
+                .id(UUID.randomUUID().toString())
                 .subject(subject)
                 .issuedAt(now)
                 .expiration(expiryDate)
@@ -575,6 +590,28 @@ public class JwtUtil {
     }
     
     /**
+     * Whether this is an access token (only access tokens may call the API)
+     */
+    public boolean isAccessToken(String token) {
+        return hasTokenUse(token, TOKEN_USE_ACCESS);
+    }
+    
+    /**
+     * Whether this is a refresh token (only refresh tokens may be exchanged for a new access token)
+     */
+    public boolean isRefreshToken(String token) {
+        return hasTokenUse(token, TOKEN_USE_REFRESH);
+    }
+    
+    private boolean hasTokenUse(String token, String expected) {
+        try {
+            return expected.equals(extractClaim(token, claims -> claims.get(TOKEN_USE_CLAIM, String.class)));
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+    
+    /**
      * Get the signing key
      */
     private SecretKey getSignInKey() {
@@ -605,12 +642,15 @@ public class JwtUtil {
 }
 ```
 
+Access tokens and refresh tokens are signed with the same key, so the signature and expiry alone cannot tell them apart. Without a distinction, a 15-minute access token can be sent to `/api/auth/refresh` to get new tokens, and a refresh token can be used as a Bearer token to call the API directly. So `createToken` adds a `token_use` claim (`access` or `refresh`): the filter accepts only `access`, and `refreshToken()` accepts only `refresh`. The claim is not named `typ` because `typ` in RFC 7519 section 5.1 is a JOSE header parameter; `token_use` is a private claim name, which section 4.3 leaves to the issuer and the verifier to agree on. Every token also carries a random `jti`, and the blacklist uses it as the key.
+
 ### 4. JWT request filter
 
 ```java
 package com.example.jwt.filter;
 
 import com.example.jwt.service.CustomUserDetailsService;
+import com.example.jwt.service.TokenBlacklistService;
 import com.example.jwt.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -643,6 +683,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private CustomUserDetailsService userDetailsService;
     
+    @Autowired
+    private TokenBlacklistService tokenBlacklistService;
+    
     @Override
     protected void doFilterInternal(HttpServletRequest request, 
                                     HttpServletResponse response, 
@@ -651,7 +694,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String jwt = getJwtFromRequest(request);
             
-            if (StringUtils.hasText(jwt) && jwtUtil.validateToken(jwt)) {
+            // valid signature and expiry, token_use is access, jti not blacklisted (a logged-out token is rejected here)
+            if (StringUtils.hasText(jwt) && jwtUtil.validateToken(jwt) && jwtUtil.isAccessToken(jwt)
+                    && !tokenBlacklistService.isTokenBlacklisted(jwtUtil.extractJti(jwt))) {
                 String username = jwtUtil.extractUsername(jwt);
                 
                 // Check whether the SecurityContext already holds authentication
@@ -939,7 +984,8 @@ public class AuthenticationService {
         String token = refreshToken.startsWith("Bearer ") ? 
             refreshToken.substring(7) : refreshToken;
         
-        if (!jwtUtil.validateToken(token)) {
+        // The signature, expiry and token_use must all be right: an access token cannot be exchanged for new tokens
+        if (!jwtUtil.validateToken(token) || !jwtUtil.isRefreshToken(token)) {
             throw new RuntimeException("Invalid refresh token");
         }
         
@@ -952,13 +998,13 @@ public class AuthenticationService {
     }
     
     /**
-     * Log out and add the token to the blacklist
+     * Log out and add the token's jti to the blacklist
      */
     public void logout(String token) {
         String jwtToken = token.startsWith("Bearer ") ? 
             token.substring(7) : token;
         
-        tokenBlacklistService.blacklistToken(jwtToken, jwtUtil.extractExpiration(jwtToken));
+        tokenBlacklistService.blacklistToken(jwtUtil.extractJti(jwtToken), jwtUtil.extractExpiration(jwtToken));
     }
     
     /**
@@ -969,7 +1015,7 @@ public class AuthenticationService {
             token.substring(7) : token;
         
         return jwtUtil.validateToken(jwtToken) && 
-               !tokenBlacklistService.isTokenBlacklisted(jwtToken);
+               !tokenBlacklistService.isTokenBlacklisted(jwtUtil.extractJti(jwtToken));
     }
 }
 ```
@@ -1044,22 +1090,22 @@ public class TokenBlacklistService {
     private static final String BLACKLIST_PREFIX = "jwt:blacklist:";
     
     /**
-     * Add a token to the blacklist
+     * Add a token's jti to the blacklist (the key is the jti, not the whole token)
      */
-    public void blacklistToken(String token, Date expiresAt) {
+    public void blacklistToken(String jti, Date expiresAt) {
         // Expire with the token's remaining validity; an already expired token need not be recorded
         Duration remaining = Duration.between(Instant.now(), expiresAt.toInstant());
         if (remaining.isNegative() || remaining.isZero()) {
             return;
         }
-        redisTemplate.opsForValue().set(BLACKLIST_PREFIX + token, "blacklisted", remaining);
+        redisTemplate.opsForValue().set(BLACKLIST_PREFIX + jti, "blacklisted", remaining);
     }
     
     /**
-     * Check whether the token is on the blacklist
+     * Check whether the jti is on the blacklist
      */
-    public boolean isTokenBlacklisted(String token) {
-        String key = BLACKLIST_PREFIX + token;
+    public boolean isTokenBlacklisted(String jti) {
+        String key = BLACKLIST_PREFIX + jti;
         return Boolean.TRUE.equals(redisTemplate.hasKey(key));
     }
 }
@@ -1455,7 +1501,7 @@ Jwts.parser()
 **Do not** use a parser configuration that allows an empty algorithm.
 
 ### JWT blacklist (JTI blacklist)
-The weakness of a stateless JWT: you cannot invalidate it before it expires (for example on logout or account suspension). The fix: store revoked JTIs (JWT IDs) in Redis:
+The weakness of a stateless JWT: you cannot invalidate it before it expires (for example on logout or account suspension). The fix: store revoked JTIs (JWT IDs) in Redis. The `TokenBlacklistService` above does exactly this, keyed by the jti rather than the whole token:
 
 ```java
 // Add the JTI when issuing

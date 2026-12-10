@@ -164,19 +164,19 @@ FSx File Gateway（讓地端以低延遲存取 FSx for Windows）已經不開放
 一個自行管理在 EC2 上的交易資料庫，需要每秒 200,000 次 IOPS、穩定的次毫秒延遲。應該用哪種 EBS 磁碟區？
 
 - A. gp3
-- B. io2 Block Express
-- C. st1
+- B. st1
+- C. io2 Block Express
 - D. gp2，加大到 16 TiB
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 io2 Block Express 最高 256,000 IOPS，為需要穩定低延遲的關鍵資料庫設計。
 
 - A：gp3 的上限低於 200,000 IOPS
-- C：st1 是 HDD，IOPS 極低
+- B：st1 是 HDD，IOPS 極低
 - D：gp2 最多 16,000 IOPS
 
 </details>
@@ -185,19 +185,19 @@ io2 Block Express 最高 256,000 IOPS，為需要穩定低延遲的關鍵資料�
 
 一台 EC2 使用 200 GiB 的 gp2 磁碟區。平常效能正常，但每天晚上的批次工作跑了一陣子之後，IOPS 掉到約 600，批次變得很慢。最省錢的修正是？
 
-- A. 把 gp2 加大到 2 TiB
-- B. 改成 gp3，配置批次需要的 IOPS
+- A. 改成 gp3，配置批次需要的 IOPS
+- B. 把 gp2 加大到 2 TiB
 - C. 改成 io2
 - D. 改成 st1
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 200 GiB 的 gp2 基準是 600 IOPS，平常靠 I/O credit 突發到 3,000；批次跑久了 credit 用完，就掉回基準。gp3 不論大小都有 3,000 IOPS 的基準，不夠還能另外買，而且通常比 gp2 便宜。
 
-- A：可以提高基準，但多買了用不到的容量
+- B：可以提高基準，但多買了用不到的容量
 - C：io2 比 gp3 貴，這個需求用不到
 - D：HDD 不適合隨機 I/O
 
@@ -207,20 +207,20 @@ io2 Block Express 最高 256,000 IOPS，為需要穩定低延遲的關鍵資料�
 
 一個影像處理工作在 EC2 上暫存大量中間檔，需要最高的讀寫效能。工作中斷時可以從頭重跑，中間檔遺失沒關係。成本要低。應該把中間檔放在哪裡？
 
-- A. Instance store
+- A. S3
 - B. io2 磁碟區
 - C. EFS
-- D. S3
+- D. Instance store
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Instance store 實體連在主機上，延遲最低、效能最高，費用包含在執行個體裡；資料會遺失，但這個情境可以接受。
 
+- A、C：經過網路，延遲比本機磁碟高
 - B：效能好，但要額外付費
-- C、D：經過網路，延遲比本機磁碟高
 
 </details>
 
@@ -251,20 +251,20 @@ EFS 是 NFS 檔案系統，可以同時被多個 AZ 的執行個體掛載，容�
 公司要把地端的 Windows 檔案伺服器搬到 AWS。使用者用 AD 帳號登入，權限設定在 NTFS 上；搬完之後要能承受一個 AZ 故障。應該用什麼？
 
 - A. EFS
-- B. 一台 EC2 Windows Server 加上 EBS
+- B. FSx for Windows File Server，Multi-AZ，加入公司的 AD
 - C. S3 File Gateway
-- D. FSx for Windows File Server，Multi-AZ，加入公司的 AD
+- D. 一台 EC2 Windows Server 加上 EBS
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：B**
 
 FSx for Windows File Server 提供 SMB 與 AD 整合，Multi-AZ 部署在 AZ 故障時自動切換。
 
 - A：EFS 不支援 Windows
-- B：要自己管理 Windows 與高可用，單一執行個體也撐不過 AZ 故障
 - C：資料存在 S3，地端的閘道仍是單點，而且不是要搬到 AWS
+- D：要自己管理 Windows 與高可用，單一執行個體也撐不過 AZ 故障
 
 </details>
 
@@ -272,21 +272,21 @@ FSx for Windows File Server 提供 SMB 與 AD 整合，Multi-AZ 部署在 AZ 故
 
 一個基因分析工作每週要處理 S3 上數百 TB 的資料，運算叢集需要極高的平行讀取效能。處理完的結果寫回 S3，叢集與檔案系統用完就刪掉。應該用什麼？
 
-- A. FSx for Lustre，scratch 部署，連結到 S3 bucket
+- A. 在每個節點掛 EBS，先把資料複製進去
 - B. EFS
 - C. FSx for NetApp ONTAP
-- D. 在每個節點掛 EBS，先把資料複製進去
+- D. FSx for Lustre，scratch 部署，連結到 S3 bucket
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 FSx for Lustre 為 HPC 設計，可以把 S3 的物件當成檔案讀，再把結果寫回 S3；scratch 部署適合短期的處理，成本較低。
 
+- A：要自己搬資料，數百 TB 的複製很慢
 - B：EFS 的平行效能不如 Lustre，也沒有 S3 的連結
 - C：ONTAP 是企業 NAS，不是為 HPC 設計
-- D：要自己搬資料，數百 TB 的複製很慢
 
 </details>
 
@@ -317,19 +317,19 @@ S3 File Gateway 提供 NFS／SMB 共用，每個檔案存成 S3 的物件；Tape
 一台 EC2 在 AZ A，掛著一個存有資料的 EBS 磁碟區。公司要在 AZ B 開一台新的執行個體，使用同樣的資料。應該怎麼做？
 
 - A. 卸載磁碟區，再掛到 AZ B 的執行個體
-- B. 開啟 Multi-Attach，讓 AZ B 的執行個體也掛上
-- C. 建立磁碟區的快照，在 AZ B 從快照建立新的磁碟區，再掛上去
+- B. 建立磁碟區的快照，在 AZ B 從快照建立新的磁碟區，再掛上去
+- C. 開啟 Multi-Attach，讓 AZ B 的執行個體也掛上
 - D. 用 Elastic Volumes 修改磁碟區的 AZ
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：B**
 
 EBS 磁碟區只能掛在同一個 AZ 的執行個體；快照存在 Region 層級，可以在任何 AZ 建立新的磁碟區。
 
 - A：不能跨 AZ 掛載
-- B：Multi-Attach 只限同一個 AZ
+- C：Multi-Attach 只限同一個 AZ
 - D：Elastic Volumes 改的是大小、類型與效能，不能改 AZ
 
 </details>

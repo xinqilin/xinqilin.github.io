@@ -447,6 +447,7 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Component
@@ -463,6 +464,11 @@ public class JwtUtil {
     @Value("${jwt.refresh-expiration}")
     private long refreshExpiration;
     
+    // 私有 claim：區分 Access Token 與 Refresh Token
+    private static final String TOKEN_USE_CLAIM = "token_use";
+    private static final String TOKEN_USE_ACCESS = "access";
+    private static final String TOKEN_USE_REFRESH = "refresh";
+    
     /**
      * 從 Token 中提取使用者名稱
      */
@@ -475,6 +481,13 @@ public class JwtUtil {
      */
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
+    }
+    
+    /**
+     * 從 Token 中提取 jti（Token 的唯一識別碼）
+     */
+    public String extractJti(String token) {
+        return extractClaim(token, Claims::getId);
     }
     
     /**
@@ -527,25 +540,27 @@ public class JwtUtil {
     public String generateAccessToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("roles", userDetails.getAuthorities());
-        return createToken(claims, userDetails.getUsername(), jwtExpiration);
+        return createToken(claims, userDetails.getUsername(), jwtExpiration, TOKEN_USE_ACCESS);
     }
     
     /**
      * 生成刷新 Token
      */
     public String generateRefreshToken(UserDetails userDetails) {
-        return createToken(new HashMap<>(), userDetails.getUsername(), refreshExpiration);
+        return createToken(new HashMap<>(), userDetails.getUsername(), refreshExpiration, TOKEN_USE_REFRESH);
     }
     
     /**
      * 創建 Token
      */
-    private String createToken(Map<String, Object> claims, String subject, long expiration) {
+    private String createToken(Map<String, Object> claims, String subject, long expiration, String tokenUse) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expiration);
         
         return Jwts.builder()
                 .claims(claims)
+                .claim(TOKEN_USE_CLAIM, tokenUse)
+                .id(UUID.randomUUID().toString())
                 .subject(subject)
                 .issuedAt(now)
                 .expiration(expiryDate)
@@ -583,6 +598,28 @@ public class JwtUtil {
     }
     
     /**
+     * 是否為 Access Token（只有 Access Token 可以呼叫 API）
+     */
+    public boolean isAccessToken(String token) {
+        return hasTokenUse(token, TOKEN_USE_ACCESS);
+    }
+    
+    /**
+     * 是否為 Refresh Token（只有 Refresh Token 可以換新的 Access Token）
+     */
+    public boolean isRefreshToken(String token) {
+        return hasTokenUse(token, TOKEN_USE_REFRESH);
+    }
+    
+    private boolean hasTokenUse(String token, String expected) {
+        try {
+            return expected.equals(extractClaim(token, claims -> claims.get(TOKEN_USE_CLAIM, String.class)));
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+    
+    /**
      * 獲取簽名金鑰
      */
     private SecretKey getSignInKey() {
@@ -613,12 +650,15 @@ public class JwtUtil {
 }
 ```
 
+Access Token 與 Refresh Token 用同一把金鑰簽發，光看簽章和過期時間分不出誰是誰。沒有區分的話，15 分鐘的 Access Token 可以拿去 `/api/auth/refresh` 換出新的 token，Refresh Token 也能當 Bearer token 直接呼叫 API。所以 `createToken` 多寫一個 `token_use` claim（`access` 或 `refresh`）：過濾器只接受 `access`，`refreshToken()` 只接受 `refresh`。claim 名稱不用 `typ`，因為 RFC 7519 §5.1 的 `typ` 是 JOSE header 參數；`token_use` 是 §4.3 所說、由簽發與驗證雙方約定的私有 claim 名稱。每個 token 另外帶一個隨機的 `jti`，黑名單用它當 key。
+
 ### 4. JWT 請求過濾器
 
 ```java
 package com.example.jwt.filter;
 
 import com.example.jwt.service.CustomUserDetailsService;
+import com.example.jwt.service.TokenBlacklistService;
 import com.example.jwt.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -651,6 +691,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private CustomUserDetailsService userDetailsService;
     
+    @Autowired
+    private TokenBlacklistService tokenBlacklistService;
+    
     @Override
     protected void doFilterInternal(HttpServletRequest request, 
                                     HttpServletResponse response, 
@@ -659,7 +702,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String jwt = getJwtFromRequest(request);
             
-            if (StringUtils.hasText(jwt) && jwtUtil.validateToken(jwt)) {
+            // 簽章與過期、token_use 是 access、jti 不在黑名單（登出後的 token 在這裡被擋下）
+            if (StringUtils.hasText(jwt) && jwtUtil.validateToken(jwt) && jwtUtil.isAccessToken(jwt)
+                    && !tokenBlacklistService.isTokenBlacklisted(jwtUtil.extractJti(jwt))) {
                 String username = jwtUtil.extractUsername(jwt);
                 
                 // 檢查 SecurityContext 中是否已有認證資訊
@@ -947,7 +992,8 @@ public class AuthenticationService {
         String token = refreshToken.startsWith("Bearer ") ? 
             refreshToken.substring(7) : refreshToken;
         
-        if (!jwtUtil.validateToken(token)) {
+        // 簽章、過期時間與 token_use 都要對：Access Token 不能拿來換新 token
+        if (!jwtUtil.validateToken(token) || !jwtUtil.isRefreshToken(token)) {
             throw new RuntimeException("無效的刷新 Token");
         }
         
@@ -960,13 +1006,13 @@ public class AuthenticationService {
     }
     
     /**
-     * 登出並將 Token 加入黑名單
+     * 登出並將 Token 的 jti 加入黑名單
      */
     public void logout(String token) {
         String jwtToken = token.startsWith("Bearer ") ? 
             token.substring(7) : token;
         
-        tokenBlacklistService.blacklistToken(jwtToken, jwtUtil.extractExpiration(jwtToken));
+        tokenBlacklistService.blacklistToken(jwtUtil.extractJti(jwtToken), jwtUtil.extractExpiration(jwtToken));
     }
     
     /**
@@ -977,7 +1023,7 @@ public class AuthenticationService {
             token.substring(7) : token;
         
         return jwtUtil.validateToken(jwtToken) && 
-               !tokenBlacklistService.isTokenBlacklisted(jwtToken);
+               !tokenBlacklistService.isTokenBlacklisted(jwtUtil.extractJti(jwtToken));
     }
 }
 ```
@@ -1052,22 +1098,22 @@ public class TokenBlacklistService {
     private static final String BLACKLIST_PREFIX = "jwt:blacklist:";
     
     /**
-     * 將 Token 加入黑名單
+     * 將 Token 的 jti 加入黑名單（key 用 jti，不存整串 Token）
      */
-    public void blacklistToken(String token, Date expiresAt) {
+    public void blacklistToken(String jti, Date expiresAt) {
         // 過期時間等於 Token 的剩餘有效時間；已過期的 token 不必記錄
         Duration remaining = Duration.between(Instant.now(), expiresAt.toInstant());
         if (remaining.isNegative() || remaining.isZero()) {
             return;
         }
-        redisTemplate.opsForValue().set(BLACKLIST_PREFIX + token, "blacklisted", remaining);
+        redisTemplate.opsForValue().set(BLACKLIST_PREFIX + jti, "blacklisted", remaining);
     }
     
     /**
-     * 檢查 Token 是否在黑名單中
+     * 檢查 jti 是否在黑名單中
      */
-    public boolean isTokenBlacklisted(String token) {
-        String key = BLACKLIST_PREFIX + token;
+    public boolean isTokenBlacklisted(String jti) {
+        String key = BLACKLIST_PREFIX + jti;
         return Boolean.TRUE.equals(redisTemplate.hasKey(key));
     }
 }
@@ -1463,7 +1509,7 @@ Jwts.parser()
 **不要**使用允許空白演算法的 parser 設定。
 
 ### JWT Blacklist（JTI 黑名單）
-stateless JWT 的弱點：無法在 token 過期前使它失效（如登出、帳號停權）。解法：在 Redis 儲存被撤銷的 JTI（JWT ID）：
+stateless JWT 的弱點：無法在 token 過期前使它失效（如登出、帳號停權）。解法：在 Redis 儲存被撤銷的 JTI（JWT ID）。前面的 `TokenBlacklistService` 就是這個做法，key 是 jti，不是整串 token：
 
 ```java
 // 簽發時加入 JTI

@@ -1,6 +1,6 @@
 ---
 title: "Sharding: Splitting Data by Range or Hash, Hot Spots, Rebalancing, Request Routing, and Secondary Indexes"
-description: "DDIA series Part 2-2: starting from a Double 11 night when sharding by merchant overloaded one shard, compares range and hash sharding, then covers a fixed number of shards, hot spots, rebalancing, request routing, local versus global secondary indexes, and multitenancy."
+description: "DDIA series Part 2-2: starting from a November 11 shopping-festival night when sharding by merchant overloaded one shard, compares range and hash sharding, then covers a fixed number of shards, hot spots, rebalancing, request routing, local versus global secondary indexes, and multitenancy."
 sourceHash: "6bc973285b98"
 ---
 

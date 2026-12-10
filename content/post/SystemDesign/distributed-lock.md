@@ -325,6 +325,8 @@ public class SettlementService {
                 .query(Settlement.class)
                 .list();
     }
+
+    record Settlement(long speakerId, LocalDate settleDate, BigDecimal amount) {}
 }
 ```
 

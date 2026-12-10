@@ -13,7 +13,7 @@ The talk platform has run into a few problems lately:
 - The moment sign-ups open for a popular talk, someone uses a script to send over a thousand sign-up requests a second. The seats are gone within 2 seconds, before real users have even loaded the page
 - A partner's system has a bug that keeps calling the query API in a loop, 5,000 requests a second, and it slows everyone down
 - The login API receives tens of thousands of attempts a minute, with usernames and passwords taken from data leaked by other sites (credential stuffing)
-- The SMS verification code API is called in huge volume, sending codes to premium-rate numbers abroad, and burns tens of thousands of NT dollars in SMS fees in one night
+- The SMS verification code API is called in huge volume, sending codes to premium-rate numbers abroad, and burns tens of thousands of NT dollars (New Taiwan dollars, about 30 to the US dollar) in SMS fees in one night
 
 ```diagram
 title: One caller drags everyone down

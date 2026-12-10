@@ -211,19 +211,19 @@ RDS 還可以直接替你管理主帳號密碼：RDS 產生密碼存進 Secrets 
 一個應用程式每秒寫入大量小物件到 S3，bucket 使用 SSE-KMS 與 customer managed key。尖峰時寫入開始失敗，CloudWatch 顯示 KMS 請求被節流。哪個做法最能從根本解決，同時降低成本？
 
 - A. 改用 SSE-C
-- B. 在 bucket 開啟 S3 Bucket Key
-- C. 每個物件改用不同的 customer managed key
+- B. 每個物件改用不同的 customer managed key
+- C. 在 bucket 開啟 S3 Bucket Key
 - D. 提高應用程式的重試次數
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Bucket Key 讓 S3 用一把短期的 bucket 層級金鑰在本地產生資料金鑰，對 KMS 的請求最多可少 99%，同時降低 KMS 的請求費用。
 
 - A：SSE-C 要應用程式自己保管與傳送金鑰，改變了安全模型，也不是題目要的
-- C：配額以帳號與 Region 計算，所有 key 共用，多幾把 key 沒有幫助
+- B：配額以帳號與 Region 計算，所有 key 共用，多幾把 key 沒有幫助
 - D：重試只會讓請求更多，節流更嚴重
 
 </details>
@@ -233,20 +233,20 @@ Bucket Key 讓 S3 用一把短期的 bucket 層級金鑰在本地產生資料金
 一個未加密的 RDS for PostgreSQL 執行個體，現在因為稽核要求必須加密靜態資料。應該怎麼做？
 
 - A. 修改執行個體，開啟加密選項，在下次維護時段生效
-- B. 建立快照，把快照複製成加密的快照，再從加密的快照還原成新的執行個體
+- B. 在作業系統層使用磁碟加密
 - C. 建立一個加密的唯讀副本，再把它提升為主執行個體
-- D. 在作業系統層使用磁碟加密
+- D. 建立快照，把快照複製成加密的快照，再從加密的快照還原成新的執行個體
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 RDS 只能在建立時開啟加密。既有的執行個體要透過快照：複製時指定加密與 KMS key，再還原成新的執行個體，最後切換應用程式的連線。
 
 - A：沒有這個選項
+- B：RDS 是託管服務，你碰不到它的作業系統
 - C：未加密的執行個體不能建立加密的唯讀副本
-- D：RDS 是託管服務，你碰不到它的作業系統
 
 </details>
 
@@ -254,20 +254,20 @@ RDS 只能在建立時開啟加密。既有的執行個體要透過快照：複�
 
 公司要把一個 AMI 分享給合作夥伴的 AWS 帳號，AMI 的 EBS 快照用帳號預設的 `aws/ebs` 加密。對方啟動執行個體時失敗。應該怎麼修正？
 
-- A. 把 `aws/ebs` 的 key policy 加上對方帳號
+- A. 用 customer managed key 重新加密快照（複製 AMI 時指定），在 key policy 允許對方帳號使用，再分享 AMI
 - B. 把快照改成不加密再分享
-- C. 用 customer managed key 重新加密快照（複製 AMI 時指定），在 key policy 允許對方帳號使用，再分享 AMI
+- C. 把 `aws/ebs` 的 key policy 加上對方帳號
 - D. 叫對方在自己的帳號建立同名的 `aws/ebs` 金鑰
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：A**
 
 用 AWS managed key 加密的快照不能分享，因為它的 key policy 改不了。要用 customer managed key 重新加密，並在 key policy 允許對方帳號使用這把 key。
 
-- A：AWS managed key 的 key policy 不能修改
 - B：加密的快照不能直接變成不加密，而且違反安全要求
+- C：AWS managed key 的 key policy 不能修改
 - D：每個帳號的 `aws/ebs` 都是不同的 key，名稱相同沒有意義
 
 </details>
@@ -276,21 +276,21 @@ RDS 只能在建立時開啟加密。既有的執行個體要透過快照：複�
 
 應用程式連線到 Amazon Aurora MySQL。公司要求資料庫密碼每 30 天自動更換，應用程式不能把密碼寫在程式或設定檔裡，維運負擔要最小。應該選哪個做法？
 
-- A. 存在 Parameter Store 的 SecureString，每 30 天由工程師手動更新
+- A. 存在 Secrets Manager，開啟託管輪替，應用程式在連線時從 Secrets Manager 取得密碼
 - B. 用 IAM user 的存取金鑰連線資料庫
 - C. 存在 S3 的加密物件，寫一個 Lambda 每 30 天更新
-- D. 存在 Secrets Manager，開啟託管輪替，應用程式在連線時從 Secrets Manager 取得密碼
+- D. 存在 Parameter Store 的 SecureString，每 30 天由工程師手動更新
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 Secrets Manager 對 Aurora 有託管輪替，不用自己寫輪替函式；應用程式每次從 Secrets Manager 讀取，密碼換了也不用改程式。
 
-- A：Parameter Store 沒有自動輪替，手動更新不符合維運最少
 - B：存取金鑰不是資料庫密碼；Aurora 支援 IAM 資料庫驗證，但要用 role 產生的暫時 token，不是長期金鑰
 - C：要自己寫輪替與同步資料庫密碼的邏輯，維運負擔大
+- D：Parameter Store 沒有自動輪替，手動更新不符合維運最少
 
 </details>
 
@@ -298,19 +298,19 @@ Secrets Manager 對 Aurora 有託管輪替，不用自己寫輪替函式；應�
 
 一家金融機構的法規要求：加密金鑰必須存放在單租戶、只有公司能管理的硬體安全模組裡。同時，公司希望 S3 與 EBS 能繼續使用原生的伺服器端加密。最適合的做法是？
 
-- A. 使用 KMS 的 customer managed key，金鑰材料存放在公司自己的 CloudHSM 叢集（CloudHSM key store）
-- B. 使用 KMS 的 AWS managed key
+- A. 使用 KMS 的 AWS managed key
+- B. 使用 KMS 的 customer managed key，金鑰材料存放在公司自己的 CloudHSM 叢集（CloudHSM key store）
 - C. 直接在應用程式呼叫 CloudHSM 加密每個物件，再上傳到 S3
 - D. 使用 SSE-S3
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 CloudHSM key store 讓 KMS key 的金鑰材料放在你自己管理的單租戶 CloudHSM 叢集，同時保有 KMS 和 S3、EBS 的原生整合。
 
-- B、D：金鑰在多租戶的 KMS 或由 S3 管理，不符合單租戶的要求
+- A、D：金鑰在多租戶的 KMS 或由 S3 管理，不符合單租戶的要求
 - C：可以符合法規，但失去原生整合，每個應用程式都要自己處理加密，不符合「繼續使用原生加密」
 
 </details>
@@ -319,21 +319,21 @@ CloudHSM key store 讓 KMS key 的金鑰材料放在你自己管理的單租戶 
 
 網站的來源是東京 Region 的 ALB，前面放 CloudFront，要用自訂網域 `www.example.com` 提供 HTTPS。團隊在東京 Region 的 ACM 申請了憑證，卻在 CloudFront 的設定中找不到它。應該怎麼做？
 
-- A. 在美東（維吉尼亞北部）的 ACM 申請同一個網域的憑證，給 CloudFront 使用
+- A. 把 ALB 搬到美東 Region
 - B. 把東京的 ACM 憑證匯出，再匯入 CloudFront
 - C. 改用 IAM 的伺服器憑證儲存區上傳自簽憑證
-- D. 把 ALB 搬到美東 Region
+- D. 在美東（維吉尼亞北部）的 ACM 申請同一個網域的憑證，給 CloudFront 使用
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 CloudFront 只能使用美東（`us-east-1`）的 ACM 憑證。ALB 的憑證仍然放在東京的 ACM，兩邊各一張。
 
+- A：憑證的位置與來源的位置無關，不需要搬
 - B：一般的 ACM 公開憑證不能匯出
 - C：自簽憑證不被瀏覽器信任
-- D：憑證的位置與來源的位置無關，不需要搬
 
 </details>
 
@@ -342,20 +342,20 @@ CloudFront 只能使用美東（`us-east-1`）的 ACM 憑證。ALB 的憑證仍�
 公司在東京與新加坡各有一套系統。應用程式在東京用 KMS 對資料做用戶端加密後，把密文複製到新加坡，新加坡的系統要能直接解密，而且不希望每次解密都跨 Region 呼叫東京的 KMS。應該用什麼？
 
 - A. 兩個 Region 各建立一把 customer managed key
-- B. 改用 SSE-S3
+- B. Multi-Region key
 - C. 把東京的 KMS key 匯出到新加坡
-- D. Multi-Region key
+- D. 改用 SSE-S3
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：B**
 
 Multi-Region key 在不同 Region 有相同的 key ID 與金鑰材料，在一個 Region 加密的資料可以在另一個 Region 用對應的 key 解密。
 
 - A：兩把獨立的 key 金鑰材料不同，新加坡解不開東京加密的資料
-- B：SSE-S3 是 S3 端的加密，不適用於應用程式自己做的用戶端加密
 - C：KMS key 的金鑰材料不能匯出
+- D：SSE-S3 是 S3 端的加密，不適用於應用程式自己做的用戶端加密
 
 </details>
 

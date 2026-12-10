@@ -177,20 +177,20 @@ note W: 告警看使用者的感受 [ok]
 一個團隊要在 EC2 的記憶體使用率超過 90% 時收到通知，但在 CloudWatch 找不到記憶體的指標。應該怎麼做？
 
 - A. 開啟 EC2 的詳細監控
-- B. 在執行個體上安裝 CloudWatch agent，收集記憶體指標，再建立告警
+- B. 用 AWS Config 規則監控記憶體
 - C. 開啟 CloudTrail 資料事件
-- D. 用 AWS Config 規則監控記憶體
+- D. 在執行個體上安裝 CloudWatch agent，收集記憶體指標，再建立告警
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 記憶體是作業系統層的指標，要由 CloudWatch agent 收集。
 
 - A：詳細監控只是讓預設的指標變成每分鐘一次，仍然沒有記憶體
+- B：Config 記錄資源的設定，不是效能指標
 - C：CloudTrail 記錄 API 呼叫
-- D：Config 記錄資源的設定，不是效能指標
 
 </details>
 
@@ -198,19 +198,19 @@ note W: 告警看使用者的感受 [ok]
 
 昨晚一台正式環境的 EC2 被終止，團隊要找出是誰、從哪個 IP、在什麼時間做的。應該查哪裡？
 
-- A. CloudWatch 指標
-- B. CloudTrail 的事件紀錄
+- A. CloudTrail 的事件紀錄
+- B. CloudWatch 指標
 - C. VPC Flow Logs
 - D. AWS Config 的合規報告
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 CloudTrail 記錄每一次 API 呼叫，包括呼叫者、來源 IP 與時間，`TerminateInstances` 是管理事件，預設就有 90 天的紀錄。
 
-- A：只看得到指標停止，看不到是誰
+- B：只看得到指標停止，看不到是誰
 - C：記錄網路流量，不記錄 API 呼叫
 - D：可以看到資源被刪除的設定變化，但呼叫者要看 CloudTrail
 
@@ -220,21 +220,21 @@ CloudTrail 記錄每一次 API 呼叫，包括呼叫者、來源 IP 與時間，
 
 公司規定所有安全群組都不能對 0.0.0.0/0 開放 22 port。資安團隊要持續檢查所有帳號，發現違規時自動移除那條規則，並保留合規的歷史紀錄。應該怎麼做？
 
-- A. 用 AWS Config 規則檢查安全群組，設定以 Systems Manager Automation 自動修復
+- A. 用 CloudTrail Insights 偵測
 - B. 用 CloudWatch 告警監控安全群組
 - C. 每週用 Lambda 掃描所有安全群組
-- D. 用 CloudTrail Insights 偵測
+- D. 用 AWS Config 規則檢查安全群組，設定以 Systems Manager Automation 自動修復
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Config 持續評估資源的設定並保留合規的歷史，修復動作用 Automation 文件自動執行。
 
+- A：Insights 找的是 API 呼叫量的異常，不是設定是否合規
 - B：CloudWatch 告警看的是指標，不是資源的設定
 - C：最多晚一週才發現，也要自己維護程式與紀錄
-- D：Insights 找的是 API 呼叫量的異常，不是設定是否合規
 
 </details>
 
@@ -243,20 +243,20 @@ Config 持續評估資源的設定並保留合規的歷史，修復動作用 Aut
 公司要求私有子網路裡的 EC2 不能開任何 inbound port、不能有 bastion、不能發 SSH 金鑰，但維運人員仍要能登入除錯，並保留每一次連線的操作紀錄。應該怎麼做？
 
 - A. 在公有子網路建立 bastion，只允許公司 IP
-- B. 開啟 22 port，但只允許 VPN 的網段
+- B. 使用 Systems Manager Session Manager，連線紀錄送到 S3 或 CloudWatch Logs
 - C. 用 EC2 Instance Connect 推送臨時的 SSH 金鑰
-- D. 使用 Systems Manager Session Manager，連線紀錄送到 S3 或 CloudWatch Logs
+- D. 開啟 22 port，但只允許 VPN 的網段
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：B**
 
 Session Manager 經由 SSM Agent 建立連線，不必開 inbound port、不必 bastion 與 SSH 金鑰，連線紀錄可以保存。
 
 - A：違反不能有 bastion 的要求
-- B：違反不開 inbound port 的要求
 - C：仍然是 SSH，要開 22 port
+- D：違反不開 inbound port 的要求
 
 </details>
 
@@ -265,19 +265,19 @@ Session Manager 經由 SSM Agent 建立連線，不必開 inbound port、不必 
 一家公司用 AWS Organizations 管理 80 個帳號，每個帳號、每個使用中的 Region 都要部署同一套 IAM role 與 CloudWatch 告警，新建立的帳號也要自動套用。應該怎麼做？
 
 - A. 在每個帳號手動建立 CloudFormation 堆疊
-- B. 用 SCP 建立 IAM role
-- C. 使用 CloudFormation StackSets，搭配 Organizations 啟用自動部署
+- B. 使用 CloudFormation StackSets，搭配 Organizations 啟用自動部署
+- C. 用 SCP 建立 IAM role
 - D. 用 AWS Config conformance pack 建立告警
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：B**
 
 StackSets 一次操作就能部署到多個帳號與 Region，搭配 Organizations 可以自動部署到新加入的帳號。
 
 - A：80 個帳號手動操作，新帳號也容易漏
-- B：SCP 只限制權限，不能建立資源
+- C：SCP 只限制權限，不能建立資源
 - D：conformance pack 部署的是 Config 規則與修復，不是 IAM role 與告警
 
 </details>
@@ -286,20 +286,20 @@ StackSets 一次操作就能部署到多個帳號與 Region，搭配 Organizatio
 
 一個 CloudFormation 堆疊包含 RDS 資料庫。團隊擔心有人誤刪堆疊時連資料庫一起刪掉。應該怎麼做？
 
-- A. 在 RDS 資源上設定 `DeletionPolicy: Snapshot` 或 `Retain`
+- A. 開啟 CloudTrail
 - B. 開啟 drift detection
-- C. 開啟 CloudTrail
+- C. 在 RDS 資源上設定 `DeletionPolicy: Snapshot` 或 `Retain`
 - D. 使用 change set
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：C**
 
 `Snapshot` 在刪除前建立快照，`Retain` 保留資源不刪除。
 
+- A：只記錄誰刪了，不會阻止
 - B：drift detection 只回報設定的差異
-- C：只記錄誰刪了，不會阻止
 - D：change set 用在更新堆疊，刪除整個堆疊時不會經過它
 
 </details>
@@ -333,19 +333,19 @@ Metric filter 把日誌轉成指標，再設告警；subscription filter 把符�
 
 - A. 對日誌 bucket 開啟 Transfer Acceleration
 - B. 把日誌送到 CloudWatch Logs
-- C. 開啟 CloudTrail Insights
-- D. 開啟 CloudTrail 的 log file integrity validation
+- C. 開啟 CloudTrail 的 log file integrity validation
+- D. 開啟 CloudTrail Insights
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：C**
 
 Integrity validation 產生帶數位簽章的 digest 檔，可以驗證日誌檔是否被修改或刪除。再搭配把日誌存到另一個帳號的 bucket、開啟 Object Lock（4-1），連管理員都改不了。
 
 - A：Transfer Acceleration 只加速上傳
 - B：多一份副本，但不能證明原本的檔案沒被改
-- C：Insights 找的是 API 呼叫的異常
+- D：Insights 找的是 API 呼叫的異常
 
 </details>
 

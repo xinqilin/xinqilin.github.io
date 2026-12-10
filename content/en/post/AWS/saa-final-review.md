@@ -1,7 +1,7 @@
 ---
 title: "Final Review: 20 Mixed SAA-C03 Practice Questions, a Keyword Table, and the Most Confused Services"
 description: "AWS SAA series Part 8-1: the series review. It simulates SAA-C03 with 20 mixed-scenario questions and collects a keyword table for the four exam domains, the services most often confused, the common traps, and the logistics platform's final architecture."
-sourceHash: "f58c8e6b40a4"
+sourceHash: "6d97cb282fa8"
 ---
 
 > **AWS SAA series** Part 8-1 (final review) | Previous: [Cost Optimization](/en/post/aws/cost-optimization/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -176,19 +176,19 @@ A program on EC2 in the analytics account needs to read objects from a bucket in
 
 - A. Create an IAM user in the prod account and store its access key in Parameter Store in the analytics account
 - B. Make the bucket publicly readable and restrict the source IP
-- C. Create a role in the prod account that trusts the instance role in the analytics account; the program uses STS AssumeRole to get temporary credentials
-- D. Copy the objects to the analytics account every night using an access key
+- C. Copy the objects to the analytics account every night using an access key
+- D. Create a role in the prod account that trusts the instance role in the analytics account; the program uses STS AssumeRole to get temporary credentials
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: D**
 
 Cross-account access uses a role and temporary credentials, with no long-term keys to hand out.
 
 - A: still a long-term key, just stored somewhere else
 - B: a public bucket violates least privilege, and the IP can change
-- D: still uses an access key, and the data now has a second copy to manage
+- C: still uses an access key, and the data now has a second copy to manage
 
 </details>
 
@@ -219,21 +219,21 @@ A queue absorbs the spike, and a message does not disappear until it is processe
 
 A company's bucket is in Tokyo. Partners in Europe and South America upload several GB of files every day, and uploads are slow. How can you improve this while the partners still upload directly to this bucket?
 
-- A. Create a bucket in each of Europe and South America and replicate back to Tokyo with Cross-Region Replication
+- A. Enable S3 Transfer Acceleration and use multipart upload
 - B. Change the bucket to S3 One Zone-IA
 - C. Set up a larger EC2 instance in Tokyo to receive the uploads
-- D. Enable S3 Transfer Acceleration and use multipart upload
+- D. Create a bucket in each of Europe and South America and replicate back to Tokyo with Cross-Region Replication
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 Transfer Acceleration sends uploads to the nearest CloudFront edge location first and then over the AWS backbone network to the bucket; multipart upload sends large files in parallel.
 
-- A: the partners would upload to a different bucket, and replication adds cost and delay
 - B: the storage class does not affect upload speed
 - C: the bottleneck is the long-distance network, not the receiving end
+- D: the partners would upload to a different bucket, and replication adds cost and delay
 
 </details>
 
@@ -242,19 +242,19 @@ Transfer Acceleration sends uploads to the nearest CloudFront edge location firs
 Application logs are stored in S3. For the first 30 days they are queried often; for the following year they occasionally need to be available immediately; after a year they are kept only for audit and a 12-hour retrieval is acceptable; after 7 years they are deleted. What is the most cost-effective approach?
 
 - A. Keep everything in S3 Standard and delete manually after 7 years
-- B. A lifecycle rule: move to Standard-IA after 30 days, to Glacier Deep Archive after 365 days, and delete after 7 years
-- C. Move to One Zone-IA after 30 days, to Glacier Flexible Retrieval after 365 days, and keep forever
+- B. Move to One Zone-IA after 30 days, to Glacier Flexible Retrieval after 365 days, and keep forever
+- C. A lifecycle rule: move to Standard-IA after 30 days, to Glacier Deep Archive after 365 days, and delete after 7 years
 - D. Upload directly to Glacier Deep Archive
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 The access pattern is known, so a lifecycle rule moves objects to cheaper classes over time; a Deep Archive standard retrieval completes within 12 hours.
 
 - A: leaving data in Standard after a year is too expensive, and manual deletion is easy to forget
-- C: violates deletion after 7 years; Flexible Retrieval costs more than Deep Archive
+- B: violates deletion after 7 years; Flexible Retrieval costs more than Deep Archive
 - D: the first 30 days need frequent queries, and each one would wait for a retrieval
 
 </details>
@@ -263,21 +263,21 @@ The access pattern is known, so a lifecycle rule moves objects to cheaper classe
 
 A company uses Organizations to manage 40 accounts. No one in any member account, including the account's administrators, may disable CloudTrail, and resources may be created only in two designated Regions. What should you do?
 
-- A. Apply an SCP at the organization root or an OU that denies the actions that disable CloudTrail and restricts Regions
+- A. Use Config rules to check the state of CloudTrail and the Region of resources
 - B. Deny these actions in the IAM policies of every account
 - C. Apply a permissions boundary to all users and roles in every account
-- D. Use Config rules to check the state of CloudTrail and the Region of resources
+- D. Apply an SCP at the organization root or an OU that denies the actions that disable CloudTrail and restricts Regions
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 An SCP sets the permission ceiling for all users and roles in member accounts, and the account's administrators cannot change it. When restricting Regions, in practice you need to exclude global services such as IAM.
 
+- A: Config only detects; by then it has already happened
 - B: an account's administrators can edit the IAM policies in their own account
 - C: a boundary applies only to the principals it is attached to, and administrators can remove it
-- D: Config only detects; by then it has already happened
 
 </details>
 
@@ -287,19 +287,19 @@ An RDS for PostgreSQL database is deployed in a single AZ. The company requires 
 
 - A. Create a read replica in another AZ and promote it manually on failure
 - B. Take a snapshot every 5 minutes
-- C. Convert to a Multi-AZ deployment
-- D. Switch to a larger instance
+- C. Switch to a larger instance
+- D. Convert to a Multi-AZ deployment
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: D**
 
 Multi-AZ keeps a synchronous standby in another AZ and fails over automatically, with the endpoint name unchanged.
 
 - A: replication is asynchronous, so the last transactions can be lost; promotion is manual, and the endpoint is different
 - B: up to 5 minutes of data can be lost, and restoring takes time
-- D: does not protect against an AZ failure
+- C: does not protect against an AZ failure
 
 </details>
 
@@ -307,19 +307,19 @@ Multi-AZ keeps a synchronous standby in another AZ and fails over automatically,
 
 A product catalog is stored in DynamoDB. Reads far outnumber writes, and popular products are read repeatedly. The company wants read latency in microseconds with the fewest code changes. What should you do?
 
-- A. Put ElastiCache in front and write the caching logic yourself
-- B. Add DAX, and have the application use the DAX client
+- A. Add DAX, and have the application use the DAX client
+- B. Put ElastiCache in front and write the caching logic yourself
 - C. Increase read capacity
 - D. Create a GSI
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 DAX is a cache built for DynamoDB and is compatible with the DynamoDB API; swapping the client brings read latency down to microseconds.
 
-- A: workable, but you must handle cache reads, writes, and invalidation yourself, which means more changes
+- B: workable, but you must handle cache reads, writes, and invalidation yourself, which means more changes
 - C: more capacity only fixes throttling; latency stays in milliseconds
 - D: an index is for different query patterns, not caching
 
@@ -375,21 +375,21 @@ Steady usage trades a commitment for a discount, and Compute Savings Plans cover
 
 A website runs in an Auto Scaling group behind an ALB, and users' login state is kept in the memory of each EC2 instance. Every time the group scales in, some users are logged out. What is the most reliable fix?
 
-- A. Turn on sticky sessions on the ALB
+- A. Move sessions to ElastiCache (or DynamoDB) so that every EC2 instance is stateless
 - B. Turn off scale-in
 - C. Switch to larger instances
-- D. Move sessions to ElastiCache (or DynamoDB) so that every EC2 instance is stateless
+- D. Turn on sticky sessions on the ALB
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 When sessions live in a shared place, any instance can serve any user, and adding or removing instances has no effect.
 
-- A: sticky sessions send the same user back to the same instance, but when that instance is terminated the session is still lost
 - B: wastes money, and sessions are lost anyway when an instance fails
 - C: does not fix state being tied to a single machine
+- D: sticky sessions send the same user back to the same instance, but when that instance is terminated the session is still lost
 
 </details>
 
@@ -398,19 +398,19 @@ When sessions live in a shared place, any instance can serve any user, and addin
 Data in S3 must be encrypted with a key the company controls. The company must be able to see a record of every use of the key and, when necessary, disable the key so the data can no longer be decrypted, with the least operational effort. What should you do?
 
 - A. SSE-S3
-- B. SSE-C
-- C. SSE-KMS with a customer managed key
+- B. SSE-KMS with a customer managed key
+- C. SSE-C
 - D. Client-side encryption with the key in the application's configuration file
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: B**
 
 A customer managed key is controlled by the company through its key policy, every use is logged in CloudTrail, and the key can be disabled or scheduled for deletion.
 
 - A: S3 manages the key, so there is no record of each use and you cannot disable it yourself
-- B: you must supply the key with every request, which is a heavy operational burden
+- C: you must supply the key with every request, which is a heavy operational burden
 - D: a key in a configuration file is not secure, and you must manage it yourself
 
 </details>
@@ -419,20 +419,20 @@ A customer managed key is controlled by the company through its key policy, ever
 
 A genome sequencing job needs hundreds of EC2 instances to read hundreds of TB of data in S3 at the same time. It needs a shared file system with sub-millisecond latency, and the results must be written back to S3. What should you use?
 
-- A. FSx for Lustre linked to the S3 bucket
+- A. FSx for Windows File Server
 - B. Amazon EFS
-- C. FSx for Windows File Server
+- C. FSx for Lustre linked to the S3 bucket
 - D. Each EC2 instance downloads the data to its own EBS volume
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: C**
 
 FSx for Lustre is built for HPC. When linked to S3 it presents the objects as files, provides sub-millisecond latency and very high throughput, and the results can be written back to S3.
 
+- A: for Windows and SMB
 - B: EFS is a general-purpose shared file system, not designed for this throughput, and it does not link to S3
-- C: for Windows and SMB
 - D: hundreds of instances each downloading a copy is slow and wasteful
 
 </details>
@@ -465,19 +465,19 @@ Firehose writes gzip-compressed JSON to S3 with no partitioning. The analytics t
 
 - A. Move old data to Glacier Deep Archive
 - B. Switch to a provisioned Redshift cluster
-- C. Switch to S3 Standard-IA
-- D. Convert to Parquet and partition by date
+- C. Convert to Parquet and partition by date
+- D. Switch to S3 Standard-IA
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: C**
 
 Athena charges by the amount of data scanned. A columnar format reads only the columns needed, and partitioning by date lets a query read only the last 7 days.
 
 - A: Athena cannot query objects in Deep Archive directly
 - B: one more cluster to operate, with a higher fixed cost
-- C: lowers the storage cost, but reads incur a retrieval fee, and the amount scanned stays the same
+- D: lowers the storage cost, but reads incur a retrieval fee, and the amount scanned stays the same
 
 </details>
 
@@ -487,19 +487,19 @@ The password a Lambda function uses to connect to Aurora is in an environment va
 
 - A. Put the password in a Parameter Store SecureString parameter
 - B. Encrypt the environment variable with KMS
-- C. Put the password in Secrets Manager, turn on automatic rotation, and have Lambda read it at run time
-- D. Encrypt the password and write it in the code
+- C. Encrypt the password and write it in the code
+- D. Put the password in Secrets Manager, turn on automatic rotation, and have Lambda read it at run time
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: D**
 
 Secrets Manager has built-in automatic rotation and integrates with RDS and Aurora; if the program reads the secret on each run, it gets the new password.
 
 - A: Parameter Store has no built-in rotation
 - B: you still have to change the password by hand and redeploy
-- D: changing the password means changing the code
+- C: changing the password means changing the code
 
 </details>
 
@@ -529,21 +529,21 @@ Aurora Replicas share the same storage; reports run on a reader and no longer co
 
 A delivery event must go to three handlers at once: update the order, notify the recipient, and notify the e-commerce merchant. Each handler runs at a different speed, each must retry on its own when it fails, and messages that cannot be processed must be kept for inspection. What should you do?
 
-- A. Send the event to one SQS queue that all three handlers read from
+- A. Publish the event to an SNS topic with three SQS queues subscribed, each queue with its own DLQ
 - B. Send the event to one SQS FIFO queue
 - C. The sender calls the three handlers synchronously in order
-- D. Publish the event to an SNS topic with three SQS queues subscribed, each queue with its own DLQ
+- D. Send the event to one SQS queue that all three handlers read from
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 SNS copies each event to the three queues; each consumer works at its own speed and retries on its own, and messages that cannot be processed go to their own DLQ.
 
-- A: a message is received by only one of the handlers
 - B: FIFO also gives each message to one consumer, and it limits throughput
 - C: one slow or failing handler drags down the whole sender
+- D: a message is received by only one of the handlers
 
 </details>
 
@@ -551,19 +551,19 @@ SNS copies each event to the three queues; each consumer works at its own speed 
 
 A public parcel tracking API sits behind an ALB. Recently there have been SQL injection attempts, and a single IP has sent a large number of requests in a short time. What should you do?
 
-- A. Attach WAF to the ALB, using the SQL injection managed rule group and a rate-based rule
-- B. Add a rule to the security group that denies that IP
+- A. Add a rule to the security group that denies that IP
+- B. Attach WAF to the ALB, using the SQL injection managed rule group and a rate-based rule
 - C. Rely on Shield Standard
 - D. Turn on GuardDuty
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 WAF inspects request content and blocks SQL injection; a rate-based rule limits the number of requests from a single IP.
 
-- B: a security group can only allow, not deny
+- A: a security group can only allow, not deny
 - C: Shield Standard protects against network-layer and transport-layer DDoS and does not look at request content
 - D: GuardDuty detects threats; it does not block requests
 
@@ -596,19 +596,19 @@ Kinesis Data Streams retains data for a period (24 hours by default), several co
 A Lambda function in a private subnet writes heavily to DynamoDB and also has to reach Aurora inside the VPC. NAT Gateway processing fees have become the largest networking cost. What is the most cost-effective approach?
 
 - A. Create an interface endpoint for DynamoDB
-- B. Create a gateway endpoint for DynamoDB and add it to the private subnets' route table
-- C. Add one more NAT Gateway in each AZ
+- B. Add one more NAT Gateway in each AZ
+- C. Create a gateway endpoint for DynamoDB and add it to the private subnets' route table
 - D. Switch to a NAT instance
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 A gateway endpoint has no charge, and DynamoDB traffic no longer goes through NAT.
 
 - A: also avoids NAT, but it is charged by the hour and by traffic, so it costs more than a gateway endpoint
-- C: the NAT cost only goes up
+- B: the NAT cost only goes up
 - D: you operate it yourself, and the traffic still goes through it
 
 </details>

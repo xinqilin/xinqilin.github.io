@@ -275,18 +275,18 @@ App 要讓使用者直接把照片上傳到 S3：user pool 負責登入，identi
 
 - A. 建立一個 IAM user，把存取金鑰寫在應用程式的設定檔
 - B. 把存取金鑰放進 EC2 的 user data，開機時寫入環境變數
-- C. 建立 IAM role，透過 instance profile 掛到執行個體，policy 只允許存取那個 bucket
-- D. 把 bucket 設成公開讀寫，應用程式不需要憑證
+- C. 把 bucket 設成公開讀寫，應用程式不需要憑證
+- D. 建立 IAM role，透過 instance profile 掛到執行個體，policy 只允許存取那個 bucket
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 Role 給的是會自動更新的暫時憑證，程式裡沒有任何金鑰；policy 只限那個 bucket，符合最小權限。
 
 - A、B：長期金鑰放在設定檔或 user data，任何能讀到檔案或 metadata 的人都拿得到，而且金鑰不會過期
-- D：任何人都能讀寫，完全不符合安全要求
+- C：任何人都能讀寫，完全不符合安全要求
 
 </details>
 
@@ -317,19 +317,19 @@ Role 給的是會自動更新的暫時憑證，程式裡沒有任何金鑰；pol
 某個 OU 只掛了一個 SCP，內容是允許 `s3:*` 與 `cloudwatch:*`（預設的 `FullAWSAccess` 已移除）。OU 裡某個成員帳號的管理員掛著 `AdministratorAccess`。這位管理員能做什麼？
 
 - A. 所有動作，因為 `AdministratorAccess` 允許全部
-- B. 只能做 S3 與 CloudWatch 的動作
-- C. 什麼都不能做，因為 SCP 和 IAM policy 衝突時一律拒絕
+- B. 什麼都不能做，因為 SCP 和 IAM policy 衝突時一律拒絕
+- C. 只能做 S3 與 CloudWatch 的動作
 - D. 只能做 S3 與 CloudWatch 的動作，而且不需要 IAM policy 也能做
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 實際權限是 SCP 與 IAM policy 的交集：SCP 只允許 S3 與 CloudWatch，`AdministratorAccess` 允許全部，交集是 S3 與 CloudWatch。
 
 - A：SCP 設的是上限，IAM 給再多也超不過它
-- C：兩者沒有衝突，取交集
+- B：兩者沒有衝突，取交集
 - D：SCP 不給權限，沒有 IAM policy 就什麼都不能做
 
 </details>
@@ -340,19 +340,19 @@ Role 給的是會自動更新的暫時憑證，程式裡沒有任何金鑰；pol
 
 - A. SCP
 - B. 給開發者 `IAMFullAccess`，事後用 CloudTrail 稽核
-- C. IAM Access Analyzer
-- D. Permissions boundary，並要求新建的 role 必須掛上它
+- C. Permissions boundary，並要求新建的 role 必須掛上它
+- D. IAM Access Analyzer
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：C**
 
 Permissions boundary 設定 role 的權限上限。要求開發者建立的 role 一定要掛指定的 boundary，新 role 的權限就不會超過 boundary，開發者無法藉此升權。
 
 - A：SCP 作用在整個帳號，無法區分「開發者建的 role」與其他 role
 - B：事後稽核擋不住升權，`IAMFullAccess` 也遠超過需要
-- C：Access Analyzer 能找出問題，但不能事先防止
+- D：Access Analyzer 能找出問題，但不能事先防止
 
 </details>
 
@@ -407,19 +407,19 @@ Identity Center 是員工存取多個帳號的標準做法：接一次 Okta，SC
 
 - A. Lambda 扮演帳號 B 的 role 讀檔，再用同一組憑證寫到帳號 A 的 bucket
 - B. 在帳號 B 建立 IAM user，把金鑰放進 Lambda 的環境變數
-- C. 帳號 B 的 bucket policy 允許帳號 A 的 Lambda 執行 role 讀取；Lambda 的執行 role 同時允許讀 B 的 bucket、寫 A 的 bucket
-- D. 把帳號 B 的 bucket 設成公開讀取
+- C. 把帳號 B 的 bucket 設成公開讀取
+- D. 帳號 B 的 bucket policy 允許帳號 A 的 Lambda 執行 role 讀取；Lambda 的執行 role 同時允許讀 B 的 bucket、寫 A 的 bucket
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 用 resource-based policy 跨帳號，Lambda 保留自己帳號的權限，一組憑證就能讀 B、寫 A。跨帳號時兩邊都要允許：B 的 bucket policy 與 A 的執行 role 缺一不可。
 
 - A：扮演 B 的 role 之後只剩 role 的權限，除非 A 的 bucket 也允許那個 role，否則寫不進去
 - B：長期金鑰，而且放在環境變數
-- D：公開讀取不符合安全要求
+- C：公開讀取不符合安全要求
 
 </details>
 
@@ -428,20 +428,20 @@ Identity Center 是員工存取多個帳號的標準做法：接一次 Okta，SC
 資安稽核要求列出所有被分享給組織外部的 S3 bucket、KMS 金鑰與 IAM role。應該用哪個工具？
 
 - A. IAM credential report
-- B. 主控台的 Access Advisor
+- B. IAM Access Analyzer
 - C. CloudTrail
-- D. IAM Access Analyzer
+- D. 主控台的 Access Advisor
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：B**
 
 Access Analyzer 的外部存取分析器會分析 resource-based policy，找出分享給組織或帳號外部的資源。
 
 - A：credential report 只列出 IAM user 的憑證狀態
-- B：Access Advisor 看的是權限最後使用時間，用來收回沒用到的權限
 - C：CloudTrail 記錄 API 呼叫，不分析誰「可以」存取
+- D：Access Advisor 看的是權限最後使用時間，用來收回沒用到的權限
 
 </details>
 

@@ -188,19 +188,19 @@ Valkey／Redis OSS 的 node-based 叢集：
 
 一個工單系統的 DynamoDB 表用 `status` 當分區鍵，值只有 `OPEN`、`IN_PROGRESS`、`CLOSED` 三種。表的總容量使用率只有 30%，但寫入經常被節流。應該怎麼做？
 
-- A. 把容量模式改成 on-demand
-- B. 改用高基數的屬性（例如工單編號）當分區鍵，用 GSI 依狀態查詢
+- A. 改用高基數的屬性（例如工單編號）當分區鍵，用 GSI 依狀態查詢
+- B. 把容量模式改成 on-demand
 - C. 加上 DAX
 - D. 提高表的配置容量
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 分區鍵只有三個值，寫入集中在少數分區，碰到單一分區的上限。換成高基數的分區鍵才能分散。
 
-- A：分區的上限還在
+- B：分區的上限還在
 - C：DAX 快取讀取，對寫入沒有幫助
 - D：總容量本來就夠，問題在分配不均
 
@@ -210,19 +210,19 @@ Valkey／Redis OSS 的 node-based 叢集：
 
 一家新創公司要上線一個手機遊戲的後端，玩家數量可能一夜之間暴增，也可能沒人玩。資料是簡單的 key-value，團隊不想管容量。應該怎麼做？
 
-- A. DynamoDB，provisioned 模式，配置預估的高峰容量
-- B. DynamoDB，on-demand 模式
+- A. DynamoDB，on-demand 模式
+- B. DynamoDB，provisioned 模式，配置預估的高峰容量
 - C. RDS for MySQL，加上讀取複本
 - D. ElastiCache Memcached 當主要資料庫
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 On-demand 依請求計費，自動應付流量變化，不必規劃容量。
 
-- A：沒人玩時也在付高峰的費用
+- B：沒人玩時也在付高峰的費用
 - C：要管理執行個體，擴展寫入也很困難
 - D：Memcached 沒有持久化與複製，不能當主要資料庫
 
@@ -234,19 +234,19 @@ On-demand 依請求計費，自動應付流量變化，不必規劃容量。
 
 - A. 加一個 LSI，排序鍵為 `customerId`
 - B. 每次用 Scan 加 filter expression 找出該客戶的訂單
-- C. 加一個 GSI，分區鍵為 `customerId`
-- D. 重建一張以 `customerId` 為分區鍵的表
+- C. 重建一張以 `customerId` 為分區鍵的表
+- D. 加一個 GSI，分區鍵為 `customerId`
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 GSI 可以有不同的分區鍵，隨時可以加，建立期間表仍可使用。
 
 - A：LSI 只能在建表時定義，而且分區鍵和表相同
 - B：每次都讀整張表，慢又耗容量
-- D：可行但要搬資料、改程式，比 GSI 麻煩
+- C：可行但要搬資料、改程式，比 GSI 麻煩
 
 </details>
 
@@ -254,19 +254,19 @@ GSI 可以有不同的分區鍵，隨時可以加，建立期間表仍可使用�
 
 一個電商網站的商品資料放在 DynamoDB，讀取量很大，回應時間要從毫秒降到微秒。開發團隊希望改動最少，可以接受最終一致的讀取。應該怎麼做？
 
-- A. 加上 DynamoDB Accelerator（DAX），應用程式改用 DAX client
-- B. 加上 ElastiCache，在應用程式裡實作 lazy loading
+- A. 加上 ElastiCache，在應用程式裡實作 lazy loading
+- B. 加上 DynamoDB Accelerator（DAX），應用程式改用 DAX client
 - C. 改成 provisioned 模式並提高讀取容量
 - D. 改用強一致讀取
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 DAX 是 DynamoDB 專用的快取，把最終一致讀取的延遲降到微秒，應用程式只要換 client。
 
-- B：可行，但要自己寫快取邏輯與失效處理，改動較多
+- A：可行，但要自己寫快取邏輯與失效處理，改動較多
 - C：增加容量不會讓單次讀取更快
 - D：強一致讀取不會更快，經過 DAX 時也不會被快取
 
@@ -276,21 +276,21 @@ DAX 是 DynamoDB 專用的快取，把最終一致讀取的延遲降到微秒，
 
 一個新聞網站使用 RDS for PostgreSQL，首頁每秒有數千次相同的查詢，資料每幾分鐘才更新一次。公司要降低資料庫負擔，也能接受首頁晚幾十秒更新。應該怎麼做？
 
-- A. 加上 ElastiCache，用 lazy loading 並設定 60 秒的 TTL
+- A. 在資料庫前面放 RDS Proxy
 - B. 加上 DAX
 - C. 把資料庫改成 Multi-AZ
-- D. 在資料庫前面放 RDS Proxy
+- D. 加上 ElastiCache，用 lazy loading 並設定 60 秒的 TTL
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 重複的查詢從快取回應；TTL 讓資料最多晚 60 秒，符合要求。
 
+- A：RDS Proxy 管理連線，不會減少查詢次數
 - B：DAX 只支援 DynamoDB
 - C：Multi-AZ 的備用節點不能讀，不會減輕負擔
-- D：RDS Proxy 管理連線，不會減少查詢次數
 
 </details>
 
@@ -300,19 +300,19 @@ DAX 是 DynamoDB 專用的快取，把最終一致讀取的延遲降到微秒，
 
 - A. ElastiCache Memcached，多個節點
 - B. DAX
-- C. 每台 Web 伺服器在本機記憶體保存 session
-- D. ElastiCache for Valkey，開啟複本與 Multi-AZ 自動切換
+- C. ElastiCache for Valkey，開啟複本與 Multi-AZ 自動切換
+- D. 每台 Web 伺服器在本機記憶體保存 session
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：C**
 
 Valkey（或 Redis OSS）支援複製，主節點故障時自動把複本升為主節點。
 
 - A：Memcached 沒有複製，節點故障就遺失該節點上的資料
 - B：DAX 是 DynamoDB 的讀取快取，不是 session 存放處
-- C：伺服器之間不能共用，伺服器被終止 session 就沒了
+- D：伺服器之間不能共用，伺服器被終止 session 就沒了
 
 </details>
 
@@ -322,19 +322,19 @@ Valkey（或 Redis OSS）支援複製，主節點故障時自動把複本升為�
 
 - A. ElastiCache Global Datastore
 - B. Aurora Global Database
-- C. 每個 Region 一張 DynamoDB 表，用 Lambda 互相同步
-- D. DynamoDB global tables
+- C. DynamoDB global tables
+- D. 每個 Region 一張 DynamoDB 表，用 Lambda 互相同步
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：C**
 
 Global tables 讓每個 Region 都能讀寫，AWS 負責複寫與衝突處理。
 
 - A：次要叢集唯讀，而且是快取，不是主要資料庫
 - B：只有主要 Region 能寫，其他 Region 的寫入要轉送回去
-- C：要自己處理同步、衝突與失敗，維運負擔大
+- D：要自己處理同步、衝突與失敗，維運負擔大
 
 </details>
 

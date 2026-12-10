@@ -176,20 +176,20 @@ note N: 一分鐘就緒 [ok]
 一家公司的服務 24 小時穩定運作，預計至少再跑 3 年。目前在 EC2 的 M 家族，明年可能改用 Graviton 的執行個體，部分服務也計畫搬到 Fargate。哪個購買方式最省錢，又保有彈性？
 
 - A. 3 年期的 Standard Reserved Instances
-- B. 3 年期的 Compute Savings Plans
+- B. Spot
 - C. 3 年期的 EC2 Instance Savings Plans
-- D. Spot
+- D. 3 年期的 Compute Savings Plans
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Compute Savings Plans 不限執行個體家族、大小、Region，也涵蓋 Fargate 與 Lambda，換家族或搬到 Fargate 都繼續享有折扣。
 
 - A：Standard RI 綁定執行個體屬性，換家族就失去折扣
+- B：Spot 會被中斷，不適合 24 小時的服務
 - C：EC2 Instance Savings Plans 綁定家族，也不涵蓋 Fargate
-- D：Spot 會被中斷，不適合 24 小時的服務
 
 </details>
 
@@ -198,19 +198,19 @@ Compute Savings Plans 不限執行個體家族、大小、Region，也涵蓋 Far
 一個影像處理工作每天要處理數十萬張圖片，可以分批、可以重跑，完成時間沒有嚴格要求。要讓成本最低，應該怎麼做？
 
 - A. On-Demand 執行個體
-- B. Spot，使用多種執行個體類型與多個 AZ，配置策略選 price-capacity-optimized
-- C. Dedicated Hosts
+- B. Dedicated Hosts
+- C. Spot，使用多種執行個體類型與多個 AZ，配置策略選 price-capacity-optimized
 - D. 1 年期的 Reserved Instances
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 可中斷、可重跑的工作適合 Spot；分散在多種類型與 AZ，搭配 price-capacity-optimized，降低被中斷的機率。
 
 - A：沒有折扣
-- C：最貴的選項之一，用於授權或合規
+- B：最貴的選項之一，用於授權或合規
 - D：每天只跑一段時間的工作，長期承諾會浪費
 
 </details>
@@ -219,20 +219,20 @@ Compute Savings Plans 不限執行個體家族、大小、Region，也涵蓋 Far
 
 公司要把一套商業資料庫搬到 EC2。它的授權依實體 socket 與核心數計算，公司想沿用既有的授權。應該用哪種方式？
 
-- A. Dedicated Instances
+- A. Dedicated Hosts
 - B. On-Demand 的共用租用執行個體
-- C. Dedicated Hosts
+- C. Dedicated Instances
 - D. Spot
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：A**
 
 Dedicated Hosts 讓你看得到實體主機的 socket 與核心數，並控制執行個體放在哪台主機，支援這類 BYOL 授權。
 
-- A：Dedicated Instances 的硬體專屬於你，但看不到 socket 與核心，也不能控制放置
 - B、D：共用的硬體，無法滿足依實體核心計算的授權
+- C：Dedicated Instances 的硬體專屬於你，但看不到 socket 與核心，也不能控制放置
 
 </details>
 
@@ -242,19 +242,19 @@ Dedicated Hosts 讓你看得到實體主機的 socket 與核心數，並控制�
 
 - A. 把執行個體放在 spread placement group
 - B. 使用 partition placement group
-- C. 把執行個體分散到三個 AZ
-- D. 把執行個體放在同一個 AZ 的 cluster placement group，使用支援高網路頻寬的執行個體類型
+- C. 把執行個體放在同一個 AZ 的 cluster placement group，使用支援高網路頻寬的執行個體類型
+- D. 把執行個體分散到三個 AZ
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：C**
 
 Cluster placement group 把執行個體放在同一個 AZ 裡靠近的位置，提供最低的延遲與最高的頻寬。
 
 - A：spread 把每台放在不同硬體，延遲反而高，而且每個 AZ 最多 7 台
 - B：partition 是為了隔離硬體故障，不是為了延遲
-- C：跨 AZ 的延遲比同一個 AZ 高
+- D：跨 AZ 的延遲比同一個 AZ 高
 
 </details>
 
@@ -262,21 +262,21 @@ Cluster placement group 把執行個體放在同一個 AZ 裡靠近的位置，�
 
 一個 Auto Scaling group 使用 ELB 健康檢查。應用程式啟動要 7 分鐘。擴展時，新的執行個體在幾分鐘後就被終止並替換，容量始終增加不了。最可能的修正是？
 
-- A. 把健康檢查的寬限期設成比 7 分鐘長
+- A. 把最大容量調高
 - B. 把健康檢查改成只用 EC2 狀態檢查
 - C. 把擴展政策從 target tracking 改成 simple scaling
-- D. 把最大容量調高
+- D. 把健康檢查的寬限期設成比 7 分鐘長
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 寬限期內，健康檢查失敗不會讓執行個體被替換；寬限期要長於應用程式的啟動時間。
 
+- A：容量上限不是問題，問題是新的執行個體活不下來
 - B：可以讓執行個體不被終止，但之後應用程式真的掛掉時也不會被替換
 - C：擴展政策與執行個體被判定不健康無關
-- D：容量上限不是問題，問題是新的執行個體活不下來
 
 </details>
 
@@ -284,19 +284,19 @@ Cluster placement group 把執行個體放在同一個 AZ 裡靠近的位置，�
 
 一個內部系統每個工作日早上 8 點 50 分到 9 點 10 分有固定的登入高峰，target tracking 反應不夠快，使用者抱怨前幾分鐘很慢。用最少的設定解決，應該怎麼做？
 
-- A. 在 8 點 30 分用排程擴展調高期望容量
-- B. 改用 step scaling
+- A. 改用 step scaling
+- B. 在 8 點 30 分用排程擴展調高期望容量
 - C. 把冷卻時間縮短
 - D. 把最小容量永遠設成高峰時的數量
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 可預期的高峰用排程擴展，在高峰前把容量準備好；預測擴展也能處理這種規律，但排程最直接。
 
-- B：還是等指標超標才反應，一樣慢
+- A：還是等指標超標才反應，一樣慢
 - C：冷卻時間影響的是兩次 simple scaling 之間的等待，不能讓第一次擴展更早
 - D：可以解決，但其他時間都在浪費錢
 
@@ -306,20 +306,20 @@ Cluster placement group 把執行個體放在同一個 AZ 裡靠近的位置，�
 
 一個 Web 應用程式在 ALB 後面，依路徑把請求送到不同的服務。一個大客戶的防火牆只允許白名單上的固定 IP。在不改變路徑路由的前提下，應該怎麼做？
 
-- A. 給 ALB 配置 Elastic IP
+- A. 建立 NLB 並配置 Elastic IP，把 ALB 註冊成 NLB 的目標
 - B. 把 ALB 換成 Classic Load Balancer
-- C. 建立 NLB 並配置 Elastic IP，把 ALB 註冊成 NLB 的目標
+- C. 給 ALB 配置 Elastic IP
 - D. 建立 Gateway Load Balancer
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：A**
 
 NLB 每個 AZ 有固定 IP，可以指定 Elastic IP；把 ALB 註冊成 NLB 的目標，就同時有固定 IP 與 ALB 的路徑路由。Global Accelerator 也是一種做法。
 
-- A：ALB 不能配置 Elastic IP
 - B：CLB 是上一代，也沒有固定 IP
+- C：ALB 不能配置 Elastic IP
 - D：GWLB 用來串接防火牆設備，不是對外提供服務
 
 </details>

@@ -3,7 +3,7 @@ title: "Cache 深入：命中率的數學、寫入順序的競態、穿透擊穿
 date: 2026-11-22
 draft: false
 author: Bill.Lin
-description: "System Design 系列 Part 2-3：從命中率的數學出發，分析 cache-aside 寫入順序的競態、穿透擊穿雪崩成因與對策、熱 key 與多層快取，用 Spring Cache、Caffeine、Redis 實作提交後失效"
+description: "System Design 系列 Part 2-3：從命中率的數學出發，分析 cache-aside 寫入順序的競態、快取穿透、擊穿、雪崩的成因與對策、熱 key 與多層快取，用 Spring Cache、Caffeine、Redis 實作提交後失效"
 categories: ["SystemDesign"]
 tags: ["System Design", "Cache", "Redis", "Caffeine", "Spring Cache", "Cache Stampede", "Consistency"]
 ---
@@ -238,7 +238,7 @@ Redis 的 `maxmemory-policy` **預設是 `noeviction`**：記憶體滿了不淘�
 
 **穿透**：快取空結果是最簡單的解法，但 TTL 要短，否則商品上架後還會被當成不存在。如果攻擊者能產生無限多種 ID，空結果反而會塞滿快取，這時改用 Bloom filter 在最前面判斷「這個 ID 一定不存在」（見 [Bloom Filter 篇](/post/systemdesign/bloom-filter-hyperloglog/)）。最便宜的防線其實是參數驗證：ID 格式不對、超出範圍的請求直接拒絕。
 
-**擊穿**：熱門 key 過期的瞬間，所有請求都 miss，都去查資料庫，都去回填。對策是讓同一個 key 同時只有一個請求在重建，這個技巧叫 **single-flight**：
+**擊穿**（英文資料常叫 cache stampede、dogpile 或 thundering herd）：熱門 key 過期的瞬間，所有請求都 miss，都去查資料庫，都去回填。對策是讓同一個 key 同時只有一個請求在重建，這個技巧叫 **single-flight**：
 
 ```java
 public final class SingleFlight<K, V> {

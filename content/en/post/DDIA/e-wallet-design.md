@@ -18,7 +18,7 @@ The hardest part of a wallet is the cross-shard transfer:
 title: A sends NT$500 to B on another shard
 actors: APP Member App | API Payment API | SA A's shard | K Kafka | SB B's shard
 APP -> API: Transfer NT$500
-  The app generates a request ID the moment the member taps confirm, and every retry carries the same one (5-3).
+  (NT$ is New Taiwan dollars, about 30 to the US dollar.) The app generates a request ID the moment the member taps confirm, and every retry carries the same one (5-3).
 API -> SA: Debit and entries
   One local transaction on A's shard: a conditional balance update (deduct only if the balance is at least 500), the debit entry, the transfer record (status "debited"), and an outbox row (1-2, 3-1, 3-2).
 API --> APP: Processing

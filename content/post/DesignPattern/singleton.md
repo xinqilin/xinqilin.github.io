@@ -4,7 +4,7 @@ author: Bill.Lin
 date: 2018-08-06T23:05:44+08:00
 draft: false
 tags: ["Design Pattern", "Creational", "Singleton"]
-description: "GoF Singleton 模式四種實作比較：Enum、Holder、DCL、Eager，說明 Spring Bean Singleton 與 GoF 的本質差異"
+description: "GoF Singleton 模式三種主流實作比較：Enum、Holder、DCL，以及何時該選哪一種，並說明 Spring Bean Singleton 與 GoF 的本質差異"
 categories: ["DesignPattern"]
 aliases:
   - /post/architecture/singleton/
@@ -12,7 +12,7 @@ aliases:
 
 ## 1. 意圖
 
-確保一個類別在整個 JVM 中只存在一個實例，並提供全域存取點。
+確保一個類別在整個 JVM 中只存在一個實例，並提供全域存取點。精確地說，是每個 class loader 一個實例：同一個類別被不同的 class loader 載入會是不同的類別，各有各的實例（應用伺服器、OSGi 都會遇到）。
 
 ## 2. UML 類圖
 
@@ -62,9 +62,9 @@ public enum AppConfig {
 }
 ```
 
-Enum 的 JVM 保證讓它天生防止反射攻擊與序列化漏洞。
+Enum 的 JVM 保證讓它天生防止反射攻擊與序列化漏洞。它也不是 eager 的：enum 常數是 static 欄位，在 enum 類別第一次被使用時才初始化（JLS 12.4.1），所以不需要為了延遲建立而改用 Holder。
 
-**Bill Pugh Holder（需延遲初始化時）**
+**Bill Pugh Holder（需要繼承其他類別或非 enum 型別時）**
 
 ```java
 public final class RegistryService {
@@ -81,7 +81,7 @@ public final class RegistryService {
 }
 ```
 
-依賴類別載入機制（class loader 保證 `<clinit>` 的原子性），不需要 `synchronized`，也不需要 `volatile`。
+依賴類別載入機制（class loader 保證 `<clinit>` 的原子性），不需要 `synchronized`，也不需要 `volatile`。`Holder` 在 `getInstance()` 第一次被呼叫時才初始化，所以同樣是延遲建立；選它的理由不在延遲，而在 enum 不能繼承其他類別（隱含繼承 `Enum`），需要單例繼承某個父類別，或要以一般類別的 API 對外提供時，才用 Holder。
 
 **Double-Checked Locking（初始化帶副作用時）**
 
@@ -113,8 +113,8 @@ public final class HeavyResource {
 
 | 案例 | 說明 |
 |------|------|
-| `java.lang.Runtime` | `Runtime.getRuntime()` — Eager Singleton，JVM 啟動時建立 |
-| `java.util.logging.LogManager` | `LogManager.getLogManager()` — Holder pattern |
+| `java.lang.Runtime` | `Runtime.getRuntime()` — Eager Singleton，`Runtime` 類別初始化時建立 |
+| `java.util.logging.LogManager` | `LogManager.getLogManager()` — Eager Singleton，`private static final` 欄位在類別初始化時建立，沒有 Holder 類別 |
 | Spring `ApplicationContext` | Spring Bean 的 `scope=singleton` 是**容器層**單例，由 IoC 容器管理，與 GoF Singleton（class 層）不同：多個容器可以有多個實例 |
 
 > **GoF Singleton vs Spring Singleton 的本質差異**：GoF 在類別層強制唯一，無法繞過；Spring Singleton 是容器內唯一，可以透過 `new` 繞過，也可以在不同 `ApplicationContext` 中各建一份。

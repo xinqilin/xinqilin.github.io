@@ -226,19 +226,19 @@ Glacier Instant Retrieval 是很少存取、但要毫秒取回的封存類別，
 一個資料湖存放各部門上傳的檔案，有些檔案每天被讀，有些上傳後就沒人碰，而且沒人知道哪些是哪些。公司想自動降低成本，又不想讓需要的檔案取回變慢或付取回費。應該用什麼？
 
 - A. Standard-IA
-- B. Intelligent-Tiering
-- C. 生命週期規則：90 天後全部轉 Glacier Flexible Retrieval
+- B. 生命週期規則：90 天後全部轉 Glacier Flexible Retrieval
+- C. Intelligent-Tiering
 - D. One Zone-IA
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Intelligent-Tiering 依每個物件的存取紀錄自動在層之間搬移，沒有取回費，常用的物件留在 Frequent Access 層。
 
 - A：每天被讀的檔案會付很多取回費
-- C：90 天後要取回得等幾分鐘到幾小時
+- B：90 天後要取回得等幾分鐘到幾小時
 - D：單一 AZ，而且一樣有取回費
 
 </details>
@@ -249,19 +249,19 @@ Intelligent-Tiering 依每個物件的存取紀錄自動在層之間搬移，沒
 
 - A. 開啟版本控制與 MFA Delete
 - B. 開啟 Object Lock，使用 governance 模式
-- C. 開啟 Object Lock，使用 compliance 模式，保存期間 7 年
-- D. 在 bucket policy 拒絕所有的 `s3:DeleteObject`
+- C. 在 bucket policy 拒絕所有的 `s3:DeleteObject`
+- D. 開啟 Object Lock，使用 compliance 模式，保存期間 7 年
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 Compliance 模式在保存期間內，任何人都不能覆寫或刪除，包括 root。
 
 - A：root 可以用 MFA 刪除
 - B：有 `s3:BypassGovernanceRetention` 權限的人可以繞過
-- D：管理員可以改掉 bucket policy
+- C：管理員可以改掉 bucket policy
 
 </details>
 
@@ -269,19 +269,19 @@ Compliance 模式在保存期間內，任何人都不能覆寫或刪除，包括
 
 公司在東京的 bucket 設定了到大阪的跨 Region 複寫，兩邊都開了版本控制。新上傳的物件都出現在大阪，但設定之前就存在的幾千萬個物件沒有。應該怎麼做？
 
-- A. 用 S3 Batch Replication 複寫既有的物件
-- B. 重新建立複寫規則
+- A. 重新建立複寫規則
+- B. 用 S3 Batch Replication 複寫既有的物件
 - C. 開啟 Replication Time Control
 - D. 開啟刪除標記複寫
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 複寫只處理設定之後的新物件，既有的物件要用 Batch Replication。
 
-- B：重建規則一樣只處理新物件
+- A：重建規則一樣只處理新物件
 - C：RTC 是新物件複寫的時間保證
 - D：與既有物件無關
 
@@ -291,21 +291,21 @@ Compliance 模式在保存期間內，任何人都不能覆寫或刪除，包括
 
 一個手機 App 讓使用者上傳大頭照到 S3。App 不能內建任何 AWS 憑證，上傳的權限要有時間限制，照片也不要經過後端伺服器。應該怎麼做？
 
-- A. 把 bucket 設成公開寫入
+- A. 後端驗證使用者後，產生一個 PUT 的 presigned URL 給 App，App 直接上傳到 S3
 - B. App 把照片傳給後端，後端再上傳
 - C. 在 App 裡放一組只有 `s3:PutObject` 權限的 IAM user 金鑰
-- D. 後端驗證使用者後，產生一個 PUT 的 presigned URL 給 App，App 直接上傳到 S3
+- D. 把 bucket 設成公開寫入
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 Presigned URL 用後端的權限簽名，有期限，App 拿到後直接上傳到 S3。
 
-- A：任何人都能寫入
 - B：可行，但照片經過後端，違反要求
 - C：App 裡的金鑰會被拆出來，而且是長期憑證
+- D：任何人都能寫入
 
 </details>
 
@@ -336,21 +336,21 @@ Transfer Acceleration 讓上傳先進到最近的邊緣節點，再走 AWS 的�
 
 一個 bucket 存放公司的設計文件，常有人不小心覆寫或刪掉檔案。公司要能還原到之前的內容，同時控制儲存成本。應該怎麼做？
 
-- A. 開啟版本控制，並用生命週期規則在 90 天後刪除非目前版本
+- A. 開啟 S3 Transfer Acceleration
 - B. 每天用 Lambda 複製整個 bucket 到另一個 bucket
 - C. 開啟 Object Lock compliance 模式
-- D. 開啟 S3 Transfer Acceleration
+- D. 開啟版本控制，並用生命週期規則在 90 天後刪除非目前版本
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 版本控制讓覆寫與刪除都能還原；生命週期清掉 90 天前的舊版本，避免成本無限增加。
 
+- A：與誤刪無關
 - B：最多只能還原到一天前，而且每天複製整個 bucket 很貴
 - C：compliance 模式讓文件在保存期間內不能更新與刪除，不符合日常使用
-- D：與誤刪無關
 
 </details>
 
@@ -358,20 +358,20 @@ Transfer Acceleration 讓上傳先進到最近的邊緣節點，再走 AWS 的�
 
 一個分析工作每秒從 S3 讀取數萬個小物件，所有物件都放在 `logs/` 這一個前綴下。工作常收到 503 Slow Down。應該怎麼做？
 
-- A. 改用 Glacier Instant Retrieval
+- A. 把物件分散到多個前綴，例如依日期與服務名稱
 - B. 開啟 Transfer Acceleration
-- C. 把物件分散到多個前綴，例如依日期與服務名稱
+- C. 改用 Glacier Instant Retrieval
 - D. 開啟版本控制
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：A**
 
 S3 的請求速率以前綴計算，分散到多個前綴，總吞吐量就能倍數增加。
 
-- A：儲存類別與請求速率上限無關，還多了取回費
 - B：加速的是遠距離傳輸
+- C：儲存類別與請求速率上限無關，還多了取回費
 - D：與請求速率無關
 
 </details>

@@ -202,19 +202,19 @@ On-failure destination 可以送到 SQS、SNS、S3、Lambda、EventBridge，比�
 
 一個團隊把十幾個微服務容器化，沒有 Kubernetes 的經驗，希望不必管理任何伺服器或叢集的容量，維運負擔最小。應該用什麼？
 
-- A. EKS 搭配自管節點
-- B. ECS 搭配 Fargate
+- A. ECS 搭配 Fargate
+- B. EKS 搭配自管節點
 - C. ECS 搭配 EC2 的 Auto Scaling group
 - D. 在 EC2 上自己安裝 Docker
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 ECS 的概念比 Kubernetes 簡單，Fargate 讓你不必管理執行個體與容量。
 
-- A：要懂 Kubernetes，還要自己管節點
+- B：要懂 Kubernetes，還要自己管節點
 - C：要管理執行個體與擴展
 - D：所有東西都要自己管
 
@@ -225,19 +225,19 @@ ECS 的概念比 Kubernetes 簡單，Fargate 讓你不必管理執行個體與�
 一個在 Fargate 上的 ECS task 需要讀寫一個 S3 bucket。最安全的做法是？
 
 - A. 把 IAM user 的存取金鑰放在環境變數
-- B. 在 task definition 指定一個有 S3 權限的 task role
-- C. 在 task execution role 加上 S3 權限
+- B. 在 task execution role 加上 S3 權限
+- C. 在 task definition 指定一個有 S3 權限的 task role
 - D. 把 bucket 設成公開
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Task role 的權限提供給容器裡的應用程式，使用短期憑證，不必管理金鑰。
 
 - A：長期金鑰有外洩風險（1-1 的事故）
-- C：execution role 是給 ECS 與 Fargate 的代理程式用的，應用程式拿不到
+- B：execution role 是給 ECS 與 Fargate 的代理程式用的，應用程式拿不到
 - D：違反所有安全要求
 
 </details>
@@ -270,20 +270,20 @@ RDS Proxy 匯集與共用連線；reserved concurrency 限制函式的並行數�
 一個 API 由 API Gateway 與 Lambda 組成。每個工作日早上 9 點到 10 點流量暴增，產品要求這段時間的回應不能有冷啟動造成的延遲。應該怎麼做？
 
 - A. 設定 reserved concurrency
-- B. 把逾時時間調長
+- B. 設定 provisioned concurrency，並依排程在 9 點前調高
 - C. 把函式的記憶體調到最大
-- D. 設定 provisioned concurrency，並依排程在 9 點前調高
+- D. 把逾時時間調長
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：B**
 
 Provisioned concurrency 預先初始化執行環境，沒有冷啟動；用排程只在尖峰時段調高，控制成本。
 
 - A：reserved concurrency 只保證與限制並行數，不會預先初始化
-- B：與冷啟動無關
 - C：可能讓初始化快一點，但仍然有冷啟動
+- D：與冷啟動無關
 
 </details>
 
@@ -291,20 +291,20 @@ Provisioned concurrency 預先初始化執行環境，沒有冷啟動；用排�
 
 一個 Lambda 函式連到 VPC，以便存取私有子網路裡的 RDS。現在它還要呼叫外部的付款閘道 API，但連線一直逾時。應該怎麼做？
 
-- A. 把 Lambda 改放在公開子網路
+- A. Lambda 放在私有子網路，私有子網路的預設路由指向公開子網路裡的 NAT Gateway
 - B. 給 Lambda 配置 Elastic IP
-- C. Lambda 放在私有子網路，私有子網路的預設路由指向公開子網路裡的 NAT Gateway
+- C. 把 Lambda 改放在公開子網路
 - D. 為付款閘道建立 gateway endpoint
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：A**
 
 連到 VPC 的 Lambda 不會有公開 IP，要上網必須經過 NAT Gateway。
 
-- A：在公開子網路也沒有公開 IP，還是出不去
 - B：Lambda 不能配置 Elastic IP
+- C：在公開子網路也沒有公開 IP，還是出不去
 - D：gateway endpoint 只支援 S3 與 DynamoDB
 
 </details>
@@ -313,19 +313,19 @@ Provisioned concurrency 預先初始化執行環境，沒有冷啟動；用排�
 
 一家公司要把資料 API 開放給上百個付費客戶，每個客戶有自己的 API key 與每月的呼叫上限，熱門的查詢結果要快取以降低後端負載。應該用什麼？
 
-- A. API Gateway REST API，搭配用量方案與 API 快取
-- B. API Gateway HTTP API
+- A. API Gateway HTTP API
+- B. API Gateway REST API，搭配用量方案與 API 快取
 - C. ALB 搭配 Lambda
 - D. Lambda Function URL
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 REST API 支援 API key、用量方案（限流與配額）與快取。
 
-- B：HTTP API 沒有 API key、用量方案與快取
+- A：HTTP API 沒有 API key、用量方案與快取
 - C、D：都沒有依客戶的 API key 與用量管理
 
 </details>
@@ -358,19 +358,19 @@ Standard workflow 最長可以執行一年，exactly-once，每一步的狀態�
 
 - A. 把 Lambda 的逾時與記憶體調到最大
 - B. 改成 Step Functions Express，把轉檔拆成多個 Lambda
-- C. 由 S3 事件觸發 EventBridge 規則，啟動 ECS on Fargate 的 task 執行轉檔
-- D. 用 Lambda@Edge
+- C. 用 Lambda@Edge
+- D. 由 S3 事件觸發 EventBridge 規則，啟動 ECS on Fargate 的 task 執行轉檔
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 執行時間與記憶體都超過 Lambda 的上限；Fargate 沒有這些限制，也不必管理伺服器。
 
 - A：記憶體最多 10 GB，執行時間也遠不到 1 小時
 - B：Express 最長 5 分鐘，而且轉檔不一定能拆
-- D：Lambda@Edge 的限制更嚴格，用途也不同
+- C：Lambda@Edge 的限制更嚴格，用途也不同
 
 </details>
 

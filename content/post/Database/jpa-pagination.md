@@ -1669,21 +1669,7 @@ public class OptimizedRepository {
             .getResultList();
     }
     
-    /**
-     * 分離計數查詢和資料查詢
-     */
-    public Page<User> findUsersOptimized(Specification<User> spec, Pageable pageable) {
-        // 先查詢資料
-        List<User> content = entityManager.createQuery(buildQuery(spec, pageable))
-            .setFirstResult((int) pageable.getOffset())
-            .setMaxResults(pageable.getPageSize())
-            .getResultList();
-        
-        // 再查詢總數（可以快取）
-        Long total = getCountFromCache(spec);
-        
-        return new PageImpl<>(content, pageable, total);
-    }
+    // 資料與總數分開查：見「效能優化技巧」第 4 節的 OptimizedUserService
 }
 ```
 
@@ -1692,39 +1678,66 @@ public class OptimizedRepository {
 ```java
 // 問題：大結果集導致記憶體溢出
 // 解決方案：使用流式查詢和投影
+// UserProjection 是只有 id、username、email 三個欄位的 record
 
-@Service
-public class StreamingService {
+// 在前面的 UserRepository 加上兩個方法
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
     
-    /**
-     * 流式處理大資料集
-     */
-    @Transactional(readOnly = true)
-    public void processLargeDataset(Specification<User> spec) {
-        try (Stream<User> stream = userRepository.streamBySpec(spec)) {
-            stream.forEach(this::processUser);
-        }
-    }
+    // 前面已有的查詢方法省略
     
     /**
      * 只查詢必要欄位
      */
     @Query("SELECT new com.example.dto.UserProjection(u.id, u.username, u.email) FROM User u")
     Page<UserProjection> findUserProjections(Pageable pageable);
+    
+    /**
+     * 流式查詢：呼叫端必須在交易內消費並關閉 Stream
+     */
+    @QueryHints(@QueryHint(name = "org.hibernate.fetchSize", value = "500"))
+    @Query("SELECT new com.example.dto.UserProjection(u.id, u.username, u.email) FROM User u")
+    Stream<UserProjection> streamUserProjections();
+}
+
+@Service
+public class StreamingService {
+    
+    private final UserRepository userRepository;
+    
+    public StreamingService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+    
+    /**
+     * 流式處理大資料集
+     */
+    @Transactional(readOnly = true)
+    public void processLargeDataset() {
+        try (Stream<UserProjection> stream = userRepository.streamUserProjections()) {
+            stream.forEach(this::processUser);
+        }
+    }
+    
+    private void processUser(UserProjection user) {
+        // 逐筆處理
+    }
 }
 ```
+
+`@QueryHints` 來自 `org.springframework.data.jpa.repository`，`@QueryHint` 來自 `jakarta.persistence`。回傳 `Stream` 的 repository 方法一定要在交易內呼叫，否則 Spring Data 會丟出例外；但 `Stream` 本身不保證 JPA provider 或 JDBC driver 會逐批取回，要不要真的分批取，取決於 fetch size 提示與 driver 的支援。
 
 ### 3. 並行問題
 
 ```java
-// 問題：分頁過程中資料變化導致重複或遺漏
-// 解決方案：使用快照隔離或版本控制
+// 問題：翻頁途中有新資料寫入，後面的資料被推到下一頁，造成重複
+// 做法：第一頁記下查詢時間 snapshot，之後每一頁都只看 createdAt <= snapshot 的資料
+// 限制：這只擋住新增的資料；已存在的資料被更新或刪除，頁面仍會位移
 
 @Service
 public class ConsistentPaginationService {
     
     /**
-     * 使用時間戳確保一致性
+     * 用 createdAt 排除翻頁期間新增的資料（不是資料庫層級的快照）
      */
     public Page<User> findUsersConsistently(UserPageRequest request, LocalDateTime snapshot) {
         Specification<User> spec = UserSpecification.withFilters(

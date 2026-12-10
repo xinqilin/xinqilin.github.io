@@ -52,7 +52,7 @@ LB -> A2: request 2 [danger]
 note A1: synchronized: local only
 note A2: passes the check too [danger]
 step: Two servers, two prices
-  Each server has its own local cache. After a price change, the two caches update at different times, so the same product shows a different price on each server.
+  Each server has its own local cache. After a price change, the two caches update at different times, so the same product shows a different price on each server. (Prices here are in NT$, New Taiwan dollars, about 30 to the US dollar.)
 U -> LB: view product
 note A1: local cache: NT$990
 note A2: local cache: NT$1,290 [danger]

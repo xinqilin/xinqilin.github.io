@@ -240,7 +240,7 @@ The six scenarios this time all happen on the design above.
 
 Conditions (fictional):
 
-- New plan: NT$499 per month, the first 60 minutes each day are free, usable in all cities
+- New plan: NT$499 (New Taiwan dollars, about 30 to the US dollar) per month, the first 60 minutes each day are free, usable in all cities
 - "Each day" is counted in Taiwan time
 - A member has only one ride at a time, but may ride in different cities on the same day
 - The fare must be shown within 3 seconds of the return

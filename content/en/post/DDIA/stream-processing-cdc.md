@@ -264,7 +264,7 @@ Fix: the processor only writes "the SMS to send" into a Kafka topic (inside the 
 Conditions (fictional):
 
 - Transactions are written to a ledger database sharded by member, and each transaction also writes an outbox event (3-2)
-- Risk rules: a member pays in two places 100 km or more apart within 10 minutes; three small transactions of NT$10 or less, followed by one of NT$5,000 or more; a merchant's refunds in 1 hour reach 5 times the normal level
+- Risk rules: a member pays in two places 100 km or more apart within 10 minutes; three small transactions of NT$10 (New Taiwan dollars, about 30 to the US dollar) or less, followed by one of NT$5,000 or more; a merchant's refunds in 1 hour reach 5 times the normal level
 - When something looks suspicious, freeze the member's payments and notify risk analysts
 - Transactions carry the phone's time and GPS; the phone's clock may be inaccurate
 - The rules are adjusted every month, and new rules must be verifiable against the past 30 days of data

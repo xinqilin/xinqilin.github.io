@@ -241,19 +241,19 @@ AWS 負責「雲端本身」的安全：機房、硬體、網路、虛擬化層�
 
 一家台灣的金融科技公司要在 AWS 上推出新服務。主管機關要求客戶的個人資料必須存放在台灣境內，服務的使用者也都在台灣。下列哪個做法符合需求？
 
-- A. 部署在東京 Region，前面放 CloudFront，讓台灣的使用者從邊緣節點存取
-- B. 部署在台北 Region
+- A. 部署在台北 Region
+- B. 部署在東京 Region，前面放 CloudFront，讓台灣的使用者從邊緣節點存取
 - C. 部署在新加坡 Region，搭配 Global Accelerator 縮短延遲
 - D. 部署在東京與大阪兩個 Region，互為備援
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 法規是選 Region 時優先於其他因素的條件：資料必須在台灣，就只能選台灣的 Region。
 
-- A：CloudFront 只快取與轉送內容，資料本身仍存放在東京
+- B：CloudFront 只快取與轉送內容，資料本身仍存放在東京
 - C：Global Accelerator 改善的是網路路徑，資料仍在新加坡
 - D：兩個 Region 都在日本，備援做得再好也不符合落地要求
 
@@ -285,20 +285,20 @@ AWS 負責「雲端本身」的安全：機房、硬體、網路、虛擬化層�
 
 公司有兩個 AWS 帳號，帳號 A 的服務要頻繁呼叫帳號 B 的服務。為了降低延遲與跨可用區的傳輸費用，團隊決定把兩邊的執行個體都放在 `us-east-1a`。上線後發現跨可用區流量沒有減少。最可能的原因與修正是？
 
-- A. 兩個帳號的 `us-east-1a` 可能對應到不同的實體可用區，應該改用 AZ ID 對齊
+- A. 跨帳號的流量一律經過網際網路，應該改成同一個帳號
 - B. `us-east-1a` 容量不足，AWS 自動把執行個體放到其他可用區，應該改用 Dedicated Host
-- C. 跨帳號的流量一律經過網際網路，應該改成同一個帳號
+- C. 兩個帳號的 `us-east-1a` 可能對應到不同的實體可用區，應該改用 AZ ID 對齊
 - D. 需要開啟 VPC Flow Logs 才會改走最短路徑
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：C**
 
 在較早的 Region、較舊的帳號，可用區名稱是每個帳號各自對應的，兩個帳號的 `us-east-1a` 不一定是同一個機房。AZ ID 在所有帳號都指同一個實體位置，要對齊就用它。
 
+- A：跨帳號的流量不必經過網際網路，可以用 VPC peering 或 Transit Gateway 走私有網路
 - B：執行個體會建立在你指定的可用區，容量不足時是建立失敗，不會被搬走
-- C：跨帳號的流量不必經過網際網路，可以用 VPC peering 或 Transit Gateway 走私有網路
 - D：Flow Logs 只記錄流量，不影響路由
 
 </details>
@@ -331,19 +331,19 @@ RDS 是託管服務，底下的作業系統與資料庫引擎由 AWS 修補，�
 一家線上遊戲公司的主要系統在東京 Region。它想讓台北的玩家連到延遲極低的對戰伺服器，並且沿用東京 Region 既有的 VPC 與管理方式。哪個做法最適合？
 
 - A. 用 CloudFront 快取遊戲素材
-- B. 在公司機房裝設 AWS Outposts
-- C. 在台北的 Local Zone 建立對戰伺服器的 EC2 執行個體
+- B. 在台北的 Local Zone 建立對戰伺服器的 EC2 執行個體
+- C. 在公司機房裝設 AWS Outposts
 - D. 用 Global Accelerator 把台北的流量導到東京
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：B**
 
 Local Zone 把 Region 的部分服務延伸到都會區，台北的 Local Zone 隸屬東京 Region，可以把東京 VPC 的子網路延伸過去，運算就在台北。
 
 - A：CloudFront 只能快取內容，對戰伺服器的運算放不上去
-- B：Outposts 可以做到，但要放在自己的機房、自己負責實體環境，題目沒有這個需求，成本也高得多
+- C：Outposts 可以做到，但要放在自己的機房、自己負責實體環境，題目沒有這個需求，成本也高得多
 - D：Global Accelerator 改善網路路徑，但運算仍在東京，延遲省不掉那段距離
 
 </details>
@@ -352,21 +352,21 @@ Local Zone 把 Region 的部分服務延伸到都會區，台北的 Local Zone �
 
 每天凌晨要執行一段約 5 分鐘的資料整理程式，其他時間沒有任何工作。題目要求維運負擔最小。應該選哪個做法？
 
-- A. 一台常駐的 EC2，用 cron 排程
+- A. Lambda 函式，由 EventBridge Scheduler 定時觸發
 - B. 在公司機房的伺服器上用 cron 執行，再把結果上傳
 - C. ECS 叢集跑在自己管理的 EC2 上，用排程任務執行
-- D. Lambda 函式，由 EventBridge Scheduler 定時觸發
+- D. 一台常駐的 EC2，用 cron 排程
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 「維運負擔最小」指向託管或無伺服器的服務。5 分鐘在 Lambda 的執行時間上限（15 分鐘）以內，排程交給 EventBridge Scheduler，不用管任何機器，也只在執行時計費。
 
-- A：要自己修補與監控一台整天閒置的機器
 - B：維運負擔最大，還多了上傳的步驟
 - C：要管理叢集底下的 EC2，比 A 還多事
+- D：要自己修補與監控一台整天閒置的機器
 
 </details>
 

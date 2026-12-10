@@ -1,7 +1,7 @@
 ---
 title: "Containers and Serverless: ECS, EKS, and Fargate, Lambda Concurrency and Limits, and API Gateway and Step Functions"
 description: "AWS SAA series Part 3-2: starting from a Lambda function that exhausted the database connections, this post covers how to choose between ECS, EKS, and Fargate, Lambda concurrency and limits, RDS Proxy, and API Gateway and Step Functions."
-sourceHash: "6e507a95c641"
+sourceHash: "2205a43737e4"
 ---
 
 > **AWS SAA series** Part 3-2 | Previous: [EC2, Auto Scaling, and Load Balancing](/en/post/aws/ec2-autoscaling-elb/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -198,19 +198,19 @@ Common traps:
 
 A team has containerized a dozen microservices. It has no Kubernetes experience and wants to manage no servers or cluster capacity, with the least operational burden. What should it use?
 
-- A. EKS with self-managed nodes
-- B. ECS with Fargate
+- A. ECS with Fargate
+- B. EKS with self-managed nodes
 - C. ECS with an EC2 Auto Scaling group
 - D. Install Docker on EC2 by hand
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 ECS concepts are simpler than Kubernetes, and Fargate frees you from managing instances and capacity.
 
-- A: You need to know Kubernetes and manage the nodes yourself
+- B: You need to know Kubernetes and manage the nodes yourself
 - C: You have to manage the instances and scaling
 - D: You manage everything yourself
 
@@ -221,19 +221,19 @@ ECS concepts are simpler than Kubernetes, and Fargate frees you from managing in
 An ECS task on Fargate needs to read and write an S3 bucket. What is the most secure approach?
 
 - A. Put an IAM user's access keys in environment variables
-- B. Specify a task role with S3 permissions in the task definition
-- C. Add S3 permissions to the task execution role
+- B. Add S3 permissions to the task execution role
+- C. Specify a task role with S3 permissions in the task definition
 - D. Make the bucket public
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 A task role's permissions go to the application inside the container, using short-term credentials, so there are no keys to manage.
 
 - A: Long-term keys can leak (the incident in 1-1)
-- C: The execution role is for the ECS and Fargate agents; the application cannot get it
+- B: The execution role is for the ECS and Fargate agents; the application cannot get it
 - D: Violates every security requirement
 
 </details>
@@ -266,20 +266,20 @@ RDS Proxy pools and shares connections; reserved concurrency limits the function
 An API is built from API Gateway and Lambda. Every weekday from 9 a.m. to 10 a.m. traffic surges, and product requires that responses during this window have no delay caused by cold starts. What should you do?
 
 - A. Set reserved concurrency
-- B. Increase the timeout
+- B. Set provisioned concurrency, and raise it on a schedule before 9 a.m.
 - C. Set the function's memory to the maximum
-- D. Set provisioned concurrency, and raise it on a schedule before 9 a.m.
+- D. Increase the timeout
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: B**
 
 Provisioned concurrency initializes execution environments in advance, so there are no cold starts; raising it on a schedule only during the peak keeps the cost down.
 
 - A: Reserved concurrency only guarantees and limits concurrency; it does not initialize anything in advance
-- B: It has nothing to do with cold starts
 - C: It may make initialization a bit faster, but cold starts still happen
+- D: It has nothing to do with cold starts
 
 </details>
 
@@ -287,20 +287,20 @@ Provisioned concurrency initializes execution environments in advance, so there 
 
 A Lambda function is connected to a VPC so that it can reach an RDS database in a private subnet. Now it also has to call an external payment gateway API, but the connection keeps timing out. What should you do?
 
-- A. Move the Lambda function to a public subnet
+- A. Keep Lambda in the private subnet, and point the private subnet's default route to a NAT gateway in a public subnet
 - B. Assign an Elastic IP to Lambda
-- C. Keep Lambda in the private subnet, and point the private subnet's default route to a NAT gateway in a public subnet
+- C. Move the Lambda function to a public subnet
 - D. Create a gateway endpoint for the payment gateway
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 A Lambda function connected to a VPC has no public IP, so to reach the internet it must go through a NAT gateway.
 
-- A: In a public subnet it still has no public IP, so it still cannot get out
 - B: You cannot assign an Elastic IP to Lambda
+- C: In a public subnet it still has no public IP, so it still cannot get out
 - D: A gateway endpoint supports only S3 and DynamoDB
 
 </details>
@@ -309,19 +309,19 @@ A Lambda function connected to a VPC has no public IP, so to reach the internet 
 
 A company wants to open its data API to hundreds of paying customers. Each customer has its own API key and a monthly call limit, and the results of popular queries should be cached to reduce the backend load. What should it use?
 
-- A. API Gateway REST API, with usage plans and API caching
-- B. API Gateway HTTP API
+- A. API Gateway HTTP API
+- B. API Gateway REST API, with usage plans and API caching
 - C. ALB with Lambda
 - D. Lambda Function URL
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 REST APIs support API keys, usage plans (throttling and quotas), and caching.
 
-- B: HTTP APIs have no API keys, usage plans, or caching
+- A: HTTP APIs have no API keys, usage plans, or caching
 - C, D: Neither manages usage by customer API key
 
 </details>
@@ -354,19 +354,19 @@ A video transcoding job takes 1 to 2 hours each time, needs 16 GB of memory, and
 
 - A. Set the Lambda timeout and memory to the maximum
 - B. Switch to Step Functions Express and split the transcoding across multiple Lambda functions
-- C. Have the S3 event trigger an EventBridge rule that starts an ECS on Fargate task to run the transcoding
-- D. Use Lambda@Edge
+- C. Use Lambda@Edge
+- D. Have the S3 event trigger an EventBridge rule that starts an ECS on Fargate task to run the transcoding
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: D**
 
 Both the execution time and the memory exceed Lambda's limits; Fargate has no such limits and needs no server management.
 
 - A: Memory tops out at 10 GB, and the execution time is nowhere near 1 hour
 - B: Express runs for at most 5 minutes, and transcoding cannot always be split up
-- D: Lambda@Edge has stricter limits and a different purpose
+- C: Lambda@Edge has stricter limits and a different purpose
 
 </details>
 

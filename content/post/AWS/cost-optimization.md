@@ -186,21 +186,21 @@ note B: 每個帳號、看預測值 [ok]
 
 一家公司的運算用量很穩定，包括多種 EC2 家族、ECS on Fargate 與 Lambda，未來可能換執行個體家族，也可能把部分服務搬到另一個 Region。公司想用承諾換折扣，同時保留彈性。應該買什麼？
 
-- A. Compute Savings Plans
+- A. Spot Instances
 - B. EC2 Instance Savings Plans
 - C. Standard Reserved Instances
-- D. Spot Instances
+- D. Compute Savings Plans
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Compute Savings Plans 不限家族、大小、Region 與作業系統，也涵蓋 Fargate 與 Lambda。
 
+- A：Spot 會被中斷，不是承諾換折扣的方式
 - B：綁定某個 Region 的某個家族，也不涵蓋 Fargate 與 Lambda
 - C：綁定執行個體的屬性，也不涵蓋 Fargate 與 Lambda
-- D：Spot 會被中斷，不是承諾換折扣的方式
 
 </details>
 
@@ -277,19 +277,19 @@ Budgets 可以依預測值告警；budget action 在超過時自動套用 SCP �
 
 - A. AWS Compute Optimizer
 - B. AWS Budgets，每個帳號設定固定門檻
-- C. AWS Pricing Calculator
-- D. AWS Cost Anomaly Detection
+- C. AWS Cost Anomaly Detection
+- D. AWS Pricing Calculator
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：C**
 
 Cost Anomaly Detection 用機器學習學習平常的花費模式，找出異常，不必自己設定門檻。
 
 - A：給的是規格建議，不是異常通知
 - B：固定門檻難以反映季節變動，也要維護 60 份
-- C：用在事前估算
+- D：用在事前估算
 
 </details>
 
@@ -319,21 +319,21 @@ Compute Optimizer 分析 CloudWatch 指標，對 EC2、Auto Scaling group、EBS�
 
 一家研究機構在 S3 公開提供數百 TB 的資料集，其他公司的 AWS 帳號會大量下載。機構希望傳輸與請求的費用由下載的帳號支付。應該怎麼做？
 
-- A. 為每個下載者建立 IAM user
+- A. 在 bucket 開啟 Requester Pays
 - B. 把資料集放到 CloudFront 後面
 - C. 改用 S3 Glacier Deep Archive
-- D. 在 bucket 開啟 Requester Pays
+- D. 為每個下載者建立 IAM user
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 開啟 Requester Pays 後，請求者支付請求與傳輸的費用，bucket 擁有者只付儲存。
 
-- A：增加管理負擔，不改變誰付費
 - B：降低延遲與部分傳輸費，但費用仍由機構支付
 - C：取回要等待，也不改變誰付費
+- D：增加管理負擔，不改變誰付費
 
 </details>
 

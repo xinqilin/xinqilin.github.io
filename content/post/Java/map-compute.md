@@ -14,7 +14,7 @@ aliases:
 
 ## 概述
 
-Java 8 引入了多個強大的 Map 計算方法，這些方法提供了原子性的讀取-計算-寫入操作，不僅簡化了程式碼，也提高了執行效率和執行緒安全性。本文將深入探討這些方法的使用場景、效能特性和最佳實踐。
+Java 8 引入了多個強大的 Map 計算方法，這些方法把讀取-計算-寫入合成一次呼叫，不僅簡化了程式碼，也減少重複查找。要注意的是，「原子」只在 ConcurrentHashMap 上成立；HashMap 不是執行緒安全的，`Map` 介面的 default 實作也明確不保證同步或原子性（見 Javadoc）。本文將深入探討這些方法的使用場景、效能特性和最佳實踐。
 
 ### 核心計算方法
 
@@ -26,7 +26,7 @@ Java 8 引入了多個強大的 Map 計算方法，這些方法提供了原子�
 
 ### 優勢與特點
 
-1. **原子性操作**：避免 Check-Then-Act 競態條件
+1. **原子性操作**（僅限 ConcurrentHashMap）：避免 Check-Then-Act 競態條件
 2. **效能優化**：減少重複的查找操作
 3. **簡潔語法**：使用 Lambda 表達式簡化程式碼
 4. **執行緒安全**：與 ConcurrentHashMap 結合提供執行緒安全
@@ -762,9 +762,10 @@ public class ThreadSafeComputeExample {
     }
     
     /**
-     * 非執行緒安全的計數器增量（可能導致資料競爭）
+     * 非執行緒安全的計數器增量：get 與 put 之間可能被其他執行緒插入，更新會遺失
+     * （刻意不加 synchronized，否則這個版本就是安全的，示範不出差異）
      */
-    public synchronized void incrementCounterUnsafe(String key) {
+    public void incrementCounterUnsafe(String key) {
         Integer current = unsafeCounters.get(key);
         unsafeCounters.put(key, current == null ? 1 : current + 1);
     }
@@ -1457,21 +1458,30 @@ public class CommonPitfalls {
             }
         });
         
-        // ✅ 正確做法：預先計算或使用非同步載入
-        CompletableFuture<String> futureResult = CompletableFuture.supplyAsync(() -> {
-            try {
-                Thread.sleep(1000); // 模擬耗時操作
-                return "User data for user456";
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return null;
-            }
-        });
+        // 為什麼是錯的：ConcurrentHashMap 在函數執行期間會鎖住該 Key 所在的 bin，
+        // 其他執行緒對同一個 bin 的更新會被擋住直到函數回傳（Javadoc：計算要短而簡單）。
+        // 函數內也不能更新這個 Map：遞迴更新會拋 IllegalStateException("Recursive update")，
+        // 偵測不到時可能永遠卡住；HashMap 偵測到函數改了自己則會拋 ConcurrentModificationException。
         
-        // 只在快取中存儲已計算的結果
+        // ✅ 正確做法：函數內只建立 Future（立刻回傳），耗時工作交給其他執行緒，
+        // 並在 computeIfAbsent 之外才等待結果，不會鎖住 bin
+        ConcurrentHashMap<String, CompletableFuture<String>> futureCache = new ConcurrentHashMap<>();
+        CompletableFuture<String> futureResult = futureCache.computeIfAbsent("user456",
+                key -> CompletableFuture.supplyAsync(() -> {
+                    try {
+                        Thread.sleep(1000); // 模擬耗時操作
+                        return "User data for " + key;
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return null;
+                    }
+                }));
+        // 同一個 Key 的並行呼叫拿到的是同一個 Future，耗時工作只會做一次
+        // （正式程式碼要在 Future 失敗時用 futureCache.remove(key, future) 清掉，否則失敗結果會一直留著）
+        
         try {
-            String goodResult = cache.putIfAbsent("user456", futureResult.get());
-            System.out.println("預計算結果: " + goodResult);
+            String goodResult = futureResult.get(); // 在 computeIfAbsent 之外等待
+            System.out.println("非同步載入結果: " + goodResult);
         } catch (Exception e) {
             System.err.println("計算失敗: " + e.getMessage());
         }
@@ -1489,7 +1499,7 @@ public class CommonPitfalls {
         try {
             // ❌ 錯誤做法：在計算函數中修改同一個 Map
             map.compute("a", (key, value) -> {
-                map.put("b", 2); // 這可能導致死鎖或異常
+                map.put("b", 2); // ConcurrentHashMap 可能拋 IllegalStateException("Recursive update")，偵測不到時可能永遠卡住
                 return value + 1;
             });
         } catch (Exception e) {
@@ -1514,7 +1524,8 @@ public class CommonPitfalls {
         
         ConcurrentHashMap<String, Integer> map = new ConcurrentHashMap<>();
         
-        // ❌ 可能有問題：未處理計算函數中的異常
+        // ✅ 讓例外傳出來：Map.compute 的契約是函數拋出例外時，例外會往外傳，
+        // 而且該 Key 的對應關係維持不變，由呼叫端決定重試或回報
         try {
             map.compute("risky", (key, value) -> {
                 if (Math.random() > 0.5) {
@@ -1523,20 +1534,19 @@ public class CommonPitfalls {
                 return value == null ? 1 : value + 1;
             });
         } catch (RuntimeException e) {
-            System.err.println("計算失敗: " + e.getMessage());
+            System.err.println("計算失敗，Map 未被修改: " + e.getMessage());
         }
         
-        // ✅ 正確做法：在計算函數內部處理異常
-        map.compute("safe", (key, value) -> {
+        // ❌ 不建議：在函數內吞掉例外再回傳原值，失敗被藏起來，呼叫端無從得知；
+        // Key 不存在時 value 是 null，回傳 null 也不會建立對應關係
+        map.compute("swallowed", (key, value) -> {
             try {
-                // 可能拋出異常的操作
                 if (Math.random() > 0.5) {
                     throw new RuntimeException("隨機失敗");
                 }
                 return value == null ? 1 : value + 1;
             } catch (Exception e) {
-                System.err.println("內部處理異常: " + e.getMessage());
-                return value; // 回傳原值或預設值
+                return value;
             }
         });
         
@@ -1590,19 +1600,19 @@ Java Map 的計算方法為開發者提供了強大的工具來進行高效的�
 | compute | 無條件計算 | 總是執行 | 計算結果 |
 | computeIfAbsent | 延遲初始化 | Key 不存在或值為 null | 計算結果或現有值 |
 | computeIfPresent | 條件式更新 | Key 存在且值不為 null | 計算結果或 null |
-| merge | 值合併 | 總是執行合併邏輯 | 合併結果 |
+| merge | 值合併 | Key 不存在（或值為 null）時直接存入給定的值；已有值時才執行合併函數 | 合併結果（函數回傳 null 則移除該 Key） |
 
 ### 最佳實踐要點
 
 1. **選擇合適的方法**：根據具體需求選擇最合適的計算方法
 2. **避免耗時操作**：在計算函數中避免執行耗時的 I/O 或網路操作
-3. **異常處理**：妥善處理計算函數中可能出現的異常
+3. **異常處理**：計算函數拋出例外時 Map 不會被改動，讓例外傳到呼叫端處理，不要在函數內吞掉
 4. **執行緒安全**：配合 ConcurrentHashMap 實現高效的併發操作
 5. **效能考量**：合理使用這些方法可以顯著提升效能
 
 ### 關鍵優勢
 
-- **原子性**：避免 Check-Then-Act 競態條件
+- **原子性**（僅限 ConcurrentHashMap）：避免 Check-Then-Act 競態條件
 - **效能提升**：減少重複的 Map 查找操作
 - **程式碼簡潔**：使用 Lambda 表達式簡化邏輯
 - **執行緒安全**：與併發集合完美配合

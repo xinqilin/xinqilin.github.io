@@ -185,7 +185,7 @@ Fix: a conditional update `UPDATE coupons SET remaining = remaining - 1 WHERE id
 
 ### 2. The daily limit on a shared family wallet (e-wallet)
 
-A family account can spend at most NT$5,000 a day. Before charging, the code sums today's spending and inserts a spending record if it is under the limit. Two family members pay at the same time, each sees NT$4,000 already spent today, and both NT$800 payments succeed.
+A family account can spend at most NT$5,000 (New Taiwan dollars, about 30 to the US dollar) a day. Before charging, the code sums today's spending and inserts a spending record if it is under the limit. Two family members pay at the same time, each sees NT$4,000 already spent today, and both NT$800 payments succeed.
 
 <details>
 <summary>Suggested answer</summary>

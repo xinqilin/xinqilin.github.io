@@ -1,6 +1,6 @@
 ---
 title: "Design Problem: Flash Sale Ticketing, and How Much Each Layer Must Turn Away When 500,000 People Chase 10,000 Seats"
-description: "System Design series Part 9-4: the intro's sign-ups as a flash sale. CDN, waiting room, Redis reservation, async writes cut load; the DB stops overselling. Threat model."
+description: "System Design series Part 9-4: 500,000 people chase 10,000 seats the moment sales open. A CDN, a waiting room and Redis reservation cut the load, async writes shield the database, and the database blocks overselling."
 sourceHash: "cb82639ed45c"
 ---
 

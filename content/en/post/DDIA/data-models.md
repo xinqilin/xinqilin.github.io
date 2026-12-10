@@ -252,7 +252,7 @@ The server has to set its own limits: a cap on query depth and cost, mandatory p
 
 Conditions (fictional):
 
-- A member can have two kinds of accounts, NT$ and points, and can pay, transfer, and refund
+- A member can have two kinds of accounts, NT$ (New Taiwan dollars, about 30 to the US dollar) and points, and can pay, transfer, and refund
 - Every ledger entry must be auditable, and the system must be able to answer "what was the balance at a given point in time?"
 - Member data varies by identity-verification level: the higher the level, the more data is required
 - Risk control wants to find groups of accounts that share a device or card

@@ -178,19 +178,19 @@ analytics 帳號裡 EC2 上的程式，要讀取 prod 帳號某個 bucket 的物
 
 - A. 在 prod 帳號建立 IAM user，把 access key 存在 analytics 帳號的 Parameter Store
 - B. 把 bucket 設成公開讀取，再限制來源 IP
-- C. 在 prod 帳號建立 role，信任 analytics 帳號的執行個體 role；程式用 STS AssumeRole 取得臨時憑證
-- D. 每晚用一組 access key 把物件複製到 analytics 帳號
+- C. 每晚用一組 access key 把物件複製到 analytics 帳號
+- D. 在 prod 帳號建立 role，信任 analytics 帳號的執行個體 role；程式用 STS AssumeRole 取得臨時憑證
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 跨帳號存取用 role 與臨時憑證，不必發放長期金鑰。
 
 - A：仍然是長期金鑰，只是換個地方放
 - B：公開 bucket 違反最小權限，IP 也可能變
-- D：還是用 access key，資料也多一份要管理
+- C：還是用 access key，資料也多一份要管理
 
 </details>
 
@@ -221,21 +221,21 @@ analytics 帳號裡 EC2 上的程式，要讀取 prod 帳號某個 bucket 的物
 
 一家公司的 bucket 在東京，歐洲與南美的合作夥伴每天上傳數 GB 的檔案，上傳速度很慢。應該怎麼改善，而且合作夥伴仍然直接上傳到這個 bucket？
 
-- A. 在歐洲與南美各建一個 bucket，用 Cross-Region Replication 複寫回東京
+- A. 開啟 S3 Transfer Acceleration，搭配分段上傳
 - B. 把 bucket 改成 S3 One Zone-IA
 - C. 在東京建立更大的 EC2 接收上傳
-- D. 開啟 S3 Transfer Acceleration，搭配分段上傳
+- D. 在歐洲與南美各建一個 bucket，用 Cross-Region Replication 複寫回東京
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 Transfer Acceleration 讓上傳先到最近的 CloudFront 邊緣節點，再經過 AWS 的骨幹網路送到 bucket；分段上傳可以平行傳送大檔。
 
-- A：合作夥伴改成上傳到別的 bucket，也多了複寫的費用與延遲
 - B：儲存類別不影響上傳速度
 - C：瓶頸在長距離的網路，不在接收端
+- D：合作夥伴改成上傳到別的 bucket，也多了複寫的費用與延遲
 
 </details>
 
@@ -244,19 +244,19 @@ Transfer Acceleration 讓上傳先到最近的 CloudFront 邊緣節點，再經�
 應用程式的日誌存在 S3：前 30 天經常查詢，之後一年內偶爾要立即取得，一年後只為稽核保存、取回可以等 12 小時，7 年後刪除。最省錢的做法是？
 
 - A. 全部放 S3 Standard，7 年後手動刪除
-- B. 生命週期規則：30 天後轉 Standard-IA，365 天後轉 Glacier Deep Archive，7 年後刪除
-- C. 30 天後轉 One Zone-IA，365 天後轉 Glacier Flexible Retrieval，永久保存
+- B. 30 天後轉 One Zone-IA，365 天後轉 Glacier Flexible Retrieval，永久保存
+- C. 生命週期規則：30 天後轉 Standard-IA，365 天後轉 Glacier Deep Archive，7 年後刪除
 - D. 直接上傳到 Glacier Deep Archive
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 存取模式已知，用生命週期依時間轉到更便宜的類別；Deep Archive 的標準取回在 12 小時內完成。
 
 - A：一年後還放在 Standard 太貴，手動刪除也容易忘
-- C：違反 7 年後刪除；Flexible Retrieval 比 Deep Archive 貴
+- B：違反 7 年後刪除；Flexible Retrieval 比 Deep Archive 貴
 - D：前 30 天要經常查詢，每次都要等取回
 
 </details>
@@ -265,21 +265,21 @@ Transfer Acceleration 讓上傳先到最近的 CloudFront 邊緣節點，再經�
 
 一家公司用 Organizations 管理 40 個帳號。所有成員帳號裡的任何人，包括帳號的管理員，都不能停用 CloudTrail，也只能在兩個指定的 Region 建立資源。應該怎麼做？
 
-- A. 在組織的 root 或 OU 套用 SCP，拒絕停用 CloudTrail 的動作，並限制 Region
+- A. 用 Config 規則檢查 CloudTrail 的狀態與資源所在的 Region
 - B. 在每個帳號的 IAM policy 裡拒絕這些動作
 - C. 對每個帳號的所有使用者與 role 套用 permissions boundary
-- D. 用 Config 規則檢查 CloudTrail 的狀態與資源所在的 Region
+- D. 在組織的 root 或 OU 套用 SCP，拒絕停用 CloudTrail 的動作，並限制 Region
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 SCP 限制成員帳號裡所有使用者與 role 的權限上限，帳號的管理員也改不了。限制 Region 時，實務上要排除 IAM 這類全球服務。
 
+- A：Config 只偵測，事情已經發生了
 - B：帳號的管理員可以修改自己帳號的 IAM policy
 - C：boundary 只作用在掛了它的對象，管理員可以拿掉
-- D：Config 只偵測，事情已經發生了
 
 </details>
 
@@ -289,19 +289,19 @@ SCP 限制成員帳號裡所有使用者與 role 的權限上限，帳號的管�
 
 - A. 在另一個 AZ 建立 read replica，故障時手動升級
 - B. 每 5 分鐘建立快照
-- C. 改成 Multi-AZ 部署
-- D. 換成更大的執行個體
+- C. 換成更大的執行個體
+- D. 改成 Multi-AZ 部署
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 Multi-AZ 在另一個 AZ 維持同步的備援，故障時自動切換，端點名稱不變。
 
 - A：複寫是非同步的，可能遺失最後的交易；升級要手動，端點也不同
 - B：最多遺失 5 分鐘的資料，還原也要時間
-- D：擋不住 AZ 故障
+- C：擋不住 AZ 故障
 
 </details>
 
@@ -309,19 +309,19 @@ Multi-AZ 在另一個 AZ 維持同步的備援，故障時自動切換，端點�
 
 一個商品目錄存在 DynamoDB，讀取遠多於寫入，熱門商品被反覆讀取。公司要把讀取延遲降到微秒，程式的改動要最少。應該怎麼做？
 
-- A. 在前面加 ElastiCache，自己寫快取邏輯
-- B. 加上 DAX，應用程式改用 DAX client
+- A. 加上 DAX，應用程式改用 DAX client
+- B. 在前面加 ElastiCache，自己寫快取邏輯
 - C. 提高讀取容量
 - D. 建立 GSI
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 DAX 是 DynamoDB 專用的快取，相容 DynamoDB 的 API，換 client 就能把讀取延遲降到微秒。
 
-- A：可行，但要自己處理快取的讀寫與失效，改動較多
+- B：可行，但要自己處理快取的讀寫與失效，改動較多
 - C：更多容量只解決節流，延遲仍是毫秒
 - D：索引是為了不同的查詢方式，不是快取
 
@@ -377,21 +377,21 @@ Gateway endpoint 讓流量從 VPC 直接到 S3；bucket policy 用 `aws:SourceVp
 
 一個網站在 ALB 後面的 Auto Scaling group，使用者的登入狀態存在每台 EC2 的記憶體。每次縮減，部分使用者就被登出。最可靠的修正是？
 
-- A. 在 ALB 開啟 sticky sessions
+- A. 把 session 移到 ElastiCache（或 DynamoDB），讓每台 EC2 都是無狀態的
 - B. 關閉縮減
 - C. 換成更大的執行個體
-- D. 把 session 移到 ElastiCache（或 DynamoDB），讓每台 EC2 都是無狀態的
+- D. 在 ALB 開啟 sticky sessions
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 session 存在共用的地方，任何一台都能服務任何使用者，增減執行個體都不影響。
 
-- A：sticky sessions 讓同一位使用者回到同一台，但那台被終止時 session 還是不見
 - B：浪費成本，執行個體故障時一樣會掉
 - C：不解決狀態綁在單一機器上的問題
+- D：sticky sessions 讓同一位使用者回到同一台，但那台被終止時 session 還是不見
 
 </details>
 
@@ -400,19 +400,19 @@ session 存在共用的地方，任何一台都能服務任何使用者，增減
 S3 的資料要用公司控制的金鑰加密，要能查到每次使用金鑰的紀錄，必要時能停用金鑰，讓資料無法再被解密，而且維運要最少。應該怎麼做？
 
 - A. SSE-S3
-- B. SSE-C
-- C. SSE-KMS，使用 customer managed key
+- B. SSE-KMS，使用 customer managed key
+- C. SSE-C
 - D. 用戶端加密，金鑰寫在應用程式的設定檔
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：B**
 
 customer managed key 由公司以 key policy 控制，每次使用都記錄在 CloudTrail，可以停用或排程刪除。
 
 - A：金鑰由 S3 管理，看不到每次使用的紀錄，也不能自己停用
-- B：每個請求都要自己提供金鑰，維運負擔大
+- C：每個請求都要自己提供金鑰，維運負擔大
 - D：金鑰放在設定檔不安全，也要自己管理
 
 </details>
@@ -421,20 +421,20 @@ customer managed key 由公司以 key policy 控制，每次使用都記錄在 C
 
 一個基因定序的工作要讓數百台 EC2 同時讀取 S3 上數百 TB 的資料，需要次毫秒延遲的共用檔案系統，結果要寫回 S3。應該用什麼？
 
-- A. FSx for Lustre，連結到 S3 bucket
+- A. FSx for Windows File Server
 - B. Amazon EFS
-- C. FSx for Windows File Server
+- C. FSx for Lustre，連結到 S3 bucket
 - D. 每台 EC2 各自把資料下載到 EBS
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：C**
 
 FSx for Lustre 為 HPC 設計，連結 S3 後把物件當成檔案呈現，提供次毫秒延遲與很高的輸送量，結果可以寫回 S3。
 
+- A：給 Windows 與 SMB
 - B：EFS 是一般用途的共用檔案系統，不是為這種輸送量設計，也不連結 S3
-- C：給 Windows 與 SMB
 - D：數百台各下載一份，又慢又浪費
 
 </details>
@@ -467,19 +467,19 @@ Firehose 把 gzip 壓縮的 JSON 寫進 S3，沒有分割。分析團隊的 Athe
 
 - A. 把舊資料移到 Glacier Deep Archive
 - B. 改用佈建的 Redshift 叢集
-- C. 改用 S3 Standard-IA
-- D. 改成 Parquet 格式，並依日期分割
+- C. 改成 Parquet 格式，並依日期分割
+- D. 改用 S3 Standard-IA
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：C**
 
 Athena 依掃描量計費。欄式格式只讀需要的欄位，依日期分割讓查詢只讀最近 7 天的資料。
 
 - A：Athena 不能直接查 Deep Archive 的物件
 - B：多一個要維運的叢集，固定成本更高
-- C：降低儲存費，但讀取要多付取回費，掃描量不變
+- D：降低儲存費，但讀取要多付取回費，掃描量不變
 
 </details>
 
@@ -489,19 +489,19 @@ Athena 依掃描量計費。欄式格式只讀需要的欄位，依日期分割�
 
 - A. 把密碼放在 Parameter Store 的 SecureString 參數
 - B. 用 KMS 加密環境變數
-- C. 把密碼放在 Secrets Manager，開啟自動輪替，Lambda 執行時讀取
-- D. 把密碼加密後寫在程式碼裡
+- C. 把密碼加密後寫在程式碼裡
+- D. 把密碼放在 Secrets Manager，開啟自動輪替，Lambda 執行時讀取
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 Secrets Manager 內建自動輪替，也和 RDS 與 Aurora 整合；程式每次執行時讀取，就能拿到新密碼。
 
 - A：Parameter Store 沒有內建的輪替
 - B：仍然要手動換密碼並重新部署
-- D：換密碼就要改程式碼
+- C：換密碼就要改程式碼
 
 </details>
 
@@ -531,21 +531,21 @@ Aurora Replica 共用同一份儲存，報表在 reader 上執行，不再和交
 
 一個簽收事件要同時交給三個處理者：更新訂單、通知收件人、通知電商。每個處理者的速度不同，失敗時要各自重試，處理不了的訊息要留下來檢查。應該怎麼做？
 
-- A. 事件送到一個 SQS 佇列，三個處理者都從這個佇列讀取
+- A. 事件發到 SNS topic，訂閱三個 SQS 佇列，每個佇列各有 DLQ
 - B. 事件送到一個 SQS FIFO 佇列
 - C. 發送端依序同步呼叫三個處理者
-- D. 事件發到 SNS topic，訂閱三個 SQS 佇列，每個佇列各有 DLQ
+- D. 事件送到一個 SQS 佇列，三個處理者都從這個佇列讀取
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 SNS 把每個事件複製到三個佇列，各自的消費者依自己的速度處理、各自重試；處理不了的訊息進各自的 DLQ。
 
-- A：一則訊息只會被其中一個處理者收到
 - B：FIFO 一樣是每則訊息給一個消費者，還限制了輸送量
 - C：一個處理者慢或失敗，就拖累整個發送端
+- D：一則訊息只會被其中一個處理者收到
 
 </details>
 
@@ -553,19 +553,19 @@ SNS 把每個事件複製到三個佇列，各自的消費者依自己的速度�
 
 公開的查件 API 在 ALB 後面，最近出現 SQL injection 的嘗試，還有單一 IP 在短時間內送出大量請求。應該怎麼做？
 
-- A. 在 ALB 掛 WAF，使用 SQL injection 的 managed rule group 與 rate-based rule
-- B. 在 security group 加一條拒絕那個 IP 的規則
+- A. 在 security group 加一條拒絕那個 IP 的規則
+- B. 在 ALB 掛 WAF，使用 SQL injection 的 managed rule group 與 rate-based rule
 - C. 依賴 Shield Standard
 - D. 開啟 GuardDuty
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 WAF 檢查請求內容，擋下 SQL injection；rate-based rule 限制單一 IP 的請求數。
 
-- B：security group 只能允許，不能拒絕
+- A：security group 只能允許，不能拒絕
 - C：Shield Standard 防的是網路層與傳輸層的 DDoS，不看請求內容
 - D：GuardDuty 偵測威脅，不會擋下請求
 
@@ -598,19 +598,19 @@ Kinesis Data Streams 保留資料一段時間（預設 24 小時），多個消�
 私有子網路裡的 Lambda 大量寫入 DynamoDB，同時也要存取 VPC 裡的 Aurora。NAT Gateway 的處理費成了最大的網路費用。最省錢的做法是？
 
 - A. 建立 DynamoDB 的 interface endpoint
-- B. 建立 DynamoDB 的 gateway endpoint，加到私有子網路的路由表
-- C. 每個 AZ 再多建一個 NAT Gateway
+- B. 每個 AZ 再多建一個 NAT Gateway
+- C. 建立 DynamoDB 的 gateway endpoint，加到私有子網路的路由表
 - D. 改用 NAT instance
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Gateway endpoint 不收費，DynamoDB 的流量不再經過 NAT。
 
 - A：也能避開 NAT，但依時數與流量計費，比 gateway endpoint 貴
-- C：NAT 的費用只會更多
+- B：NAT 的費用只會更多
 - D：要自己維運，流量仍然經過它
 
 </details>

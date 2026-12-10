@@ -1,7 +1,7 @@
 ---
 title: "Disaster Recovery and Migration: RPO and RTO, Four DR Strategies, AWS Backup, and the 7 Rs with MGN, DMS, DataSync, and Transfer Family"
 description: "AWS SAA series Part 7-2: starting from a first disaster drill that took 19 hours, this post covers RPO and RTO, the four DR strategies, AWS Backup, the 7 Rs migration strategies, and the tools MGN, DMS, DataSync, and Transfer Family."
-sourceHash: "7c07ebccb5c3"
+sourceHash: "4007485dc8c3"
 ---
 
 > **AWS SAA series** Part 7-2 | Previous: [Monitoring and Automation](/en/post/aws/monitoring-automation/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -170,19 +170,19 @@ Migration plan for the acquired warehousing company:
 
 An internal document management system can tolerate 24 hours of downtime and the loss of up to 12 hours of data. The company wants disaster recovery in another Region at the lowest cost. Which strategy should it use?
 
-- A. Backup and restore
-- B. Pilot light
+- A. Pilot light
+- B. Backup and restore
 - C. Warm standby
 - D. Multi-site active/active
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 RPO and RTO are both in hours, so copying backups to another Region on a schedule and rebuilding with IaC after a disaster is enough.
 
-- B, C, D: resources run in the other Region all the time, which costs more and is not needed in this scenario
+- A, C, D: resources run in the other Region all the time, which costs more and is not needed in this scenario
 
 </details>
 
@@ -191,20 +191,20 @@ RPO and RTO are both in hours, so copying backups to another Region on a schedul
 An e-commerce order system uses Aurora MySQL. The company requires data lag in the other Region of no more than a few seconds and an RTO within 30 minutes, but does not want to run application servers in the other Region day to day. What should it do?
 
 - A. Copy the Aurora snapshot to another Region every day
-- B. Create a secondary cluster in another Region with Aurora Global Database; keep the application's AMIs and templates ready, and launch them in a disaster
+- B. Enable Multi-AZ in the same Region
 - C. Run the full application and database in both Regions, both taking production traffic
-- D. Enable Multi-AZ in the same Region
+- D. Create a secondary cluster in another Region with Aurora Global Database; keep the application's AMIs and templates ready, and launch them in a disaster
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 This is pilot light: data is replicated continuously, application servers are off day to day, and they are started in a disaster.
 
 - A: the RPO is one day, and restoring from a snapshot would be hard to finish within 30 minutes
+- B: Multi-AZ cannot protect against a Region-level disaster
 - C: active/active costs far more than the requirement calls for
-- D: Multi-AZ cannot protect against a Region-level disaster
 
 </details>
 
@@ -212,20 +212,20 @@ This is pilot light: data is replicated continuously, application servers are of
 
 A financial services API requires recovery within minutes of a disaster. The company is willing to keep paying for a scaled-down but complete environment in another Region, but does not want both Regions to handle all production traffic at once. Which strategy should it use?
 
-- A. Backup and restore
+- A. Warm standby
 - B. Pilot light
-- C. Warm standby
+- C. Backup and restore
 - D. Multi-site active/active
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 Warm standby runs a scaled-down but fully working environment in another Region; in a disaster it scales out capacity and switches traffic, and can serve within minutes.
 
-- A: recovery takes hours
 - B: the application must be started first, which is slower than warm standby
+- C: recovery takes hours
 - D: both sides handle all traffic at once, which goes beyond the requirement
 
 </details>
@@ -257,21 +257,21 @@ AWS Backup manages many services and many accounts with one plan; Vault Lock in 
 
 A company wants to move an on-premises Oracle database to Aurora PostgreSQL with the shortest downtime. What should it do?
 
-- A. Convert the schema with DMS Schema Conversion (or AWS SCT), then use DMS for a full load and ongoing replication of changes, and cut over at the end
+- A. Copy the database's files with DataSync
 - B. Export Oracle's data files and import them directly into Aurora
 - C. Replicate the database server with Application Migration Service
-- D. Copy the database's files with DataSync
+- D. Convert the schema with DMS Schema Conversion (or AWS SCT), then use DMS for a full load and ongoing replication of changes, and cut over at the end
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Heterogeneous engines need the schema converted first; after the full load, DMS keeps replicating changes so both sides stay in sync, and writes are paused only briefly at the final cutover.
 
+- A: copying data files does not convert the engine, and files of a running database are inconsistent
 - B: PostgreSQL cannot use Oracle's data files directly, and export and import also mean downtime
 - C: MGN moves the whole server, so the result is still Oracle
-- D: copying data files does not convert the engine, and files of a running database are inconsistent
 
 </details>
 
@@ -279,21 +279,21 @@ Heterogeneous engines need the schema converted first; after the full load, DMS 
 
 A company's data center contract expires next year, and it must move 300 VMware virtual machines to AWS within three months, with no application changes and the shortest possible downtime per machine. What should it use?
 
-- A. Rewrite everything as containers and deploy to ECS
+- A. AWS Application Migration Service
 - B. Manually export an image of each virtual machine and import it
 - C. AWS DMS
-- D. AWS Application Migration Service
+- D. Rewrite everything as containers and deploy to ECS
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 MGN continuously replicates the servers' block-level data; you can launch tests first, then cut over within a short switch window, which suits a large rehost.
 
-- A: refactoring takes time, which violates the no-changes and three-month conditions
 - B: handling 300 machines by hand is too slow, and the downtime is long
 - C: DMS moves databases, not whole servers
+- D: refactoring takes time, which violates the no-changes and three-month conditions
 
 </details>
 
@@ -302,19 +302,19 @@ MGN continuously replicates the servers' block-level data; you can launch tests 
 A company's on-premises NAS serves 80 TB of files over NFS, and they must be synced continuously to S3 as a source for analytics. Only part of the dedicated connection's bandwidth is available each night, and the data must be verified as intact after the transfer. What should it use?
 
 - A. rsync on an EC2 instance that mounts the NAS
-- B. AWS Transfer Family
-- C. AWS DataSync, scheduled at night with a bandwidth limit
+- B. AWS DataSync, scheduled at night with a bandwidth limit
+- C. AWS Transfer Family
 - D. S3 Transfer Acceleration
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: B**
 
 DataSync is an online data transfer service that supports sources such as NFS, encrypts and verifies integrity automatically, and can be scheduled and bandwidth-limited.
 
 - A: you would handle parallelism, retries, verification, and scheduling yourself
-- B: Transfer Family provides SFTP and similar endpoints for others to upload to; it does not sync an on-premises NAS
+- C: Transfer Family provides SFTP and similar endpoints for others to upload to; it does not sync an on-premises NAS
 - D: it only speeds up uploads and does not handle sync or verification
 
 </details>
@@ -325,19 +325,19 @@ Hundreds of suppliers of a logistics company upload shipment lists to the compan
 
 - A. S3 presigned URLs
 - B. AWS DataSync
-- C. An EC2 instance running an SFTP server, periodically copying files to S3
-- D. An AWS Transfer Family SFTP endpoint, storing in S3
+- C. An AWS Transfer Family SFTP endpoint, storing in S3
+- D. An EC2 instance running an SFTP server, periodically copying files to S3
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: C**
 
 Transfer Family provides a managed SFTP endpoint that stores files directly in S3, and suppliers only change the connection address.
 
 - A: suppliers would have to switch to HTTP uploads, which violates the no-client-changes condition
 - B: DataSync does not provide an SFTP endpoint for external connections
-- C: workable, but you operate the server and its high availability yourself
+- D: workable, but you operate the server and its high availability yourself
 
 </details>
 

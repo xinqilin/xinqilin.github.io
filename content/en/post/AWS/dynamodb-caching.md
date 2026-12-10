@@ -1,7 +1,7 @@
 ---
 title: "DynamoDB and Caching: Partition Key Design, Capacity Modes, Indexes, Streams, DAX, ElastiCache, and Caching Strategies"
 description: "AWS SAA series Part 5-2: starting from a hot partition in the vehicle position table, this post covers DynamoDB partition key design, capacity modes, GSIs and LSIs, Streams and global tables, plus DAX, ElastiCache, and caching strategies."
-sourceHash: "8be74ac7e2c2"
+sourceHash: "79cb71041399"
 ---
 
 > **AWS SAA series** Part 5-2 | Previous: [Relational Databases](/en/post/aws/relational-databases/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -184,19 +184,19 @@ Common traps:
 
 A ticketing system's DynamoDB table uses `status` as the partition key, which has only three values: `OPEN`, `IN_PROGRESS`, and `CLOSED`. The table's total capacity utilization is only 30%, but writes are frequently throttled. What should you do?
 
-- A. Change the capacity mode to on-demand
-- B. Use a high-cardinality attribute (for example, the ticket number) as the partition key, and query by status with a GSI
+- A. Use a high-cardinality attribute (for example, the ticket number) as the partition key, and query by status with a GSI
+- B. Change the capacity mode to on-demand
 - C. Add DAX
 - D. Increase the table's provisioned capacity
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 With only three partition key values, writes concentrate on a few partitions and hit the per-partition limit. Only a high-cardinality partition key spreads them.
 
-- A: The partition limit still applies
+- B: The partition limit still applies
 - C: DAX caches reads and does nothing for writes
 - D: Total capacity is already enough; the problem is uneven distribution
 
@@ -206,19 +206,19 @@ With only three partition key values, writes concentrate on a few partitions and
 
 A startup is launching the backend for a mobile game. The player count could explode overnight, or nobody might play. The data is simple key-value, and the team does not want to manage capacity. What should you do?
 
-- A. DynamoDB in provisioned mode, with the estimated peak capacity
-- B. DynamoDB in on-demand mode
+- A. DynamoDB in on-demand mode
+- B. DynamoDB in provisioned mode, with the estimated peak capacity
 - C. RDS for MySQL with read replicas
 - D. ElastiCache Memcached as the primary database
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 On-demand bills per request and handles traffic changes automatically, with no capacity planning.
 
-- A: You pay for peak capacity even when nobody is playing
+- B: You pay for peak capacity even when nobody is playing
 - C: You must manage instances, and scaling writes is hard
 - D: Memcached has no persistence or replication, so it cannot be a primary database
 
@@ -230,19 +230,19 @@ A live DynamoDB table has `orderId` as its partition key. You now need to query 
 
 - A. Add an LSI with `customerId` as the sort key
 - B. Use Scan with a filter expression each time to find that customer's orders
-- C. Add a GSI with `customerId` as the partition key
-- D. Rebuild the table with `customerId` as the partition key
+- C. Rebuild the table with `customerId` as the partition key
+- D. Add a GSI with `customerId` as the partition key
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: D**
 
 A GSI can have a different partition key, can be added at any time, and the table stays available while it is built.
 
 - A: An LSI can only be defined at table creation, and it has the same partition key as the table
 - B: It reads the whole table every time, which is slow and consumes capacity
-- D: Feasible, but it means moving data and changing code, which is more work than a GSI
+- C: Feasible, but it means moving data and changing code, which is more work than a GSI
 
 </details>
 
@@ -250,19 +250,19 @@ A GSI can have a different partition key, can be added at any time, and the tabl
 
 An e-commerce site keeps its product data in DynamoDB. Read volume is high, and response time must drop from milliseconds to microseconds. The development team wants the fewest changes and can accept eventually consistent reads. What should you do?
 
-- A. Add DynamoDB Accelerator (DAX) and have the application use the DAX client
-- B. Add ElastiCache and implement lazy loading in the application
+- A. Add ElastiCache and implement lazy loading in the application
+- B. Add DynamoDB Accelerator (DAX) and have the application use the DAX client
 - C. Switch to provisioned mode and raise the read capacity
 - D. Switch to strongly consistent reads
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 DAX is a cache built for DynamoDB. It cuts the latency of eventually consistent reads to microseconds, and the application only has to swap the client.
 
-- B: Feasible, but you write the cache logic and invalidation yourself, which means more changes
+- A: Feasible, but you write the cache logic and invalidation yourself, which means more changes
 - C: More capacity does not make a single read faster
 - D: Strongly consistent reads are not faster, and DAX does not cache them
 
@@ -272,21 +272,21 @@ DAX is a cache built for DynamoDB. It cuts the latency of eventually consistent 
 
 A news site uses RDS for PostgreSQL. The home page issues thousands of identical queries per second, and the data changes only every few minutes. The company wants to reduce the database load and can accept the home page being tens of seconds out of date. What should you do?
 
-- A. Add ElastiCache with lazy loading and a 60-second TTL
+- A. Put RDS Proxy in front of the database
 - B. Add DAX
 - C. Make the database Multi-AZ
-- D. Put RDS Proxy in front of the database
+- D. Add ElastiCache with lazy loading and a 60-second TTL
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Repeated queries are answered from the cache; the TTL limits staleness to 60 seconds, which meets the requirement.
 
+- A: RDS Proxy manages connections and does not reduce the number of queries
 - B: DAX supports only DynamoDB
 - C: The Multi-AZ standby cannot serve reads, so it does not reduce the load
-- D: RDS Proxy manages connections and does not reduce the number of queries
 
 </details>
 
@@ -296,19 +296,19 @@ A website stores user sessions in a cache shared by several web servers. The com
 
 - A. ElastiCache Memcached with multiple nodes
 - B. DAX
-- C. Each web server keeps sessions in its local memory
-- D. ElastiCache for Valkey with replicas and Multi-AZ automatic failover
+- C. ElastiCache for Valkey with replicas and Multi-AZ automatic failover
+- D. Each web server keeps sessions in its local memory
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: C**
 
 Valkey (or Redis OSS) supports replication, and when the primary fails a replica is promoted to primary automatically.
 
 - A: Memcached has no replication, so a node failure loses the data on that node
 - B: DAX is a read cache for DynamoDB, not a session store
-- C: Servers cannot share sessions, and when a server is terminated its sessions are gone
+- D: Servers cannot share sessions, and when a server is terminated its sessions are gone
 
 </details>
 
@@ -318,19 +318,19 @@ A global collaboration tool needs low-latency reads and writes in Tokyo, Frankfu
 
 - A. ElastiCache Global Datastore
 - B. Aurora Global Database
-- C. One DynamoDB table per Region, synchronized with Lambda
-- D. DynamoDB global tables
+- C. DynamoDB global tables
+- D. One DynamoDB table per Region, synchronized with Lambda
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: C**
 
 Global tables make every Region readable and writable, and AWS handles replication and conflict resolution.
 
 - A: The secondary clusters are read-only, and it is a cache, not a primary database
 - B: Only the primary Region accepts writes; writes in other Regions are forwarded back to it
-- C: You handle synchronization, conflicts, and failures yourself, a heavy operational burden
+- D: You handle synchronization, conflicts, and failures yourself, a heavy operational burden
 
 </details>
 

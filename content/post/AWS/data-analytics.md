@@ -153,19 +153,19 @@ note S: 轉成 Parquet、依日期分區 [ok]
 
 一個團隊偶爾需要用 SQL 查詢存放在 S3 的 ALB 存取日誌，排查問題，一個月只查幾次。他們不想建立或管理任何伺服器，成本要最低。應該用什麼？
 
-- A. Amazon Athena
-- B. Amazon Redshift provisioned 叢集
+- A. Amazon Redshift provisioned 叢集
+- B. Amazon Athena
 - C. Amazon EMR 叢集
 - D. 把日誌載入 RDS 再查詢
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 Athena 直接用 SQL 查 S3，無伺服器，只為實際執行的查詢付費。
 
-- B、C：叢集在沒有查詢時也要付費
+- A、C：叢集在沒有查詢時也要付費
 - D：要搬資料，資料庫也不適合存放大量日誌
 
 </details>
@@ -220,20 +220,20 @@ Redshift 是為大量分析查詢設計的列式資料倉儲，適合固定報�
 一個資料湖存放客戶資料，供數十個團隊用 Athena 查詢。只有合規團隊可以看到身分證字號與電話欄位，其他團隊可以查同一張表的其他欄位。公司希望集中管理這些權限。應該怎麼做？
 
 - A. 每個團隊建立一份不含敏感欄位的資料副本
-- B. 用 Lake Formation 設定欄位層級的權限
+- B. 用 KMS 為敏感欄位建立不同的 key
 - C. 在 bucket policy 中依欄位拒絕存取
-- D. 用 KMS 為敏感欄位建立不同的 key
+- D. 用 Lake Formation 設定欄位層級的權限
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 Lake Formation 可以集中授予欄、列、儲存格層級的權限，同一張表對不同團隊呈現不同的欄位。
 
 - A：副本難以同步，儲存費加倍
+- B：S3 的加密以物件為單位，不能只加密檔案裡的某些欄位
 - C：bucket policy 管的是物件，不認得檔案裡的欄位
-- D：S3 的加密以物件為單位，不能只加密檔案裡的某些欄位
 
 </details>
 
@@ -241,20 +241,20 @@ Lake Formation 可以集中授予欄、列、儲存格層級的權限，同一�
 
 一家公司地端有一個 Hadoop 叢集，每晚執行數十個 Spark 工作，執行幾個小時。公司想搬到 AWS，程式改動要最少，成本要低，中斷的工作可以重跑。應該怎麼做？
 
-- A. 用 EMR 執行，core 節點用 On-Demand，task 節點用 Spot
+- A. 用 Redshift 執行
 - B. 全部改寫成 Lambda 函式
-- C. 用 Redshift 執行
+- C. 用 EMR 執行，core 節點用 On-Demand，task 節點用 Spot
 - D. 在 EC2 上自己安裝 Hadoop，全部用 On-Demand
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：C**
 
 EMR 執行既有的 Spark 工作幾乎不必改；task 節點不存 HDFS 資料，被 Spot 中斷只影響運算，適合用 Spot 省錢。
 
+- A：Redshift 是資料倉儲，不執行 Spark 工作
 - B：要全部改寫，Lambda 也有執行時間上限
-- C：Redshift 是資料倉儲，不執行 Spark 工作
 - D：要自己維運叢集，全部 On-Demand 也比較貴
 
 </details>
@@ -263,21 +263,21 @@ EMR 執行既有的 Spark 工作幾乎不必改；task 節點不存 HDFS 資料�
 
 一個電商網站要在商品頁提供全文搜尋，支援模糊比對與相關性排序；運維團隊也要即時分析應用程式日誌，並用圖表呈現。應該用什麼？
 
-- A. Amazon Athena
+- A. Amazon OpenSearch Service
 - B. Amazon DynamoDB
 - C. Amazon Redshift
-- D. Amazon OpenSearch Service
+- D. Amazon Athena
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 OpenSearch 是搜尋與分析引擎，提供全文搜尋、相關性排序與日誌分析，內建 Dashboards。
 
-- A：適合 SQL 查詢 S3，不是搜尋引擎
 - B：只能用鍵查詢
 - C：資料倉儲，不提供全文搜尋與相關性排序
+- D：適合 SQL 查詢 S3，不是搜尋引擎
 
 </details>
 
@@ -307,21 +307,21 @@ Spectrum 讓 Redshift 的查詢直接讀 S3 上的資料，歷史資料不必載
 
 一個 Aurora MySQL 資料庫支援線上訂單系統。業務團隊希望在 Redshift 上分析幾乎即時的訂單資料，但開發團隊不想建立與維護任何 ETL 管線。應該怎麼做？
 
-- A. 寫一個 Lambda，每分鐘查詢 Aurora 並寫入 Redshift
+- A. 建立 Aurora 到 Redshift 的 zero-ETL 整合
 - B. 每小時匯出 Aurora 快照到 S3，再用 COPY 載入
 - C. 讓業務團隊直接查 Aurora 的讀取複本
-- D. 建立 Aurora 到 Redshift 的 zero-ETL 整合
+- D. 寫一個 Lambda，每分鐘查詢 Aurora 並寫入 Redshift
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 Zero-ETL 整合自動把 Aurora 的資料同步到 Redshift，不必自己寫或維護管線。
 
-- A：要自己寫與維護同步邏輯，也容易漏資料
 - B：不是即時，還要維護匯出與載入的流程
 - C：可行，但不是 Redshift，複雜分析也會拖累複本
+- D：要自己寫與維護同步邏輯，也容易漏資料
 
 </details>
 

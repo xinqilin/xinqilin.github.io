@@ -1,7 +1,7 @@
 ---
 title: "Spring Data JPA Pageable Pagination: Specification Queries, Slice, and Keyset Deep Paging"
 description: "Implementing pagination with Spring Data JPA Pageable: dynamic queries with Specification, pagination DTOs, and a layered design, plus the performance problem of deep OFFSET paging and how Slice and keyset pagination solve it."
-sourceHash: "4921340e1c61"
+sourceHash: "cf69b7d78a04"
 ---
 
 > Applies to: Spring Boot 3 and later (`jakarta.persistence`, Hibernate 6 and later). This is a long post. If you only want to fix pagination performance on large data sets, jump straight to [OFFSET pagination performance and alternatives](#offset-pagination-performance-and-alternatives); for the trap of JOIN FETCH combined with paging, see [Detecting and Fixing JPA N+1 Queries](/en/post/database/jpa-n-plus-1/).
@@ -1661,21 +1661,7 @@ public class OptimizedRepository {
             .getResultList();
     }
     
-    /**
-     * Separates the count query from the data query
-     */
-    public Page<User> findUsersOptimized(Specification<User> spec, Pageable pageable) {
-        // Query the data first
-        List<User> content = entityManager.createQuery(buildQuery(spec, pageable))
-            .setFirstResult((int) pageable.getOffset())
-            .setMaxResults(pageable.getPageSize())
-            .getResultList();
-        
-        // Then query the total (it can be cached)
-        Long total = getCountFromCache(spec);
-        
-        return new PageImpl<>(content, pageable, total);
-    }
+    // Query the data and the total separately: see OptimizedUserService in section 4 of the performance tips
 }
 ```
 
@@ -1684,39 +1670,66 @@ public class OptimizedRepository {
 ```java
 // Problem: a large result set causes an out-of-memory error
 // Solution: use streaming queries and projections
+// UserProjection is a record with just id, username and email
 
-@Service
-public class StreamingService {
+// Add two methods to the UserRepository from earlier
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
     
-    /**
-     * Streams a large data set
-     */
-    @Transactional(readOnly = true)
-    public void processLargeDataset(Specification<User> spec) {
-        try (Stream<User> stream = userRepository.streamBySpec(spec)) {
-            stream.forEach(this::processUser);
-        }
-    }
+    // The existing query methods are omitted
     
     /**
      * Selects only the necessary columns
      */
     @Query("SELECT new com.example.dto.UserProjection(u.id, u.username, u.email) FROM User u")
     Page<UserProjection> findUserProjections(Pageable pageable);
+    
+    /**
+     * Streaming query: the caller must consume and close the Stream inside a transaction
+     */
+    @QueryHints(@QueryHint(name = "org.hibernate.fetchSize", value = "500"))
+    @Query("SELECT new com.example.dto.UserProjection(u.id, u.username, u.email) FROM User u")
+    Stream<UserProjection> streamUserProjections();
+}
+
+@Service
+public class StreamingService {
+    
+    private final UserRepository userRepository;
+    
+    public StreamingService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+    
+    /**
+     * Streams a large data set
+     */
+    @Transactional(readOnly = true)
+    public void processLargeDataset() {
+        try (Stream<UserProjection> stream = userRepository.streamUserProjections()) {
+            stream.forEach(this::processUser);
+        }
+    }
+    
+    private void processUser(UserProjection user) {
+        // Process one row at a time
+    }
 }
 ```
+
+`@QueryHints` comes from `org.springframework.data.jpa.repository` and `@QueryHint` from `jakarta.persistence`. A repository method that returns a `Stream` must be called inside a transaction, or Spring Data throws an exception. The `Stream` itself does not guarantee that the JPA provider or JDBC driver fetches in batches; whether rows really arrive in batches depends on the fetch-size hint and the driver's support.
 
 ### 3. Concurrency problems
 
 ```java
-// Problem: data changes while paging cause duplicated or missing rows
-// Solution: use snapshot isolation or version control
+// Problem: rows inserted while the user is paging push later rows onto the next page, causing duplicates
+// Approach: record the query time (snapshot) on the first page, then have every later page see only rows with createdAt <= snapshot
+// Limit: this only blocks new rows; if existing rows are updated or deleted, pages can still shift
 
 @Service
 public class ConsistentPaginationService {
     
     /**
-     * Uses a timestamp to ensure consistency
+     * Uses createdAt to exclude rows added during paging (not a database-level snapshot)
      */
     public Page<User> findUsersConsistently(UserPageRequest request, LocalDateTime snapshot) {
         Specification<User> spec = UserSpecification.withFilters(

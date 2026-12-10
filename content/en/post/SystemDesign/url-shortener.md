@@ -1,7 +1,7 @@
 ---
 title: "Design Problem: A URL Shortener, from Estimates and Code Generation to Phishing Abuse"
 description: "System Design series Part 9-1: a URL shortener from estimates; code generation, 301 vs 302, caching, click stats, cross-region lag, STRIDE for phishing and enumeration."
-sourceHash: "5e210095baae"
+sourceHash: "9fbdddaba28c"
 ---
 
 > **System Design series** Part 9-1 | Previous: [Abuse Prevention](/en/post/systemdesign/abuse-prevention/) | Next: [News Feed](/en/post/systemdesign/news-feed/) | [Series map](/en/post/systemdesign/system-design-thinking/#series-map)
@@ -18,6 +18,12 @@ The talk platform is opening a URL-shortening feature to speakers and corporate 
 - Redirect: opening the short link takes you to the original URL
 - Expiry and disabling: links stop working after the event ends; a link reported as malicious must be disabled immediately
 - Click statistics: for each link, per day, the number of clicks, unique visitors, and sources
+
+**API**
+
+- `POST /api/links`: send the original URL, optionally with a custom code and an expiry date; returns `201` with the short URL on success, or `409` if the custom code is taken
+- `GET /{code}`: returns `302` with a `Location` header (see [301 or 302](#301-or-302) for why); returns `404` for a code that does not exist, has expired, or is disabled
+- `GET /api/links/{code}/stats`: daily clicks, unique visitors, and sources over a period
 
 **Non-functional requirements**
 

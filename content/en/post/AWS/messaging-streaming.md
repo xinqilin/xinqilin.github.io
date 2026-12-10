@@ -1,7 +1,7 @@
 ---
 title: "Messaging and Streaming: SQS Visibility Timeout and DLQ, SNS Fan-out, EventBridge, Kinesis, and MSK and Amazon MQ"
 description: "AWS SAA series Part 6-1: starting from a delivery notification sent three times, this post covers the SQS visibility timeout, FIFO queues, and DLQ, SNS fan-out, EventBridge, Kinesis and Firehose, and MSK and Amazon MQ for existing Kafka and JMS applications."
-sourceHash: "5a1254c0d213"
+sourceHash: "4f81fd58da19"
 ---
 
 > **AWS SAA series** Part 6-1 | Previous: [DynamoDB and Caching](/en/post/aws/dynamodb-caching/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -218,19 +218,19 @@ SQS keeps messages until they are processed and absorbs the peak. The back end s
 A video transcoding service takes jobs from SQS, and each job takes 3 to 8 minutes. The team finds that the same video is often transcoded twice. The queue uses default settings. What is the most likely cause and fix?
 
 - A. Standard queues occasionally duplicate; switching to FIFO is enough
-- B. The visibility timeout is shorter than the processing time, so the message reappears before processing finishes; set the visibility timeout longer than the longest processing time
-- C. Long polling causes duplicates; switch to short polling
+- B. Long polling causes duplicates; switch to short polling
+- C. The visibility timeout is shorter than the processing time, so the message reappears before processing finishes; set the visibility timeout longer than the longest processing time
 - D. The message retention period is too short; extend it to 14 days
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 The default visibility timeout is 30 seconds and processing takes several minutes, so the message reappears before it is deleted and another consumer receives it.
 
 - A: FIFO deduplication covers duplicates from the sender; if processing exceeds the visibility timeout, the message is still received again
-- C: The polling method has nothing to do with duplicates
+- B: The polling method has nothing to do with duplicates
 - D: The retention period has nothing to do with duplicates
 
 </details>
@@ -307,20 +307,20 @@ A message received more than 3 times moves to the DLQ and stops using processing
 A gaming platform receives hundreds of thousands of player events per second. Three teams need to read the same data in real time: one builds a live leaderboard, one does cheat detection, and one writes to a data lake. After the cheat detection model is updated, it must be able to reprocess the past 7 days of data. What should it use?
 
 - A. An SQS standard queue
-- B. Amazon Data Firehose
+- B. Kinesis Data Streams with a retention period of 7 days or more
 - C. SNS fan-out to three Lambda functions
-- D. Kinesis Data Streams with a retention period of 7 days or more
+- D. Amazon Data Firehose
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: B**
 
 Kinesis Data Streams lets multiple consumers each read the same data, and within the retention period any of them can read again from any position.
 
 - A: A message goes to only one consumer and is deleted after processing, so it cannot be replayed
-- B: Firehose only delivers to a destination; it cannot replay, and it cannot serve multiple custom consumers
 - C: SNS does not retain messages, so it cannot replay
+- D: Firehose only delivers to a destination; it cannot replay, and it cannot serve multiple custom consumers
 
 </details>
 
@@ -328,19 +328,19 @@ Kinesis Data Streams lets multiple consumers each read the same data, and within
 
 A website wants to send click records into Amazon Redshift for analysis, and a delay of a few minutes is acceptable. The team does not want to write or maintain any consumer code. What should it use?
 
-- A. Kinesis Data Streams with a consumer the team writes
+- A. Amazon Data Firehose with Redshift as the destination
 - B. SQS with a consumer on EC2
-- C. Amazon Data Firehose with Redshift as the destination
+- C. Kinesis Data Streams with a consumer the team writes
 - D. Amazon MSK
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 Firehose is a managed delivery service. It buffers and then writes to Redshift, with no consumer to write.
 
-- A, B: You must write and maintain the consumer yourself
+- B, C: You must write and maintain the consumer yourself
 - D: You must manage Kafka topics and consumers, which is a heavier operational burden
 
 </details>
@@ -349,19 +349,19 @@ Firehose is a managed delivery service. It buffers and then writes to Redshift, 
 
 A company's on-premises order system uses Apache ActiveMQ, and the application sends and receives messages over JMS. The company wants to move it to AWS, reduce broker operations, and not change the application's code. What should it use?
 
-- A. Amazon MQ
+- A. Amazon Kinesis Data Streams
 - B. Amazon SQS
 - C. Amazon SNS
-- D. Amazon Kinesis Data Streams
+- D. Amazon MQ
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Amazon MQ is managed ActiveMQ and RabbitMQ, and it supports standard protocols such as JMS, so the application does not need to be rewritten.
 
-- B, C, D: All of them require rewriting the application's send and receive logic
+- A, B, C: All of them require rewriting the application's send and receive logic
 
 </details>
 

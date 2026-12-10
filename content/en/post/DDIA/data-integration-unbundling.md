@@ -16,7 +16,7 @@ In its fourth year, the logistics platform starts offering cash on delivery (COD
 title: Collected once, paid out twice
 actors: APP Driver App | GW API gateway | PAY COD service | MR Merchant payout
 APP -> GW: Collect 1,200
-  At 9 p.m., a driver completes a cash-on-delivery parcel in the mountains and collects NT$1,200 in cash. The app sends the collection record.
+  At 9 p.m., a driver completes a cash-on-delivery parcel in the mountains and collects NT$1,200 (New Taiwan dollars, about 30 to the US dollar) in cash. The app sends the collection record.
 GW -> PAY: Request ID r-81
   The API gateway generates a request ID for every incoming HTTP request. The COD service uses it as the idempotency key, and the write succeeds.
 GW --> APP: Timeout [danger]

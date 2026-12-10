@@ -1,7 +1,7 @@
 ---
 title: "Encryption and Secrets: KMS and Envelope Encryption, S3, EBS, and RDS Encryption, Secrets Manager and Parameter Store, and ACM and CloudHSM"
 description: "AWS SAA series Part 1-2: starting from a batch job that used up the KMS request quota, this post covers envelope encryption and key policies, S3, EBS, and RDS encryption, Secrets Manager versus Parameter Store, and ACM versus CloudHSM."
-sourceHash: "e59724fbfb44"
+sourceHash: "7b5ff0877029"
 ---
 
 > **AWS SAA series** Part 1-2 | Previous: [Identity and Multiple Accounts](/en/post/aws/iam-multi-account/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -207,19 +207,19 @@ Common traps:
 An application writes many small objects to S3 every second, and the bucket uses SSE-KMS with a customer managed key. At peak, writes start failing, and CloudWatch shows KMS requests being throttled. Which approach most fundamentally fixes this while also lowering cost?
 
 - A. Switch to SSE-C
-- B. Enable S3 Bucket Key on the bucket
-- C. Use a different customer managed key for each object
+- B. Use a different customer managed key for each object
+- C. Enable S3 Bucket Key on the bucket
 - D. Increase the application's retry count
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Bucket Key lets S3 generate data keys locally with a short-lived bucket-level key, cutting requests to KMS by up to 99% and lowering KMS request charges at the same time.
 
 - A: SSE-C makes the application store and send the keys itself, which changes the security model and is not what the question asks for
-- C: The quota is counted per account and Region and shared by all keys, so more keys do not help
+- B: The quota is counted per account and Region and shared by all keys, so more keys do not help
 - D: Retries only add more requests and make the throttling worse
 
 </details>
@@ -229,20 +229,20 @@ Bucket Key lets S3 generate data keys locally with a short-lived bucket-level ke
 An unencrypted RDS for PostgreSQL instance now has to encrypt data at rest because of an audit requirement. What should you do?
 
 - A. Modify the instance, turn on the encryption option, and apply it in the next maintenance window
-- B. Create a snapshot, copy it as an encrypted snapshot, then restore a new instance from the encrypted snapshot
+- B. Use disk encryption at the operating system level
 - C. Create an encrypted read replica, then promote it to the primary instance
-- D. Use disk encryption at the operating system level
+- D. Create a snapshot, copy it as an encrypted snapshot, then restore a new instance from the encrypted snapshot
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 RDS can only turn on encryption at creation. An existing instance has to go through a snapshot: specify encryption and the KMS key when copying, restore a new instance, and finally switch the application's connections over.
 
 - A: There is no such option
+- B: RDS is a managed service, and you cannot reach its operating system
 - C: An unencrypted instance cannot have an encrypted read replica
-- D: RDS is a managed service, and you cannot reach its operating system
 
 </details>
 
@@ -250,20 +250,20 @@ RDS can only turn on encryption at creation. An existing instance has to go thro
 
 A company wants to share an AMI with a partner's AWS account. The AMI's EBS snapshot is encrypted with the account's default `aws/ebs` key. The partner's instance launch fails. How should this be fixed?
 
-- A. Add the partner's account to the `aws/ebs` key policy
+- A. Re-encrypt the snapshot with a customer managed key (specified when copying the AMI), allow the partner's account to use it in the key policy, then share the AMI
 - B. Change the snapshot to unencrypted and then share it
-- C. Re-encrypt the snapshot with a customer managed key (specified when copying the AMI), allow the partner's account to use it in the key policy, then share the AMI
+- C. Add the partner's account to the `aws/ebs` key policy
 - D. Ask the partner to create a key with the same `aws/ebs` name in their own account
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 A snapshot encrypted with an AWS managed key cannot be shared, because its key policy cannot be changed. Re-encrypt it with a customer managed key and allow the partner's account to use that key in the key policy.
 
-- A: The key policy of an AWS managed key cannot be modified
 - B: An encrypted snapshot cannot be turned into an unencrypted one directly, and doing so would violate the security requirement
+- C: The key policy of an AWS managed key cannot be modified
 - D: Each account's `aws/ebs` is a different key, so a matching name means nothing
 
 </details>
@@ -272,21 +272,21 @@ A snapshot encrypted with an AWS managed key cannot be shared, because its key p
 
 An application connects to Amazon Aurora MySQL. The company requires the database password to change automatically every 30 days, the application must not hold the password in code or configuration files, and the operational burden must be minimal. Which approach should you choose?
 
-- A. Store it in a Parameter Store SecureString, and have an engineer update it manually every 30 days
+- A. Store it in Secrets Manager with managed rotation turned on, and have the application fetch the password from Secrets Manager when it connects
 - B. Connect to the database with an IAM user's access keys
 - C. Store it in an encrypted S3 object, and write a Lambda function to update it every 30 days
-- D. Store it in Secrets Manager with managed rotation turned on, and have the application fetch the password from Secrets Manager when it connects
+- D. Store it in a Parameter Store SecureString, and have an engineer update it manually every 30 days
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 Secrets Manager has managed rotation for Aurora, so you do not write a rotation function; the application reads from Secrets Manager every time, so a changed password needs no code change.
 
-- A: Parameter Store has no automatic rotation, and manual updates do not meet the least-operations requirement
 - B: An access key is not a database password; Aurora supports IAM database authentication, but it uses a temporary token generated by a role, not a long-term key
 - C: You would have to write the rotation and database password sync logic yourself, which is a heavy operational burden
+- D: Parameter Store has no automatic rotation, and manual updates do not meet the least-operations requirement
 
 </details>
 
@@ -294,19 +294,19 @@ Secrets Manager has managed rotation for Aurora, so you do not write a rotation 
 
 A financial institution is required by regulation to keep its encryption keys in a single-tenant hardware security module that only the company manages. The company also wants S3 and EBS to keep using native server-side encryption. What is the most suitable approach?
 
-- A. Use a KMS customer managed key whose key material is stored in the company's own CloudHSM cluster (CloudHSM key store)
-- B. Use a KMS AWS managed key
+- A. Use a KMS AWS managed key
+- B. Use a KMS customer managed key whose key material is stored in the company's own CloudHSM cluster (CloudHSM key store)
 - C. Call CloudHSM directly in the application to encrypt each object, then upload it to S3
 - D. Use SSE-S3
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 A CloudHSM key store puts the KMS key's key material in a single-tenant CloudHSM cluster that you manage, while keeping KMS's native integration with S3 and EBS.
 
-- B, D: The keys are in multi-tenant KMS or managed by S3, which does not meet the single-tenant requirement
+- A, D: The keys are in multi-tenant KMS or managed by S3, which does not meet the single-tenant requirement
 - C: It can meet the regulation, but it loses the native integration, and every application has to handle encryption itself, which does not meet "keep using native encryption"
 
 </details>
@@ -315,21 +315,21 @@ A CloudHSM key store puts the KMS key's key material in a single-tenant CloudHSM
 
 A website's origin is an ALB in the Tokyo Region, with CloudFront in front, and it needs to serve HTTPS on the custom domain `www.example.com`. The team requested a certificate in ACM in the Tokyo Region but cannot find it in the CloudFront settings. What should they do?
 
-- A. Request a certificate for the same domain in ACM in US East (N. Virginia) for CloudFront to use
+- A. Move the ALB to the US East Region
 - B. Export the Tokyo ACM certificate and import it into CloudFront
 - C. Upload a self-signed certificate to the IAM server certificate store instead
-- D. Move the ALB to the US East Region
+- D. Request a certificate for the same domain in ACM in US East (N. Virginia) for CloudFront to use
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 CloudFront can only use ACM certificates in US East (`us-east-1`). The ALB's certificate stays in ACM in Tokyo, one on each side.
 
+- A: The certificate's location has nothing to do with the origin's location, so there is no need to move
 - B: A regular ACM public certificate cannot be exported
 - C: Browsers do not trust self-signed certificates
-- D: The certificate's location has nothing to do with the origin's location, so there is no need to move
 
 </details>
 
@@ -338,20 +338,20 @@ CloudFront can only use ACM certificates in US East (`us-east-1`). The ALB's cer
 A company has a system in each of Tokyo and Singapore. The application in Tokyo uses KMS to client-side encrypt data, then copies the ciphertext to Singapore, where the system must be able to decrypt it directly, without a cross-Region call to KMS in Tokyo on every decryption. What should it use?
 
 - A. One customer managed key in each Region
-- B. Switch to SSE-S3
+- B. A Multi-Region key
 - C. Export the Tokyo KMS key to Singapore
-- D. A Multi-Region key
+- D. Switch to SSE-S3
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: B**
 
 A Multi-Region key has the same key ID and key material in different Regions, so data encrypted in one Region can be decrypted in another Region with the corresponding key.
 
 - A: Two independent keys have different key material, so Singapore cannot decrypt data encrypted in Tokyo
-- B: SSE-S3 is encryption on the S3 side, and does not apply to client-side encryption done by the application itself
 - C: The key material of a KMS key cannot be exported
+- D: SSE-S3 is encryption on the S3 side, and does not apply to client-side encryption done by the application itself
 
 </details>
 

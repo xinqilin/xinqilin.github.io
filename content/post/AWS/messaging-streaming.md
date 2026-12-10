@@ -222,19 +222,19 @@ SQS 保留訊息直到被處理，吸收尖峰；後端依佇列長度擴展，�
 一個影片轉檔服務從 SQS 取出工作，每個工作要處理 3 到 8 分鐘。團隊發現同一個影片常被轉檔兩次。佇列使用預設設定。最可能的原因與修正是？
 
 - A. 標準佇列偶爾重複，改成 FIFO 就好
-- B. 可見性逾時比處理時間短，訊息在處理完之前重新出現；把可見性逾時設成比最長處理時間更長
-- C. 長輪詢造成重複，改成短輪詢
+- B. 長輪詢造成重複，改成短輪詢
+- C. 可見性逾時比處理時間短，訊息在處理完之前重新出現；把可見性逾時設成比最長處理時間更長
 - D. 訊息保留期間太短，延長到 14 天
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 預設的可見性逾時是 30 秒，處理要好幾分鐘，訊息在刪除前就重新出現，被另一個消費者取走。
 
 - A：FIFO 的去重是針對送出端的重複，處理超過可見性逾時一樣會被再次取走
-- C：輪詢方式與重複無關
+- B：輪詢方式與重複無關
 - D：保留期間與重複無關
 
 </details>
@@ -311,20 +311,20 @@ SNS 把事件扇出到每個系統自己的 SQS 佇列；某個系統當機時�
 一個遊戲平台每秒收到數十萬筆玩家事件。三個團隊要即時讀取同一份資料：一個做即時排行，一個做作弊偵測，一個寫進資料湖。作弊偵測的模型更新後，要能重新處理過去 7 天的資料。應該用什麼？
 
 - A. SQS 標準佇列
-- B. Amazon Data Firehose
+- B. Kinesis Data Streams，保留期間 7 天以上
 - C. SNS 扇出到三個 Lambda
-- D. Kinesis Data Streams，保留期間 7 天以上
+- D. Amazon Data Firehose
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：B**
 
 Kinesis Data Streams 讓多個消費者各自讀同一份資料，保留期間內可以從任何位置重新讀取。
 
 - A：一則訊息只給一個消費者，處理完就刪除，不能重播
-- B：Firehose 只負責送到目的地，不能重播，也不能給多個自訂消費者讀
 - C：SNS 不保留，不能重播
+- D：Firehose 只負責送到目的地，不能重播，也不能給多個自訂消費者讀
 
 </details>
 
@@ -332,19 +332,19 @@ Kinesis Data Streams 讓多個消費者各自讀同一份資料，保留期間�
 
 一個網站要把點擊紀錄送進 Amazon Redshift 做分析，可以接受幾分鐘的延遲。團隊不想寫或維護任何消費者程式。應該用什麼？
 
-- A. Kinesis Data Streams 加上自己寫的消費者
+- A. Amazon Data Firehose，目的地設為 Redshift
 - B. SQS 加上 EC2 上的消費者
-- C. Amazon Data Firehose，目的地設為 Redshift
+- C. Kinesis Data Streams 加上自己寫的消費者
 - D. Amazon MSK
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：A**
 
 Firehose 是託管的傳送服務，緩衝後寫入 Redshift，不必寫消費者。
 
-- A、B：要自己寫與維護消費者
+- B、C：要自己寫與維護消費者
 - D：要管理 Kafka 的主題與消費者，維運負擔較大
 
 </details>
@@ -353,19 +353,19 @@ Firehose 是託管的傳送服務，緩衝後寫入 Redshift，不必寫消費�
 
 一家公司地端的訂單系統使用 Apache ActiveMQ，應用程式透過 JMS 收送訊息。公司要把它搬到 AWS，減少 broker 的維運，而且不想改應用程式的程式碼。應該用什麼？
 
-- A. Amazon MQ
+- A. Amazon Kinesis Data Streams
 - B. Amazon SQS
 - C. Amazon SNS
-- D. Amazon Kinesis Data Streams
+- D. Amazon MQ
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Amazon MQ 是託管的 ActiveMQ 與 RabbitMQ，支援 JMS 等標準協定，應用程式不必改寫。
 
-- B、C、D：都要改寫應用程式的收送邏輯
+- A、B、C：都要改寫應用程式的收送邏輯
 
 </details>
 

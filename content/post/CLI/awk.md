@@ -103,8 +103,12 @@ awk -F'[,:]' '{print $1, $3}' file.txt               # 多個分隔符
 
 # 在程式中設定
 awk 'BEGIN {FS=","} {print $1, $2}' data.csv         # 在 BEGIN 中設定
-awk '{FS=","} NR>1 {print $1, $2}' data.csv          # 動態改變分隔符
+awk '{FS=","} NR>1 {print $1, $2}' data.csv          # 動態改變分隔符（第一筆記錄已用舊 FS 切完，見下方說明）
 ```
+
+> **CSV 的限制**：`-F,` 只是照逗號切開，遇到引號內含逗號的欄位（例如 `"Smith, John",30`）會被錯切成兩欄。gawk 可用 `FPAT` 以欄位內容定義欄位，例如 `BEGIN {FPAT = "([^,]*)|(\"([^\"]|\"\")+\")"}`（gawk 限定，欄位仍帶著外層引號，引號內含換行也處理不了）；資料不單純時，改用專用的 CSV 工具。
+
+> **FS 的生效時機**：依 POSIX，記錄是在讀入時就切好欄位，所以在主區塊裡才設定 `FS`，第一筆記錄仍用舊的 FS 切，從第二筆才生效。要讓全部記錄生效，請用 `-F` 或寫在 `BEGIN`。
 
 ### 輸出欄位分隔符
 
@@ -928,7 +932,7 @@ awk '{print $3, $0}' file.txt | sort -nr | awk '{$1=""; print}'
 ### 3. 與資料庫整合
 
 ```bash
-# 生成 SQL 插入語句
+# 生成 SQL 插入語句（值沒有跳脫，引號或逗號會壞掉，只適合示範，不可用於真實資料）
 awk -F, '
 NR>1 {
     printf "INSERT INTO users (name, age, city) VALUES (\"%s\", %d, \"%s\");\n",
@@ -975,7 +979,11 @@ awk '/start/,/end/ {if(/important/) print}' file.txt  # 複雜模式
 awk 'BEGIN{PROCINFO["sorted_in"]="@val_num_desc"} ...'  # 進階特性（gawk 限定）
 ```
 
-AWK 是文本處理和資料分析的強大工具，掌握其核心概念和常用技巧，能夠大幅提升資料處理的效率和準確性。記住：AWK 的核心在於模式-動作程式設計思維，善用這個特性能夠解決複雜的文本處理問題。
+使用 AWK 時記住三條規則：
+
+1. **分隔符用 `-F` 或 `BEGIN` 設定**：在主區塊裡才改 `FS`，第一筆記錄已經用舊值切完。
+2. **優先寫 POSIX 功能，gawk 限定的要標清楚**：`asort`、`PROCINFO`、陣列的陣列在 macOS 的 BSD awk 上會報錯，或靜默不排序。
+3. **帶引號的 CSV 用真正的 CSV 解析器**：`-F,` 切不開引號內的逗號；`FPAT` 能應付多數情況，資料複雜就換專用工具。
 
 ## 參考資料
 

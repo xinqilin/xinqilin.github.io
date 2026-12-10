@@ -1,7 +1,7 @@
 ---
 title: "Cost Optimization: Purchase Options, Data Transfer Charges, and Budgets, Cost Anomaly Detection, Cost Explorer, Compute Optimizer, and Trusted Advisor"
 description: "AWS SAA series Part 7-3: starting from a sandbox account that burned a month of budget over a long weekend, this post covers purchase options, data transfer charges, Budgets, Cost Explorer, Compute Optimizer, and Trusted Advisor."
-sourceHash: "5809f91990df"
+sourceHash: "1d7993b9fd55"
 ---
 
 > **AWS SAA series** Part 7-3 | Previous: [Disaster Recovery and Migration](/en/post/aws/disaster-recovery-migration/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -182,21 +182,21 @@ New decisions in this post:
 
 A company has very steady compute usage, including several EC2 families, ECS on Fargate, and Lambda. It may change instance families in the future, and may move some services to another Region. The company wants a discount in exchange for a commitment while keeping flexibility. What should it buy?
 
-- A. Compute Savings Plans
+- A. Spot Instances
 - B. EC2 Instance Savings Plans
 - C. Standard Reserved Instances
-- D. Spot Instances
+- D. Compute Savings Plans
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Compute Savings Plans apply to any family, size, Region, and operating system, and also cover Fargate and Lambda.
 
+- A: Spot can be interrupted, and it is not a way to trade a commitment for a discount
 - B: Tied to one family in one Region, and does not cover Fargate or Lambda
 - C: Tied to instance attributes, and does not cover Fargate or Lambda
-- D: Spot can be interrupted, and it is not a way to trade a commitment for a discount
 
 </details>
 
@@ -273,19 +273,19 @@ A company has 60 accounts. Each account's spend varies widely and also changes w
 
 - A. AWS Compute Optimizer
 - B. AWS Budgets, with a fixed threshold per account
-- C. AWS Pricing Calculator
-- D. AWS Cost Anomaly Detection
+- C. AWS Cost Anomaly Detection
+- D. AWS Pricing Calculator
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: C**
 
 Cost Anomaly Detection uses machine learning to learn the usual spending pattern and finds anomalies, so you do not set thresholds yourself.
 
 - A: Gives size recommendations, not anomaly notifications
 - B: A fixed threshold reflects seasonal changes poorly, and you would have to maintain 60 of them
-- C: Used for estimating beforehand
+- D: Used for estimating beforehand
 
 </details>
 
@@ -315,21 +315,21 @@ Compute Optimizer analyzes CloudWatch metrics and recommends sizes for EC2, Auto
 
 A research institute publishes a dataset of several hundred TB in S3, and AWS accounts of other companies will download it in large volumes. The institute wants the downloading account to pay for the transfer and the requests. What should it do?
 
-- A. Create an IAM user for each downloader
+- A. Enable Requester Pays on the bucket
 - B. Put the dataset behind CloudFront
 - C. Switch to S3 Glacier Deep Archive
-- D. Enable Requester Pays on the bucket
+- D. Create an IAM user for each downloader
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 With Requester Pays enabled, the requester pays for requests and transfer, and the bucket owner pays only for storage.
 
-- A: Adds management work and does not change who pays
 - B: Lowers latency and part of the transfer cost, but the institute still pays
 - C: Retrieval involves waiting, and it does not change who pays
+- D: Adds management work and does not change who pays
 
 </details>
 

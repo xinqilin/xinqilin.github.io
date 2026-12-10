@@ -1,7 +1,7 @@
 ---
 title: "Caching in Depth: Hit Ratio Math, Write-Order Races, Penetration, Breakdown, Avalanche, and Multi-Level Caches"
 description: "System Design series Part 2-3: hit ratio math, cache-aside write races, penetration, breakdown, avalanche, hot keys, multi-level caches, and evict-after-commit in Spring."
-sourceHash: "cee09da3bd3e"
+sourceHash: "12d2ac4d0d90"
 ---
 
 > **System Design series** Part 2-3 | Previous: [Load Balancing in Depth](/en/post/systemdesign/load-balancing/) | Next: [CDNs and HTTP Caching](/en/post/systemdesign/cdn/) | [Series map](/en/post/systemdesign/system-design-thinking/#series-map)
@@ -234,7 +234,7 @@ Redis's `maxmemory-policy` **defaults to `noeviction`**: when memory is full, it
 
 **Penetration**: caching empty results is the simplest fix, but keep the TTL short, or a product will still be treated as nonexistent after it is listed. If an attacker can generate an unlimited number of different IDs, the empty results fill up the cache instead; then put a Bloom filter at the very front to decide "this ID definitely does not exist" (see [Bloom Filters and HyperLogLog](/en/post/systemdesign/bloom-filter-hyperloglog/)). The cheapest line of defense is actually parameter validation: reject requests whose ID has the wrong format or is out of range.
 
-**Breakdown**: the moment a hot key expires, every request misses, every request queries the database, and every request fills the cache. The fix is to let only one request at a time rebuild a given key, a technique called **single-flight**:
+**Breakdown** (in English sources usually called cache stampede, dogpile, or thundering herd): the moment a hot key expires, every request misses, every request queries the database, and every request fills the cache. The fix is to let only one request at a time rebuild a given key, a technique called **single-flight**:
 
 ```java
 public final class SingleFlight<K, V> {

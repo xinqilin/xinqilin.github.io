@@ -1,7 +1,7 @@
 ---
 title: "VPC: Subnets and Routing, NAT and VPC Endpoints, Security Groups and NACLs, and Peering, Transit Gateway, and PrivateLink"
 description: "AWS SAA series Part 2-1: starting from a NAT Gateway bill, this post covers subnets and routing, NAT and VPC endpoints, security groups and network ACLs, and the three ways to connect multiple VPCs: Peering, Transit Gateway, and PrivateLink."
-sourceHash: "1ee0a2679a8c"
+sourceHash: "4812bd479856"
 ---
 
 > **AWS SAA series** Part 2-1 | Previous: [Edge Protection and Threat Detection](/en/post/aws/edge-protection-threat-detection/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -190,19 +190,19 @@ Common traps:
 
 An application runs in private subnets across three AZs. It needs to download package updates from the internet, but it must not accept inbound connections from the internet. The solution must be highly available with the least operational overhead. What should you do?
 
-- A. Create one NAT Gateway in one public subnet, and point the default route of every private subnet to it
-- B. Create a NAT Gateway in the public subnet of each AZ, and point each AZ's private subnet route to the NAT Gateway in the same AZ
+- A. Create a NAT Gateway in the public subnet of each AZ, and point each AZ's private subnet route to the NAT Gateway in the same AZ
+- B. Create one NAT Gateway in one public subnet, and point the default route of every private subnet to it
 - C. Create one NAT instance in each AZ, and use Auto Scaling to maintain the count
 - D. Attach an Internet Gateway directly to the private subnets
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 A NAT Gateway is an AZ-level resource. Having one per AZ, with routes pointing to the one in the same AZ, keeps a single AZ failure from cutting off every subnet.
 
-- A: when the AZ that holds the single NAT Gateway fails, all private subnets lose internet access
+- B: when the AZ that holds the single NAT Gateway fails, all private subnets lose internet access
 - C: a NAT instance must be managed and patched by you, which is a heavy operational burden
 - D: an Internet Gateway attaches to a VPC, not to a subnet; and a subnet with a route to an IGW becomes a public subnet that can accept inbound connections
 
@@ -212,21 +212,21 @@ A NAT Gateway is an AZ-level resource. Having one per AZ, with routes pointing t
 
 A data processing job in a private subnet reads and writes tens of TB of data to and from S3 every day, and all of that traffic goes through a NAT Gateway. The company wants to lower the cost, and the data must not traverse the internet. What is the most cost-effective approach?
 
-- A. Create a gateway endpoint for S3 and add it to the private subnet's route table
+- A. Move the job to a public subnet and access S3 directly through the Internet Gateway
 - B. Create an interface endpoint for S3
 - C. Enable S3 Transfer Acceleration
-- D. Move the job to a public subnet and access S3 directly through the Internet Gateway
+- D. Create a gateway endpoint for S3 and add it to the private subnet's route table
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 The gateway endpoint for S3 is free, and traffic goes from the VPC straight to S3 without passing through NAT.
 
+- A: the traffic would traverse the internet, which violates the requirement, and the instances would also need public IPs
 - B: an interface endpoint also avoids NAT, but it is billed by the hour and by traffic, so it costs more than a gateway endpoint
 - C: Transfer Acceleration speeds up long-distance transfers and costs extra
-- D: the traffic would traverse the internet, which violates the requirement, and the instances would also need public IPs
 
 </details>
 
@@ -258,19 +258,19 @@ A company has 20 VPCs across 6 accounts, plus a Site-to-Site VPN back to its hea
 
 - A. Create VPC Peering between every two VPCs that need to communicate, and have each VPC build its own VPN
 - B. Create a PrivateLink endpoint service in every VPC
-- C. Transit Gateway, shared to the other accounts with RAM, with the VPCs and the VPN attached and the Transit Gateway route tables controlling who can reach whom
-- D. Merge all VPCs into one
+- C. Merge all VPCs into one
+- D. Transit Gateway, shared to the other accounts with RAM, with the VPCs and the VPN attached and the Transit Gateway route tables controlling who can reach whom
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: D**
 
 Transit Gateway is a hub that the VPCs and the VPN all attach to. It supports transitive routing, uses route tables to decide which VPCs can communicate, and can be shared across accounts with RAM.
 
 - A: Peering is not transitive and cannot use the other side's VPN; a mesh of 20 VPCs is hard to manage
 - B: PrivateLink exposes a single service, not network connectivity
-- D: impractical, and it breaks account isolation
+- C: impractical, and it breaks account isolation
 
 </details>
 
@@ -299,21 +299,21 @@ PrivateLink exposes only one service, and customers reach it through an interfac
 
 A company is connected to AWS through Direct Connect. An on-premises application needs to access S3 privately, without traversing the internet. What should the company do?
 
-- A. Create an S3 gateway endpoint in the VPC, and have on-premises use it over Direct Connect
+- A. Create an S3 interface endpoint in the VPC, and have on-premises reach the endpoint's private IP over Direct Connect
 - B. Enable S3 Transfer Acceleration
 - C. Run a proxy server in the VPC that accesses S3 through a NAT Gateway
-- D. Create an S3 interface endpoint in the VPC, and have on-premises reach the endpoint's private IP over Direct Connect
+- D. Create an S3 gateway endpoint in the VPC, and have on-premises use it over Direct Connect
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 An interface endpoint has a private IP inside the VPC, which on-premises can reach over Direct Connect.
 
-- A: a gateway endpoint works through the VPC's route tables, so on-premises cannot use it
 - B: Transfer Acceleration uses the internet and edge locations; it is not a private connection
 - C: going through a NAT Gateway means going over the internet, and it adds a server to maintain
+- D: a gateway endpoint works through the VPC's route tables, so on-premises cannot use it
 
 </details>
 
@@ -321,20 +321,20 @@ An interface endpoint has a private IP inside the VPC, which on-premises can rea
 
 The security team finds that an IP range keeps scanning the web servers in a public subnet. They need to block that range immediately, with all other traffic unaffected. What should they do?
 
-- A. Add a deny rule to the subnet's NACL with a lower rule number than the allow rules
+- A. Move the web servers to a private subnet
 - B. Add a rule that denies the IP range to the web servers' security group
-- C. Move the web servers to a private subnet
+- C. Add a deny rule to the subnet's NACL with a lower rule number than the allow rules
 - D. Enable GuardDuty
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: C**
 
 A NACL can deny, and it evaluates rules starting from the lowest number; the deny rule's number must be lower than the rules that allow HTTP/HTTPS so that it takes effect first.
 
+- A: users could not reach the servers either
 - B: a security group can only allow, not deny
-- C: users could not reach the servers either
 - D: GuardDuty only detects; it does not block
 
 </details>

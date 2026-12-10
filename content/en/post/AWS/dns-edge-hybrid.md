@@ -1,7 +1,7 @@
 ---
 title: "DNS, Edge, and Hybrid Connectivity: Route 53 Routing Policies, CloudFront and Global Accelerator, Site-to-Site VPN and Direct Connect"
 description: "AWS SAA series Part 2-2: starting from an acquired warehousing company that could not reach the platform, this post covers Route 53 alias records and routing policies, hybrid DNS with VPC Resolver, CloudFront and Global Accelerator, and Site-to-Site VPN versus Direct Connect."
-sourceHash: "3e24a6a3f5b6"
+sourceHash: "26f40b473222"
 ---
 
 > **AWS SAA series** Part 2-2 | Previous: [VPC](/en/post/aws/vpc-networking/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -230,19 +230,19 @@ Failover routing is built for active-passive: it returns only the primary record
 A video company's licensing terms say that users in Germany may connect only to the Frankfurt site, and users in all other countries connect to the Tokyo site. Which routing policy should be used?
 
 - A. Latency routing
-- B. Geolocation routing: Germany points to Frankfurt, and the default record points to Tokyo
-- C. Geoproximity routing
+- B. Geoproximity routing
+- C. Geolocation routing: Germany points to Frankfurt, and the default record points to Tokyo
 - D. Weighted routing
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Geolocation decides the answer by the user's location, which fits licensing and regulation; set a default record so that all other countries get an answer.
 
 - A: Lowest latency does not guarantee that German users reach Frankfurt, or that users elsewhere never reach Frankfurt
-- C: Geoproximity depends on distance and bias, so which side a country near the boundary lands on is unclear, which does not suit a regulatory requirement
+- B: Geoproximity depends on distance and bias, so which side a country near the boundary lands on is unclear, which does not suit a regulatory requirement
 - D: Weights have nothing to do with the user's location
 
 </details>
@@ -273,20 +273,20 @@ OAC makes the bucket accept requests only from the specified CloudFront distribu
 
 A multiplayer game uses UDP, with servers behind NLBs in Tokyo and Frankfurt. Many enterprise customers have firewalls that allow only allowlisted IPs, and when one Region fails, traffic must switch within seconds. What should be used?
 
-- A. CloudFront
+- A. Global Accelerator, with the NLBs in both Regions as endpoints
 - B. Route 53 latency routing
-- C. Global Accelerator, with the NLBs in both Regions as endpoints
+- C. CloudFront
 - D. Give each NLB an Elastic IP and have customers allowlist all of them
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 Global Accelerator provides two fixed anycast IPs, supports UDP, has built-in health checks, and switches over without being affected by DNS caching.
 
-- A: CloudFront handles only HTTP-family protocols
 - B: DNS switchover is affected by client and resolver caching, so it cannot reach seconds; it also has no fixed IPs
+- C: CloudFront handles only HTTP-family protocols
 - D: The number of IPs grows with every Region, and switching still depends on DNS
 
 </details>
@@ -295,21 +295,21 @@ Global Accelerator provides two fixed anycast IPs, supports UDP, has built-in he
 
 A company is connected to AWS through Direct Connect. The services in the VPC are registered in the Route 53 private hosted zone `corp.internal`. On-premises servers must be able to resolve these names, and on-premises must keep its own DNS servers. What should be done?
 
-- A. Create a VPC Resolver inbound endpoint in the VPC, and have the on-premises DNS forward queries for `corp.internal` to the endpoint's IPs
+- A. Add each service's IP to the on-premises hosts file
 - B. Change `corp.internal` to a public hosted zone
 - C. Create an outbound endpoint in the VPC
-- D. Add each service's IP to the on-premises hosts file
+- D. Create a VPC Resolver inbound endpoint in the VPC, and have the on-premises DNS forward queries for `corp.internal` to the endpoint's IPs
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 An inbound endpoint lets DNS queries from outside the VPC (on-premises) reach the VPC's resolver, so the private zone can be resolved.
 
+- A: IPs change, and every server would need to be maintained
 - B: Internal names would be exposed on the internet
 - C: Outbound runs in the opposite direction; it lets the VPC look up on-premises names
-- D: IPs change, and every server would need to be maintained
 
 </details>
 
@@ -317,19 +317,19 @@ An inbound endpoint lets DNS queries from outside the VPC (on-premises) reach th
 
 An online course platform serves HLS video through CloudFront, and each video consists of hundreds of segment files. Only paying members may watch, and the platform does not want to change the existing video URLs on its website. What should be used?
 
-- A. Signed cookies
-- B. Generate a signed URL for each segment file
+- A. Generate a signed URL for each segment file
+- B. Signed cookies
 - C. Make the S3 bucket private and do nothing else
 - D. CloudFront geographic restrictions
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 A signed cookie authorizes a set of files at once without changing the URLs, which fits HLS video made of many segments.
 
-- B: It needs a signed URL for each of hundreds of segments, and the player would have to switch to those URLs
+- A: It needs a signed URL for each of hundreds of segments, and the player would have to switch to those URLs
 - C: It only stops everyone from reading S3 directly and does not tell members apart
 - D: Geographic restrictions work by country, not by membership
 

@@ -194,19 +194,19 @@ Transit Gateway 還有一個常見的用法是**集中檢查**：把 1-3 的 Net
 
 一個應用程式部署在三個 AZ 的私有子網路，需要從網際網路下載套件更新，但不能接受從網際網路主動連入。要求高可用，維運負擔最小。應該怎麼做？
 
-- A. 在一個公開子網路建一個 NAT Gateway，所有私有子網路的預設路由都指向它
-- B. 在每個 AZ 的公開子網路各建一個 NAT Gateway，每個 AZ 的私有子網路路由指向同 AZ 的 NAT Gateway
+- A. 在每個 AZ 的公開子網路各建一個 NAT Gateway，每個 AZ 的私有子網路路由指向同 AZ 的 NAT Gateway
+- B. 在一個公開子網路建一個 NAT Gateway，所有私有子網路的預設路由都指向它
 - C. 在每個 AZ 建一台 NAT instance，用 Auto Scaling 維持數量
 - D. 把 Internet Gateway 直接接到私有子網路
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：A**
 
 NAT Gateway 是 AZ 層級的資源，每個 AZ 一個、路由指向同 AZ，才不會因為一個 AZ 故障而全部斷線。
 
-- A：單一 NAT Gateway 所在的 AZ 故障時，所有私有子網路都斷網
+- B：單一 NAT Gateway 所在的 AZ 故障時，所有私有子網路都斷網
 - C：NAT instance 要自己管理、修補，維運負擔大
 - D：Internet Gateway 接在 VPC 上，不接子網路；而且子網路有到 IGW 的路由就變成公開子網路，可以被連入
 
@@ -216,21 +216,21 @@ NAT Gateway 是 AZ 層級的資源，每個 AZ 一個、路由指向同 AZ，才
 
 一個資料處理工作在私有子網路，每天從 S3 讀寫數十 TB 的資料，流量都經過 NAT Gateway。公司要降低費用，資料不能經過網際網路。最省錢的做法是？
 
-- A. 為 S3 建立 gateway endpoint，加到私有子網路的路由表
+- A. 把工作移到公開子網路，直接透過 Internet Gateway 存取 S3
 - B. 為 S3 建立 interface endpoint
 - C. 開啟 S3 Transfer Acceleration
-- D. 把工作移到公開子網路，直接透過 Internet Gateway 存取 S3
+- D. 為 S3 建立 gateway endpoint，加到私有子網路的路由表
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 S3 的 gateway endpoint 不收費，流量直接從 VPC 到 S3，不經過 NAT。
 
+- A：會經過網際網路，違反要求，也要給執行個體公開 IP
 - B：interface endpoint 也能避開 NAT，但依時數與流量計費，比 gateway endpoint 貴
 - C：Transfer Acceleration 加速長距離傳輸，還要另外付費
-- D：會經過網際網路，違反要求，也要給執行個體公開 IP
 
 </details>
 
@@ -262,19 +262,19 @@ NACL 無狀態。使用者從臨時 port 連到 443，伺服器的回應要送�
 
 - A. 在每兩個需要互通的 VPC 之間建立 VPC Peering，每個 VPC 各自建 VPN
 - B. 每個 VPC 都建立 PrivateLink endpoint service
-- C. Transit Gateway，用 RAM 分享給其他帳號，VPC 與 VPN 都接上來，用 Transit Gateway 的路由表控制互通
-- D. 把所有 VPC 合併成一個
+- C. 把所有 VPC 合併成一個
+- D. Transit Gateway，用 RAM 分享給其他帳號，VPC 與 VPN 都接上來，用 Transit Gateway 的路由表控制互通
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：D**
 
 Transit Gateway 是中樞，VPC 與 VPN 都接到它，支援遞移路由，用路由表決定哪些 VPC 能互通，也能透過 RAM 跨帳號分享。
 
 - A：Peering 不能遞移，也不能借用對方的 VPN；20 個 VPC 的網狀連線難以管理
 - B：PrivateLink 開放的是單一服務，不是網路互通
-- D：不實際，也破壞帳號隔離
+- C：不實際，也破壞帳號隔離
 
 </details>
 
@@ -303,21 +303,21 @@ PrivateLink 只開放一個服務，客戶透過自己 VPC 裡的 interface endp
 
 公司透過 Direct Connect 連到 AWS。地端的應用程式要私密地存取 S3，不能經過網際網路。應該怎麼做？
 
-- A. 在 VPC 建立 S3 gateway endpoint，地端透過 Direct Connect 使用
+- A. 在 VPC 建立 S3 interface endpoint，地端透過 Direct Connect 連到 endpoint 的私有 IP
 - B. 開啟 S3 Transfer Acceleration
 - C. 在 VPC 建一台 proxy 伺服器，透過 NAT Gateway 存取 S3
-- D. 在 VPC 建立 S3 interface endpoint，地端透過 Direct Connect 連到 endpoint 的私有 IP
+- D. 在 VPC 建立 S3 gateway endpoint，地端透過 Direct Connect 使用
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 Interface endpoint 在 VPC 裡有私有 IP，地端經過 Direct Connect 就能連到。
 
-- A：gateway endpoint 是透過 VPC 的路由表運作，地端無法使用
 - B：Transfer Acceleration 走網際網路與邊緣節點，不是私有連線
 - C：經過 NAT Gateway 就是走網際網路，還多了一台要維護的伺服器
+- D：gateway endpoint 是透過 VPC 的路由表運作，地端無法使用
 
 </details>
 
@@ -325,20 +325,20 @@ Interface endpoint 在 VPC 裡有私有 IP，地端經過 Direct Connect 就能�
 
 安全團隊發現某個 IP 段持續掃描公開子網路裡的 Web 伺服器，要立刻封鎖這個 IP 段，其他流量照常。應該怎麼做？
 
-- A. 在子網路的 NACL 加一條編號比允許規則小的拒絕規則
+- A. 把 Web 伺服器移到私有子網路
 - B. 在 Web 伺服器的 security group 加一條拒絕該 IP 段的規則
-- C. 把 Web 伺服器移到私有子網路
+- C. 在子網路的 NACL 加一條編號比允許規則小的拒絕規則
 - D. 開啟 GuardDuty
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：C**
 
 NACL 可以拒絕，從編號小的規則開始評估；拒絕規則的編號要比允許 HTTP/HTTPS 的規則小，才會先生效。
 
+- A：使用者也連不到了
 - B：security group 只能允許，不能拒絕
-- C：使用者也連不到了
 - D：GuardDuty 只偵測、不封鎖
 
 </details>

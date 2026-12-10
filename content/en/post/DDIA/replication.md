@@ -1,7 +1,7 @@
 ---
 title: "Replication: Single-Leader, Multi-Leader, and Leaderless, Failover Traps, and Concurrent Writes"
 description: "DDIA series Part 2-1: starting from a failover that lost acknowledged scans, this post compares single-leader, multi-leader, and leaderless replication, and covers sync versus async, replication log formats, failover traps, quorum limits, and detecting concurrent writes."
-sourceHash: "c31d01f03c97"
+sourceHash: "d721c02f9183"
 ---
 
 > **DDIA series** Part 2-1 | Previous: [Encoding and Evolution](/en/post/ddia/encoding-evolution/) | Next: [Sharding](/en/post/ddia/sharding/) | [Series map](/en/post/ddia/data-system-tradeoffs/#series-map)
@@ -281,7 +281,7 @@ Question: how should replication be designed? How should reads be routed? Should
 
 **Single region: single-leader with synchronous standbys**
 
-- A primary plus two standbys in different availability zones, with `ANY 1` synchronous commit: a payment is acknowledged only after any one confirms, and one failure does not affect writes
+- A primary plus two standbys in different availability zones, with `ANY 1` synchronous commit: a payment is acknowledged only after any one confirms, and one failure does not affect writes; when the primary fails, compare the WAL position (LSN) each standby has received and promote the more advanced one, because the other may not have the last few acknowledged payments
 - Failover is run by the managed service or a mature tool, not written yourself; the application must survive the connection interruption during a switch (retries must carry an idempotency key)
 
 **Reads: replicas plus read-your-writes**
@@ -300,7 +300,7 @@ Question: how should replication be designed? How should reads be routed? Should
 
 **Offline payments: allocate a quota first**
 
-- When a member turns on offline payments, the server first freezes an offline quota from the balance (for example NT$500) and issues it to the device
+- When a member turns on offline payments, the server first freezes an offline quota from the balance (for example NT$500, in New Taiwan dollars, about 30 to the US dollar) and issues it to the device
 - Offline, the device can only spend within that quota, so it cannot conflict with online deductions; when it connects, it uploads its transactions, and the server settles them and releases the unused quota
 - This is the "avoid conflicts" approach: split the resource that would conflict in advance, so each side uses its own
 

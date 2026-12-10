@@ -1,7 +1,7 @@
 ---
 title: "Data Analytics: Choosing Among Athena and Glue, Lake Formation, Redshift, EMR, QuickSight, and OpenSearch"
 description: "AWS SAA series Part 6-2: starting from a dashboard that scans every click record every 15 minutes, this post covers the data lake with Athena and Glue, Lake Formation permissions, Redshift, EMR, QuickSight, and OpenSearch, and how the exam asks about each."
-sourceHash: "980733124d73"
+sourceHash: "f65af3eae9e0"
 ---
 
 > **AWS SAA series** Part 6-2 | Previous: [Messaging and Streaming](/en/post/aws/messaging-streaming/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -149,19 +149,19 @@ Common traps:
 
 A team occasionally needs to query ALB access logs stored in S3 with SQL to troubleshoot problems, only a few times a month. They do not want to build or manage any servers, and cost must be as low as possible. What should they use?
 
-- A. Amazon Athena
-- B. An Amazon Redshift provisioned cluster
+- A. An Amazon Redshift provisioned cluster
+- B. Amazon Athena
 - C. An Amazon EMR cluster
 - D. Load the logs into RDS and query them there
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 Athena queries S3 directly with SQL, is serverless, and charges only for the queries you actually run.
 
-- B, C: a cluster costs money even when no queries are running
+- A, C: a cluster costs money even when no queries are running
 - D: it requires moving the data, and a database is a poor place to store large volumes of logs
 
 </details>
@@ -216,20 +216,20 @@ Redshift is a columnar data warehouse designed for large analytical queries, and
 A data lake holds customer data that dozens of teams query with Athena. Only the compliance team may see the national ID number and phone number columns, while other teams can query the other columns of the same table. The company wants to manage these permissions centrally. What should they do?
 
 - A. Each team builds a copy of the data without the sensitive columns
-- B. Use Lake Formation to set column-level permissions
+- B. Use KMS to create a different key for the sensitive columns
 - C. Deny access by column in the bucket policy
-- D. Use KMS to create a different key for the sensitive columns
+- D. Use Lake Formation to set column-level permissions
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Lake Formation can centrally grant column-, row-, and cell-level permissions, so the same table shows different columns to different teams.
 
 - A: copies are hard to keep in sync, and storage costs double
+- B: S3 encryption works per object and cannot encrypt only some columns inside a file
 - C: a bucket policy governs objects and does not know about the columns inside a file
-- D: S3 encryption works per object and cannot encrypt only some columns inside a file
 
 </details>
 
@@ -237,20 +237,20 @@ Lake Formation can centrally grant column-, row-, and cell-level permissions, so
 
 A company has an on-premises Hadoop cluster that runs dozens of Spark jobs every night, each taking a few hours. It wants to move to AWS with the fewest code changes and low cost, and interrupted jobs can be rerun. What should it do?
 
-- A. Run them on EMR, with On-Demand core nodes and Spot task nodes
+- A. Run them on Redshift
 - B. Rewrite everything as Lambda functions
-- C. Run them on Redshift
+- C. Run them on EMR, with On-Demand core nodes and Spot task nodes
 - D. Install Hadoop on EC2 yourself and use On-Demand for everything
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: C**
 
 EMR runs existing Spark jobs with almost no changes; task nodes hold no HDFS data, so a Spot interruption affects only computation, which makes Spot a good way to save money.
 
+- A: Redshift is a data warehouse and does not run Spark jobs
 - B: everything must be rewritten, and Lambda has an execution time limit
-- C: Redshift is a data warehouse and does not run Spark jobs
 - D: you operate the cluster yourself, and all On-Demand costs more
 
 </details>
@@ -259,21 +259,21 @@ EMR runs existing Spark jobs with almost no changes; task nodes hold no HDFS dat
 
 An e-commerce site needs full-text search on its product pages, with fuzzy matching and relevance ranking. The operations team also needs to analyze application logs in real time and present them as charts. What should they use?
 
-- A. Amazon Athena
+- A. Amazon OpenSearch Service
 - B. Amazon DynamoDB
 - C. Amazon Redshift
-- D. Amazon OpenSearch Service
+- D. Amazon Athena
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 OpenSearch is a search and analytics engine that provides full-text search, relevance ranking, and log analytics, with Dashboards built in.
 
-- A: suited to SQL queries on S3, not a search engine
 - B: can only look up by key
 - C: a data warehouse; it does not provide full-text search or relevance ranking
+- D: suited to SQL queries on S3, not a search engine
 
 </details>
 
@@ -303,21 +303,21 @@ Spectrum lets Redshift queries read data on S3 directly, so the historical data 
 
 An Aurora MySQL database supports an online order system. The business team wants to analyze near-real-time order data in Redshift, but the development team does not want to build or maintain any ETL pipeline. What should they do?
 
-- A. Write a Lambda function that queries Aurora every minute and writes to Redshift
+- A. Create a zero-ETL integration from Aurora to Redshift
 - B. Export an Aurora snapshot to S3 every hour, then load it with COPY
 - C. Have the business team query the Aurora read replica directly
-- D. Create a zero-ETL integration from Aurora to Redshift
+- D. Write a Lambda function that queries Aurora every minute and writes to Redshift
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 A zero-ETL integration automatically replicates Aurora data to Redshift, so there is no pipeline to write or maintain.
 
-- A: you write and maintain the sync logic yourself, and it can easily miss data
 - B: not real time, and the export and load process must be maintained
 - C: workable, but it is not Redshift, and complex analytics would also slow down the replica
+- D: you write and maintain the sync logic yourself, and it can easily miss data
 
 </details>
 

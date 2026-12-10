@@ -174,19 +174,19 @@ RPO 與 RTO 依序變小。考題常用的量級是：backup and restore 以小�
 
 一個內部的文件管理系統，業務可以接受停機 24 小時、遺失最多 12 小時的資料。公司要在另一個 Region 準備災難復原，成本要最低。應該用哪種策略？
 
-- A. Backup and restore
-- B. Pilot light
+- A. Pilot light
+- B. Backup and restore
 - C. Warm standby
 - D. Multi-site active/active
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 RPO 與 RTO 都以小時計，只要把備份定期複製到另一個 Region，災難時再用 IaC 重建就夠了。
 
-- B、C、D：平時就有資源在另一個 Region 執行，成本更高，這個情境用不到
+- A、C、D：平時就有資源在另一個 Region 執行，成本更高，這個情境用不到
 
 </details>
 
@@ -195,20 +195,20 @@ RPO 與 RTO 都以小時計，只要把備份定期複製到另一個 Region，�
 一個電商的訂單系統使用 Aurora MySQL。公司要求另一個 Region 的資料延遲不超過幾秒，RTO 30 分鐘以內，但平時不想在另一個 Region 跑應用程式伺服器。應該怎麼做？
 
 - A. 每天把 Aurora 快照複製到另一個 Region
-- B. Aurora Global Database 在另一個 Region 建立次要叢集；應用程式的 AMI 與範本準備好，災難時再啟動
+- B. 在同一個 Region 開啟 Multi-AZ
 - C. 在兩個 Region 都跑完整的應用程式與資料庫，同時接正式流量
-- D. 在同一個 Region 開啟 Multi-AZ
+- D. Aurora Global Database 在另一個 Region 建立次要叢集；應用程式的 AMI 與範本準備好，災難時再啟動
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：D**
 
 這是 pilot light：資料持續複寫，應用程式伺服器平時關著，災難時啟動。
 
 - A：RPO 是一天，從快照還原也很難在 30 分鐘內完成
+- B：Multi-AZ 擋不住 Region 層級的災難
 - C：active/active，成本遠高於需求
-- D：Multi-AZ 擋不住 Region 層級的災難
 
 </details>
 
@@ -216,20 +216,20 @@ RPO 與 RTO 都以小時計，只要把備份定期複製到另一個 Region，�
 
 一個金融服務的 API 要求災難時幾分鐘內恢復。公司願意在另一個 Region 持續付費維持一份縮小的完整環境，但不想讓兩個 Region 同時處理全部的正式流量。應該用哪種策略？
 
-- A. Backup and restore
+- A. Warm standby
 - B. Pilot light
-- C. Warm standby
+- C. Backup and restore
 - D. Multi-site active/active
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：A**
 
 Warm standby 在另一個 Region 跑著縮小但完整運作的環境，災難時擴展容量、切換流量，幾分鐘內就能服務。
 
-- A：恢復以小時計
 - B：應用程式要先啟動，比 warm standby 慢
+- C：恢復以小時計
 - D：兩邊同時處理全部流量，超出需求
 
 </details>
@@ -261,21 +261,21 @@ AWS Backup 用同一個計畫管理多種服務與多個帳號；compliance 模�
 
 一家公司要把地端的 Oracle 資料庫搬到 Aurora PostgreSQL，停機時間要最短。應該怎麼做？
 
-- A. 用 DMS Schema Conversion（或 AWS SCT）轉換 schema，再用 DMS 全量載入並持續複寫變更，最後切換
+- A. 用 DataSync 複製資料庫的檔案
 - B. 匯出 Oracle 的資料檔，直接匯入 Aurora
 - C. 用 Application Migration Service 複寫資料庫伺服器
-- D. 用 DataSync 複製資料庫的檔案
+- D. 用 DMS Schema Conversion（或 AWS SCT）轉換 schema，再用 DMS 全量載入並持續複寫變更，最後切換
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 異質引擎要先轉換 schema；DMS 在全量載入之後持續複寫變更，兩邊保持同步，只在最後切換時短暫停寫。
 
+- A：複製資料檔不會轉換引擎，資料庫運作中的檔案也不一致
 - B：Oracle 的資料檔不能直接給 PostgreSQL 用，匯出匯入期間也要停機
 - C：MGN 搬的是整台伺服器，結果還是 Oracle
-- D：複製資料檔不會轉換引擎，資料庫運作中的檔案也不一致
 
 </details>
 
@@ -283,21 +283,21 @@ AWS Backup 用同一個計畫管理多種服務與多個帳號；compliance 模�
 
 一家公司的資料中心合約明年到期，要在三個月內把 300 台 VMware 虛擬機搬到 AWS，應用程式不做任何修改，每台的停機要最短。應該用什麼？
 
-- A. 全部改寫成容器再部署到 ECS
+- A. AWS Application Migration Service
 - B. 每台虛擬機手動匯出映像檔再匯入
 - C. AWS DMS
-- D. AWS Application Migration Service
+- D. 全部改寫成容器再部署到 ECS
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：A**
 
 MGN 持續複寫伺服器的區塊層級資料，可以先啟動測試，再在短暫的切換時間內 cutover，適合大量的 rehost。
 
-- A：refactor 需要時間，違反不修改與三個月的條件
 - B：300 台手動處理太慢，停機時間也長
 - C：DMS 搬的是資料庫，不是整台伺服器
+- D：refactor 需要時間，違反不修改與三個月的條件
 
 </details>
 
@@ -306,19 +306,19 @@ MGN 持續複寫伺服器的區塊層級資料，可以先啟動測試，再在�
 一家公司地端的 NAS 透過 NFS 提供 80 TB 的檔案，要持續同步到 S3 作為分析的來源。每晚只能使用一部分專線頻寬，傳完要驗證資料完整。應該用什麼？
 
 - A. 在一台 EC2 上用 rsync 掛載 NAS
-- B. AWS Transfer Family
-- C. AWS DataSync，排程在夜間執行並限制頻寬
+- B. AWS DataSync，排程在夜間執行並限制頻寬
+- C. AWS Transfer Family
 - D. S3 Transfer Acceleration
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：B**
 
 DataSync 是線上的資料傳輸服務，支援 NFS 等來源，自動加密與驗證完整性，可以排程與限制頻寬。
 
 - A：要自己處理平行、重試、驗證與排程
-- B：Transfer Family 提供 SFTP 等端點給別人上傳，不負責同步地端的 NAS
+- C：Transfer Family 提供 SFTP 等端點給別人上傳，不負責同步地端的 NAS
 - D：只加速上傳，不負責同步與驗證
 
 </details>
@@ -329,19 +329,19 @@ DataSync 是線上的資料傳輸服務，支援 NFS 等來源，自動加密與
 
 - A. S3 presigned URL
 - B. AWS DataSync
-- C. 一台 EC2 跑 SFTP 伺服器，定期把檔案複製到 S3
-- D. AWS Transfer Family 的 SFTP 端點，存放在 S3
+- C. AWS Transfer Family 的 SFTP 端點，存放在 S3
+- D. 一台 EC2 跑 SFTP 伺服器，定期把檔案複製到 S3
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：D**
+**答案：C**
 
 Transfer Family 提供託管的 SFTP 端點，檔案直接存進 S3，供應商只要換連線位址。
 
 - A：供應商要改成 HTTP 上傳，違反不改客戶端的條件
 - B：DataSync 不提供給外部連線的 SFTP 端點
-- C：可行，但要自己維運伺服器與高可用
+- D：可行，但要自己維運伺服器與高可用
 
 </details>
 

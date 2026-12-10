@@ -234,19 +234,19 @@ Failover 路由專門做主備：主要記錄健康時只回主要，不健康�
 一家影音公司的授權規定：德國使用者只能連到法蘭克福的站台，其他國家的使用者連到東京的站台。應該用哪個路由政策？
 
 - A. Latency 路由
-- B. Geolocation 路由：德國指向法蘭克福，預設記錄指向東京
-- C. Geoproximity 路由
+- B. Geoproximity 路由
+- C. Geolocation 路由：德國指向法蘭克福，預設記錄指向東京
 - D. Weighted 路由
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：B**
+**答案：C**
 
 Geolocation 依使用者的位置決定答案，適合授權與法規；設定預設記錄，其他國家才會有答案。
 
 - A：延遲最低不保證德國使用者一定到法蘭克福，也不保證其他國家的人不會到法蘭克福
-- C：Geoproximity 依距離與偏移值，邊界附近的國家會被分到哪邊不明確，不適合法規需求
+- B：Geoproximity 依距離與偏移值，邊界附近的國家會被分到哪邊不明確，不適合法規需求
 - D：權重與使用者的位置無關
 
 </details>
@@ -277,20 +277,20 @@ OAC 讓 bucket 只接受來自指定 CloudFront distribution 的請求，而且�
 
 一款多人連線遊戲使用 UDP，伺服器在東京與法蘭克福的 NLB 後面。很多企業客戶的防火牆只允許白名單上的 IP，而且一個 Region 故障時要在幾秒內切換。應該用什麼？
 
-- A. CloudFront
+- A. Global Accelerator，兩個 Region 的 NLB 都設為端點
 - B. Route 53 latency 路由
-- C. Global Accelerator，兩個 Region 的 NLB 都設為端點
+- C. CloudFront
 - D. 給每個 NLB 一個 Elastic IP，讓客戶全部加入白名單
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：C**
+**答案：A**
 
 Global Accelerator 提供兩個固定的 anycast IP，支援 UDP，內建健康檢查，切換不受 DNS 快取影響。
 
-- A：CloudFront 只處理 HTTP 系列的協定
 - B：DNS 切換受到用戶端與解析器的快取影響，做不到幾秒；也沒有固定 IP
+- C：CloudFront 只處理 HTTP 系列的協定
 - D：IP 隨 Region 增加而變多，切換還是要靠 DNS
 
 </details>
@@ -299,21 +299,21 @@ Global Accelerator 提供兩個固定的 anycast IP，支援 UDP，內建健康�
 
 公司透過 Direct Connect 連到 AWS。VPC 裡的服務都註冊在 Route 53 的私有 hosted zone `corp.internal`。地端的伺服器要能解析這些名字，地端也要保留自己的 DNS 伺服器。應該怎麼做？
 
-- A. 在 VPC 建立 VPC Resolver 的 inbound endpoint，地端 DNS 把 `corp.internal` 的查詢轉送到 endpoint 的 IP
+- A. 在地端的 hosts 檔加上每個服務的 IP
 - B. 把 `corp.internal` 改成公開的 hosted zone
 - C. 在 VPC 建立 outbound endpoint
-- D. 在地端的 hosts 檔加上每個服務的 IP
+- D. 在 VPC 建立 VPC Resolver 的 inbound endpoint，地端 DNS 把 `corp.internal` 的查詢轉送到 endpoint 的 IP
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：D**
 
 Inbound endpoint 讓 VPC 外部（地端）的 DNS 查詢進到 VPC 的解析器，就能查到私有 zone。
 
+- A：IP 會變，而且每台伺服器都要維護
 - B：內部名稱會暴露在網際網路上
 - C：outbound 方向相反，是讓 VPC 查地端的名字
-- D：IP 會變，而且每台伺服器都要維護
 
 </details>
 
@@ -321,19 +321,19 @@ Inbound endpoint 讓 VPC 外部（地端）的 DNS 查詢進到 VPC 的解析器
 
 一個線上課程平台用 CloudFront 提供 HLS 影片，每部影片由數百個片段檔組成。只有付費會員能觀看，平台不想改動網站上既有的影片 URL。應該用什麼？
 
-- A. Signed cookie
-- B. 對每個片段檔產生 signed URL
+- A. 對每個片段檔產生 signed URL
+- B. Signed cookie
 - C. 把 S3 bucket 設為私有，不做其他設定
 - D. CloudFront 的地理限制
 
 <details>
 <summary>答案與解析</summary>
 
-**答案：A**
+**答案：B**
 
 Signed cookie 一次授權一組檔案，而且不必改變 URL，正好適合 HLS 這種由很多片段組成的影片。
 
-- B：要對數百個片段各簽一個 URL，播放器也要改用這些 URL
+- A：要對數百個片段各簽一個 URL，播放器也要改用這些 URL
 - C：只阻止了所有人直接讀 S3，沒有區分會員
 - D：地理限制依國家，不依會員身分
 

@@ -1,7 +1,7 @@
 ---
 title: "Identity and Multiple Accounts: IAM Evaluation Logic, Roles and Cross-Account Access, Organizations SCPs, and Identity Center and Cognito"
 description: "AWS SAA series Part 1-1: starting from a leaked access key, this post covers IAM policy types and evaluation logic, roles and cross-account access, Organizations SCPs, and IAM Identity Center and Amazon Cognito, with practice questions."
-sourceHash: "b1a72dc96c1c"
+sourceHash: "8d9f6d1fc90e"
 ---
 
 > **AWS SAA series** Part 1-1 | Previous: [The SAA-C03 Map](/en/post/aws/saa-exam-map/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -271,18 +271,18 @@ An application running on EC2 needs to read and write an S3 bucket. What is the 
 
 - A. Create an IAM user and write the access key in the application's configuration file
 - B. Put the access key in the EC2 user data and write it into an environment variable at boot
-- C. Create an IAM role, attach it to the instance through an instance profile, with a policy that allows access to only that bucket
-- D. Make the bucket publicly readable and writable so the application needs no credentials
+- C. Make the bucket publicly readable and writable so the application needs no credentials
+- D. Create an IAM role, attach it to the instance through an instance profile, with a policy that allows access to only that bucket
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: D**
 
 A role gives temporary credentials that refresh automatically, so there is no key in the program; the policy is limited to that bucket, which follows least privilege.
 
 - A, B: a long-term key in a configuration file or user data can be obtained by anyone who can read the file or the metadata, and the key never expires
-- D: anyone can read and write, which does not meet the security requirement at all
+- C: anyone can read and write, which does not meet the security requirement at all
 
 </details>
 
@@ -313,19 +313,19 @@ A cross-account role does not hand out any long-term credentials. The external I
 An OU has only one SCP attached, which allows `s3:*` and `cloudwatch:*` (the default `FullAWSAccess` has been removed). The administrator of a member account in the OU has `AdministratorAccess` attached. What can this administrator do?
 
 - A. All actions, because `AdministratorAccess` allows everything
-- B. Only S3 and CloudWatch actions
-- C. Nothing, because when an SCP and an IAM policy conflict the result is always deny
+- B. Nothing, because when an SCP and an IAM policy conflict the result is always deny
+- C. Only S3 and CloudWatch actions
 - D. Only S3 and CloudWatch actions, and they can do so without any IAM policy
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 The actual permissions are the intersection of the SCP and the IAM policy: the SCP allows only S3 and CloudWatch, `AdministratorAccess` allows everything, and the intersection is S3 and CloudWatch.
 
 - A: an SCP sets the maximum, and no matter how much IAM grants, it cannot exceed it
-- C: the two do not conflict; the result is their intersection
+- B: the two do not conflict; the result is their intersection
 - D: an SCP grants no permissions, so without an IAM policy nothing can be done
 
 </details>
@@ -336,19 +336,19 @@ The development team needs to create Lambda execution roles by itself. The secur
 
 - A. SCP
 - B. Give developers `IAMFullAccess` and audit afterward with CloudTrail
-- C. IAM Access Analyzer
-- D. A permissions boundary, and require that newly created roles must have it attached
+- C. A permissions boundary, and require that newly created roles must have it attached
+- D. IAM Access Analyzer
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: C**
 
 A permissions boundary sets the maximum permissions of a role. If roles created by developers must carry the specified boundary, the new roles' permissions cannot exceed the boundary, and developers cannot raise their privileges through them.
 
 - A: an SCP applies to the whole account and cannot distinguish "roles created by developers" from other roles
 - B: auditing afterward does not stop privilege escalation, and `IAMFullAccess` is far more than needed
-- C: Access Analyzer can find problems but cannot prevent them in advance
+- D: Access Analyzer can find problems but cannot prevent them in advance
 
 </details>
 
@@ -403,19 +403,19 @@ A Lambda function in account A must read files from an S3 bucket in account B ev
 
 - A. Lambda assumes a role in account B to read the files, then uses the same credentials to write to the bucket in account A
 - B. Create an IAM user in account B and put the key in the Lambda environment variables
-- C. Account B's bucket policy allows the Lambda execution role of account A to read; the Lambda execution role allows reading B's bucket and writing A's bucket
-- D. Make account B's bucket publicly readable
+- C. Make account B's bucket publicly readable
+- D. Account B's bucket policy allows the Lambda execution role of account A to read; the Lambda execution role allows reading B's bucket and writing A's bucket
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: D**
 
 Using a resource-based policy across accounts, Lambda keeps its own account's permissions, and one set of credentials can read B and write A. For cross-account access both sides must allow: B's bucket policy and A's execution role are both required.
 
 - A: after assuming B's role only the role's permissions remain, so it cannot write unless A's bucket also allows that role
 - B: a long-term key, and in an environment variable at that
-- D: public read does not meet the security requirement
+- C: public read does not meet the security requirement
 
 </details>
 
@@ -424,20 +424,20 @@ Using a resource-based policy across accounts, Lambda keeps its own account's pe
 A security audit requires listing all S3 buckets, KMS keys, and IAM roles that are shared with parties outside the organization. Which tool should be used?
 
 - A. IAM credential report
-- B. Access Advisor in the console
+- B. IAM Access Analyzer
 - C. CloudTrail
-- D. IAM Access Analyzer
+- D. Access Advisor in the console
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: B**
 
 Access Analyzer's external access analyzer analyzes resource-based policies and finds resources shared outside the organization or account.
 
 - A: the credential report lists only the credential status of IAM users
-- B: Access Advisor shows when permissions were last used, which is for taking back unused permissions
 - C: CloudTrail records API calls and does not analyze who "can" access
+- D: Access Advisor shows when permissions were last used, which is for taking back unused permissions
 
 </details>
 

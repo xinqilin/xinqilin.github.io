@@ -1,7 +1,7 @@
 ---
 title: "Relational Databases: RDS Multi-AZ and Read Replicas, Backup and Restore, Aurora Architecture and Global Database"
-description: "AWS SAA series Part 5-1: starting from a Double 11 read replica that fell three minutes behind, this post covers RDS Multi-AZ and read replicas, backups and point-in-time restore, RDS Proxy, and Aurora's architecture and Global Database."
-sourceHash: "ec930ce8f387"
+description: "AWS SAA series Part 5-1: starting from a read replica that fell three minutes behind during the November 11 shopping festival, this post covers RDS Multi-AZ and read replicas, backups and point-in-time restore, RDS Proxy, and Aurora's architecture and Global Database."
+sourceHash: "da254819bc7c"
 ---
 
 > **AWS SAA series** Part 5-1 | Previous: [Block and File Storage](/en/post/aws/block-file-storage/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -164,19 +164,19 @@ Common traps:
 An online shopping site uses a single-instance Amazon RDS for MySQL database. The company requires that the database fail over automatically when an AZ fails, with no loss of committed transactions and the least operational effort. What should it do?
 
 - A. Create a read replica and promote it manually on failure
-- B. Convert to a Multi-AZ deployment
-- C. Take a snapshot every hour and restore it on failure
+- B. Take a snapshot every hour and restore it on failure
+- C. Convert to a Multi-AZ deployment
 - D. Create a cross-Region read replica
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: C**
 
 Multi-AZ replicates synchronously to a standby in another AZ and fails over automatically, so committed transactions are not lost.
 
 - A: failover is manual, and asynchronous replication can lose the last writes
-- C: up to an hour of data can be lost, and the restore is slow
+- B: up to an hour of data can be lost, and the restore is slow
 - D: also asynchronous and manual, and it is meant for cross-Region use
 
 </details>
@@ -185,19 +185,19 @@ Multi-AZ replicates synchronously to a standby in another AZ and fails over auto
 
 An RDS for PostgreSQL database supports an online ordering system. Every afternoon, the sales department runs large report queries that slow the online system. The reports can tolerate data a few minutes old. Cost must be lowest and changes minimal. What should it do?
 
-- A. Increase the primary's instance class
-- B. Create a read replica and point the report queries at the replica's endpoint
+- A. Create a read replica and point the report queries at the replica's endpoint
+- B. Increase the primary's instance class
 - C. Convert to Multi-AZ and point the reports at the standby
 - D. Move the data to DynamoDB
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 A read replica offloads reads, and the reports can tolerate replication lag.
 
-- A: more expensive, and the reports still compete with the online system for resources
+- B: more expensive, and the reports still compete with the online system for resources
 - C: the standby of a Multi-AZ (instance) deployment cannot serve reads
 - D: a large change, and DynamoDB is not suited to report queries either
 
@@ -250,19 +250,19 @@ Serverless v2 adjusts capacity to the load and, when idle, can drop to 0 ACU and
 
 At 2 p.m., an engineer mistakenly runs a `DELETE` against a production RDS for PostgreSQL database and removes most of the rows in one table. The database has automated backups on (7-day retention) and Multi-AZ, plus one read replica. How should the data be recovered?
 
-- A. Trigger a Multi-AZ failover so the standby takes over
+- A. Use point-in-time restore to create a new instance restored to 1:59 p.m., then move that table's data back into the production database
 - B. Promote the read replica
-- C. Use point-in-time restore to create a new instance restored to 1:59 p.m., then move that table's data back into the production database
+- C. Trigger a Multi-AZ failover so the standby takes over
 - D. Restore the production database in place to 1:59 p.m.
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 Point-in-time restore creates a new instance and can restore to any moment within the retention period; you then move the data back from the new instance.
 
-- A, B: the standby and the replica have both already replicated that `DELETE`
+- B, C: the standby and the replica have both already replicated that `DELETE`
 - D: an RDS restore does not overwrite the original instance
 
 </details>
@@ -271,19 +271,19 @@ Point-in-time restore creates a new instance and can restore to any moment withi
 
 An Aurora PostgreSQL cluster has one writer and four replicas, and the application reads through the reader endpoint. The data team starts running analytics queries on the replicas, and the application's read latency becomes erratic. What should it do?
 
-- A. Create a custom endpoint that includes only two replicas dedicated to analytics; the application switches to another custom endpoint that includes only the other replicas
-- B. Point the analytics queries at the cluster endpoint
+- A. Point the analytics queries at the cluster endpoint
+- B. Create a custom endpoint that includes only two replicas dedicated to analytics; the application switches to another custom endpoint that includes only the other replicas
 - C. Replace all the replicas with a larger instance class
 - D. Turn on Aurora Global Database
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: B**
 
 A custom endpoint limits connections to a chosen set of instances, so analytics and application reads no longer land on the same instance.
 
-- B: the cluster endpoint is the primary, so analytics queries would slow down writes
+- A: the cluster endpoint is the primary, so analytics queries would slow down writes
 - C: more expensive, and the two kinds of reads are still mixed together
 - D: unrelated to isolating reads
 

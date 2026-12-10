@@ -1,7 +1,7 @@
 ---
 title: "Edge Protection and Threat Detection: Shield, WAF, Firewall Manager, and Network Firewall, Plus GuardDuty, Inspector, Macie, and Security Hub"
-description: "AWS SAA series Part 1-3: starting from a parcel-tracking scraper before Double 11, this post covers how Shield and WAF block attacks, what Network Firewall controls, and what GuardDuty, Inspector, and Macie detect, plus Firewall Manager and Security Hub."
-sourceHash: "967ffd1d56c0"
+description: "AWS SAA series Part 1-3: starting from a parcel-tracking scraper before the November 11 shopping festival, this post covers how Shield and WAF block attacks, what Network Firewall controls, and what GuardDuty, Inspector, and Macie detect, plus Firewall Manager and Security Hub."
+sourceHash: "dbe228023ab5"
 ---
 
 > **AWS SAA series** Part 1-3 | Previous: [Encryption and Secrets](/en/post/aws/kms-encryption-secrets/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -204,20 +204,20 @@ A rate-based rule counts each IP's requests in the time window automatically and
 A website is served through CloudFront. Legal requires that the admin path `/admin/*` be reachable only from Taiwan, while all other pages must be viewable worldwide. What should it do?
 
 - A. Turn on CloudFront geo restriction and allow only Taiwan
-- B. Add a rule to the CloudFront web ACL: block when the path matches `/admin/` and the source country is not Taiwan
+- B. Use Route 53 geolocation routing to send non-Taiwanese users to an error page
 - C. Allow only Taiwanese IPs in the origin ALB's security group
-- D. Use Route 53 geolocation routing to send non-Taiwanese users to an error page
+- D. Add a rule to the CloudFront web ACL: block when the path matches `/admin/` and the source country is not Taiwan
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 WAF geo match can be combined with a path condition so that it applies only to `/admin/*`.
 
 - A: CloudFront geo restriction applies to the whole distribution, so other pages would be blocked too
+- B: DNS routing is not access control; users can change their DNS resolver or connect directly
 - C: The origin sees CloudFront's IPs, not the users' IPs; and a security group has no country-based rule
-- D: DNS routing is not access control; users can change their DNS resolver or connect directly
 
 </details>
 
@@ -226,20 +226,20 @@ WAF geo match can be combined with a path condition so that it applies only to `
 An online game company's login service uses Route 53, CloudFront, and an ALB. In a large DDoS last year, Auto Scaling scaled out and produced a large bill, and the team did not know how to respond. The company requires that during an attack it can get help from AWS experts, and that it gets compensated for the scaling cost the attack causes. Which should it choose?
 
 - A. Shield Standard
-- B. GuardDuty with EventBridge
+- B. Shield Advanced
 - C. WAF with a rate-based rule
-- D. Shield Advanced
+- D. GuardDuty with EventBridge
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: B**
 
 Shield Advanced provides help from the Shield Response Team and cost protection: you can request a credit for scaling charges that protected resources incurred because of a DDoS.
 
 - A: Standard is already on automatically, but it has no expert support or cost protection
-- B: GuardDuty is threat detection and does not handle DDoS
 - C: WAF can block some L7 attacks, but it has no expert team and no cost compensation
+- D: GuardDuty is threat detection and does not handle DDoS
 
 </details>
 
@@ -247,20 +247,20 @@ Shield Advanced provides help from the Shield Response Team and cost protection:
 
 A company manages 40 accounts with Organizations, and new accounts join every month. The security team requires that every ALB and CloudFront distribution in all accounts, including ones created later, must have the same WAF rules attached. Which approach fits best?
 
-- A. Deploy a web ACL in each account with CloudFormation StackSets
+- A. Create a WAF policy with Firewall Manager and apply it to the whole organization
 - B. Use an SCP to forbid creating an ALB without a web ACL
-- C. Create a WAF policy with Firewall Manager and apply it to the whole organization
+- C. Deploy a web ACL in each account with CloudFormation StackSets
 - D. Check weekly with an AWS Config rule, then fix by hand
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: A**
 
 Firewall Manager applies a WAF policy across the organization, and new accounts and new resources get it automatically, with no per-account handling. The prerequisites are Organizations and AWS Config in every account.
 
-- A: StackSets can deploy a web ACL, but it does not associate it with newly created ALBs automatically
 - B: An SCP condition cannot tell whether an ALB has a web ACL attached
+- C: StackSets can deploy a web ACL, but it does not associate it with newly created ALBs automatically
 - D: It only finds problems after the fact, and fixing by hand carries a heavy operational burden
 
 </details>
@@ -292,20 +292,20 @@ GuardDuty analyzes CloudTrail, VPC Flow Logs, and DNS logs to find abnormal beha
 
 An audit finds that the company has hundreds of S3 buckets and nobody knows which ones store customers' national ID numbers and credit card numbers. The company wants to find the buckets that contain sensitive data automatically and keep monitoring them. Which service should it use?
 
-- A. Amazon Macie
+- A. AWS Config
 - B. Amazon Inspector
-- C. AWS Config
+- C. Amazon Macie
 - D. Amazon Athena, querying all objects periodically
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: C**
 
 Macie uses machine learning and pattern matching to find sensitive data in S3, and automated discovery continuously samples and evaluates all buckets.
 
+- A: Config records resource configuration, such as whether a bucket is public; it does not look at object content
 - B: Inspector scans for software vulnerabilities
-- C: Config records resource configuration, such as whether a bucket is public; it does not look at object content
 - D: You would write the matching SQL yourself, objects such as images and PDFs cannot be queried, and the operational burden is heavy
 
 </details>
@@ -336,21 +336,21 @@ Network Firewall can filter outbound traffic by domain and use Suricata-compatib
 
 A company has 30 accounts, with GuardDuty, Inspector, and Macie all turned on. The chief security officer wants to see the security findings of all accounts in one place and check each account's configuration against the CIS benchmark. What should it use?
 
-- A. Amazon Detective
+- A. AWS Security Hub, with a delegated administrator account and the CIS standard enabled
 - B. An Amazon CloudWatch dashboard
 - C. AWS Trusted Advisor
-- D. AWS Security Hub, with a delegated administrator account and the CIS standard enabled
+- D. Amazon Detective
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 Security Hub gathers findings from GuardDuty, Inspector, Macie, and other services, and checks configuration against standards such as CIS and FSBP; designating a delegated administrator lets you see the whole organization.
 
-- A: Detective is for investigating the background of a single event; it does no compliance checks
 - B: You would collect and organize the data yourself; it is not a ready-made security view
 - C: Trusted Advisor gives recommendations on cost, performance, security, and more; it does not gather the findings of these services
+- D: Detective is for investigating the background of a single event; it does no compliance checks
 
 </details>
 

@@ -57,7 +57,7 @@ The difference from the [Rate Limiting post](/en/post/systemdesign/rate-limiting
 **Rate limit by IP and put a CAPTCHA on every form**
 
 - **An IP no longer means one person**: residential proxy networks offer millions of real home IPs, each sending only a few requests; conversely, NAT on corporate and mobile networks puts a thousand or more normal users behind one IP, and rate limiting by IP blocks them first
-- **CAPTCHAs cost attackers very little**: public human CAPTCHA-solving services charge roughly a few US dollars or less per thousand solves (a rough estimate that varies by service). Reselling one talk ticket can make NT$1,000 or more, so the cost of solving one CAPTCHA is negligible
+- **CAPTCHAs cost attackers very little**: public human CAPTCHA-solving services charge roughly a few US dollars or less per thousand solves (a rough estimate that varies by service). Reselling one talk ticket can make NT$1,000 (New Taiwan dollars, about 30 to the US dollar) or more, so the cost of solving one CAPTCHA is negligible
 - **Everyone pays the price**: with a CAPTCHA on every action, the conversion rate of normal users drops, and users who rely on assistive technology may not be able to use the site at all
 
 ## Core mechanism

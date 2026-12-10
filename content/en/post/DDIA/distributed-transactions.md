@@ -140,7 +140,7 @@ Why not pick a mature XA transaction manager: locks would be held across two net
 
 ### 1. Cross-shard transfer (e-wallet)
 
-The open question from the 3-1 design exercise: member A is in shard 1, member B is in shard 2, and A transfers NT$500 to B. An engineer proposes using XA to wrap the two shards in one transaction.
+The open question from the 3-1 design exercise: member A is in shard 1, member B is in shard 2, and A transfers NT$500 (New Taiwan dollars, about 30 to the US dollar) to B. An engineer proposes using XA to wrap the two shards in one transaction.
 
 <details>
 <summary>Suggested answer</summary>

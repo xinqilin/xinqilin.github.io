@@ -1,7 +1,7 @@
 ---
 title: "Monitoring and Automation: CloudWatch Metrics, Alarms, and Logs, CloudTrail, Config, Systems Manager, and CloudFormation"
 description: "AWS SAA series Part 7-1: starting from the night a disk filled up with no alarm, this post covers CloudWatch metrics, alarms, and logs, how CloudTrail and Config divide the work, and how Systems Manager and CloudFormation manage machines and changes."
-sourceHash: "9f620371d1a5"
+sourceHash: "66b00ca596ab"
 ---
 
 > **AWS SAA series** Part 7-1 | Previous: [Data Analytics](/en/post/aws/data-analytics/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -173,20 +173,20 @@ Common traps:
 A team wants a notification when EC2 memory utilization exceeds 90%, but cannot find a memory metric in CloudWatch. What should they do?
 
 - A. Turn on detailed monitoring for EC2
-- B. Install the CloudWatch agent on the instance to collect the memory metric, then create an alarm
+- B. Monitor memory with an AWS Config rule
 - C. Turn on CloudTrail data events
-- D. Monitor memory with an AWS Config rule
+- D. Install the CloudWatch agent on the instance to collect the memory metric, then create an alarm
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: D**
 
 Memory is an operating-system-level metric, and the CloudWatch agent has to collect it.
 
 - A: Detailed monitoring only makes the default metrics once per minute; there is still no memory metric
+- B: Config records resource configuration, not performance metrics
 - C: CloudTrail records API calls
-- D: Config records resource configuration, not performance metrics
 
 </details>
 
@@ -194,19 +194,19 @@ Memory is an operating-system-level metric, and the CloudWatch agent has to coll
 
 A production EC2 instance was terminated last night, and the team needs to find out who did it, from which IP, and at what time. Where should they look?
 
-- A. CloudWatch metrics
-- B. CloudTrail event records
+- A. CloudTrail event records
+- B. CloudWatch metrics
 - C. VPC Flow Logs
 - D. AWS Config compliance report
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 CloudTrail records every API call, including the caller, source IP, and time. `TerminateInstances` is a management event, which is recorded by default with 90 days of history.
 
-- A: You would only see the metrics stop, not who did it
+- B: You would only see the metrics stop, not who did it
 - C: Records network traffic, not API calls
 - D: Shows the configuration change when the resource was deleted, but the caller has to come from CloudTrail
 
@@ -216,21 +216,21 @@ CloudTrail records every API call, including the caller, source IP, and time. `T
 
 Company policy says no security group may open port 22 to 0.0.0.0/0. The security team wants to check all accounts continuously, remove that rule automatically when a violation is found, and keep a compliance history. What should they do?
 
-- A. Check security groups with an AWS Config rule, and set up automatic remediation with Systems Manager Automation
+- A. Detect with CloudTrail Insights
 - B. Monitor security groups with a CloudWatch alarm
 - C. Scan all security groups with Lambda every week
-- D. Detect with CloudTrail Insights
+- D. Check security groups with an AWS Config rule, and set up automatic remediation with Systems Manager Automation
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: D**
 
 Config continuously evaluates resource configuration and keeps the compliance history, and the remediation action runs automatically with an Automation document.
 
+- A: Insights finds unusual API call volume, not whether configuration is compliant
 - B: CloudWatch alarms look at metrics, not resource configuration
 - C: Violations can go unnoticed for up to a week, and you maintain the code and records yourself
-- D: Insights finds unusual API call volume, not whether configuration is compliant
 
 </details>
 
@@ -239,20 +239,20 @@ Config continuously evaluates resource configuration and keeps the compliance hi
 A company requires that EC2 instances in private subnets have no inbound ports open, no bastion, and no SSH keys issued, but operators must still be able to log in to debug, and every session's activity must be recorded. What should they do?
 
 - A. Build a bastion in a public subnet that allows only the company's IP
-- B. Open port 22, but allow only the VPN's CIDR range
+- B. Use Systems Manager Session Manager, with session records sent to S3 or CloudWatch Logs
 - C. Use EC2 Instance Connect to push temporary SSH keys
-- D. Use Systems Manager Session Manager, with session records sent to S3 or CloudWatch Logs
+- D. Open port 22, but allow only the VPN's CIDR range
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: B**
 
 Session Manager connects through the SSM Agent, so it needs no inbound port, no bastion, and no SSH keys, and the session records can be kept.
 
 - A: Violates the no-bastion requirement
-- B: Violates the no-inbound-port requirement
 - C: Still SSH, so port 22 must be open
+- D: Violates the no-inbound-port requirement
 
 </details>
 
@@ -261,19 +261,19 @@ Session Manager connects through the SSM Agent, so it needs no inbound port, no 
 A company manages 80 accounts with AWS Organizations. Every account, in every Region in use, needs the same IAM role and CloudWatch alarms, and newly created accounts must get them automatically. What should they do?
 
 - A. Create a CloudFormation stack manually in each account
-- B. Create the IAM role with an SCP
-- C. Use CloudFormation StackSets with automatic deployment enabled through Organizations
+- B. Use CloudFormation StackSets with automatic deployment enabled through Organizations
+- C. Create the IAM role with an SCP
 - D. Create the alarms with an AWS Config conformance pack
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: B**
 
 StackSets deploys to multiple accounts and Regions in one operation, and with Organizations it can deploy automatically to newly joined accounts.
 
 - A: Doing it by hand in 80 accounts is error-prone, and new accounts are easy to miss
-- B: An SCP only limits permissions and cannot create resources
+- C: An SCP only limits permissions and cannot create resources
 - D: A conformance pack deploys Config rules and remediation, not IAM roles and alarms
 
 </details>
@@ -282,20 +282,20 @@ StackSets deploys to multiple accounts and Regions in one operation, and with Or
 
 A CloudFormation stack contains an RDS database. The team worries that someone might delete the stack by mistake and take the database with it. What should they do?
 
-- A. Set `DeletionPolicy: Snapshot` or `Retain` on the RDS resource
+- A. Turn on CloudTrail
 - B. Turn on drift detection
-- C. Turn on CloudTrail
+- C. Set `DeletionPolicy: Snapshot` or `Retain` on the RDS resource
 - D. Use a change set
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: C**
 
 `Snapshot` takes a snapshot before deletion, and `Retain` keeps the resource instead of deleting it.
 
+- A: It only records who deleted it and does not prevent it
 - B: Drift detection only reports configuration differences
-- C: It only records who deleted it and does not prevent it
 - D: A change set is for updating a stack; deleting the whole stack does not go through it
 
 </details>
@@ -329,19 +329,19 @@ An auditor requires proof that CloudTrail logs were not modified or deleted afte
 
 - A. Turn on Transfer Acceleration for the log bucket
 - B. Send the logs to CloudWatch Logs
-- C. Turn on CloudTrail Insights
-- D. Turn on CloudTrail log file integrity validation
+- C. Turn on CloudTrail log file integrity validation
+- D. Turn on CloudTrail Insights
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: C**
 
 Integrity validation produces digest files with digital signatures, which can verify whether log files were modified or deleted. Add storing the logs in a bucket in another account with Object Lock turned on (4-1), and even administrators cannot change them.
 
 - A: Transfer Acceleration only speeds up uploads
 - B: It adds a copy but cannot prove the original files were not changed
-- C: Insights finds unusual API calls
+- D: Insights finds unusual API calls
 
 </details>
 

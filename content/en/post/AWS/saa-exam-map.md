@@ -1,7 +1,7 @@
 ---
 title: "The SAA-C03 Map: How the Exam Works, How to Read a Question, and Regions, Availability Zones, and the Shared Responsibility Model"
 description: "AWS SAA series Part 0: the series map and the logistics platform's AWS starting point. Covers SAA-C03 question types, scoring, and the four domains, finding the answer in a question's constraints, and Regions, Availability Zones, edge locations, and shared responsibility."
-sourceHash: "c340638ae923"
+sourceHash: "8c44ebcf4e52"
 ---
 
 > **AWS SAA series** Part 0 (map) | Next: [Identity and Multiple Accounts](/en/post/aws/iam-multi-account/)
@@ -237,19 +237,19 @@ The conclusion was not to move the main system for now. New services that are la
 
 A fintech company in Taiwan is launching a new service on AWS. The regulator requires customers' personal data to be stored within Taiwan, and all of the service's users are in Taiwan. Which approach meets the requirement?
 
-- A. Deploy in the Tokyo Region, with CloudFront in front, so that users in Taiwan access it from edge locations
-- B. Deploy in the Taipei Region
+- A. Deploy in the Taipei Region
+- B. Deploy in the Tokyo Region, with CloudFront in front, so that users in Taiwan access it from edge locations
 - C. Deploy in the Singapore Region, with Global Accelerator to reduce latency
 - D. Deploy in the Tokyo and Osaka Regions as standbys for each other
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: B**
+**Answer: A**
 
 Regulation is the condition that takes priority over other factors when choosing a Region: if the data must be in Taiwan, you can only choose a Region in Taiwan.
 
-- A: CloudFront only caches and forwards content, and the data itself is still stored in Tokyo
+- B: CloudFront only caches and forwards content, and the data itself is still stored in Tokyo
 - C: Global Accelerator improves the network path, and the data is still in Singapore
 - D: Both Regions are in Japan, so no matter how good the standby is, it does not meet the residency requirement
 
@@ -281,20 +281,20 @@ The Availability Zone is the basic unit of high availability. With an Auto Scali
 
 A company has two AWS accounts, and services in account A call services in account B frequently. To reduce latency and cross-AZ transfer charges, the team decides to put the instances on both sides in `us-east-1a`. After going live, they find that cross-AZ traffic has not decreased. What is the most likely cause and fix?
 
-- A. The `us-east-1a` in the two accounts may map to different physical Availability Zones, so they should align them by AZ ID instead
+- A. Cross-account traffic always goes over the internet, so they should move to a single account
 - B. `us-east-1a` ran out of capacity and AWS automatically placed the instances in other Availability Zones, so they should switch to a Dedicated Host
-- C. Cross-account traffic always goes over the internet, so they should move to a single account
+- C. The `us-east-1a` in the two accounts may map to different physical Availability Zones, so they should align them by AZ ID instead
 - D. VPC Flow Logs must be enabled for traffic to take the shortest path
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: A**
+**Answer: C**
 
 In older Regions and older accounts, Availability Zone names are mapped separately for each account, so `us-east-1a` in the two accounts is not necessarily the same data center. An AZ ID points to the same physical location in every account, so use it to align them.
 
+- A: Cross-account traffic does not have to go over the internet; it can use a private network through VPC peering or Transit Gateway
 - B: An instance is created in the Availability Zone you specify; when capacity runs out, the launch fails, and the instance is not moved elsewhere
-- C: Cross-account traffic does not have to go over the internet; it can use a private network through VPC peering or Transit Gateway
 - D: Flow Logs only record traffic and do not affect routing
 
 </details>
@@ -327,19 +327,19 @@ RDS is a managed service. AWS patches the operating system and the database engi
 An online gaming company's main system is in the Tokyo Region. It wants players in Taipei to connect to match servers with extremely low latency, while keeping the existing VPC and management approach of the Tokyo Region. Which approach fits best?
 
 - A. Use CloudFront to cache game assets
-- B. Install AWS Outposts in the company's data center
-- C. Create EC2 instances for the match servers in the Taipei Local Zone
+- B. Create EC2 instances for the match servers in the Taipei Local Zone
+- C. Install AWS Outposts in the company's data center
 - D. Use Global Accelerator to route Taipei traffic to Tokyo
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: C**
+**Answer: B**
 
 A Local Zone extends some of a Region's services to a metropolitan area. The Taipei Local Zone belongs to the Tokyo Region, so you can extend a subnet of the Tokyo VPC into it, and the compute runs in Taipei.
 
 - A: CloudFront can only cache content; the match servers' compute cannot run there
-- B: Outposts could do it, but it has to be placed in your own data center and you are responsible for the physical environment; the question has no such requirement, and the cost is much higher
+- C: Outposts could do it, but it has to be placed in your own data center and you are responsible for the physical environment; the question has no such requirement, and the cost is much higher
 - D: Global Accelerator improves the network path, but the compute is still in Tokyo, so the latency of that distance is not saved
 
 </details>
@@ -348,21 +348,21 @@ A Local Zone extends some of a Region's services to a metropolitan area. The Tai
 
 A data-cleanup program that takes about 5 minutes has to run every day in the early morning, and there is no other work the rest of the time. The question requires the least operational overhead. Which approach should you choose?
 
-- A. One always-on EC2 instance, scheduled with cron
+- A. A Lambda function, triggered on a schedule by EventBridge Scheduler
 - B. Run it with cron on a server in the company's data center, then upload the results
 - C. An ECS cluster running on self-managed EC2 instances, using a scheduled task
-- D. A Lambda function, triggered on a schedule by EventBridge Scheduler
+- D. One always-on EC2 instance, scheduled with cron
 
 <details>
 <summary>Answer and explanation</summary>
 
-**Answer: D**
+**Answer: A**
 
 "Least operational overhead" points to managed or serverless services. Five minutes is within Lambda's maximum execution time (15 minutes), the schedule is handled by EventBridge Scheduler, there are no machines to manage, and you are billed only while it runs.
 
-- A: You have to patch and monitor a machine that sits idle all day
 - B: This has the most operational overhead, plus an extra upload step
 - C: You have to manage the EC2 instances under the cluster, which is more work than A
+- D: You have to patch and monitor a machine that sits idle all day
 
 </details>
 
