@@ -25,7 +25,7 @@ const SEARCH_SYNONYMS = [
     ['快取', '緩存', 'cache'],
     ['冪等', 'idempotency', 'idempotent'],
     ['可觀測性', 'observability'],
-    ['負載平衡', 'load balancing', 'load balancer'],
+    ['負載平衡', '負載均衡', 'load balancing', 'load balancer'],
     ['重試', 'retry'],
     ['連線池', '連接池', 'connection pool'],
     ['值班', 'on call', 'oncall'],
@@ -40,6 +40,9 @@ const SEARCH_SYNONYMS = [
     ['隔離等級', '隔離級別', 'isolation level'],
     ['一致性雜湊', '一致性哈希', 'consistent hashing'],
     ['分庫分表', '分片', 'sharding'],
+    ['訊息佇列', '消息隊列', 'message queue', 'mq'],
+    ['布隆過濾器', 'bloom filter'],
+    ['面試', 'interview'],
     // GoF patterns: the Chinese names in the Design Pattern titles, common alternatives, and the English name.
     ['抽象工廠模式', '抽象工廠', 'abstract factory'],
     ['工廠方法模式', '工廠方法', 'factory method'],

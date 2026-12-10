@@ -105,6 +105,14 @@ function setup(fig: HTMLElement) {
   show(start, false);
   // A wide figure on a phone opens where its first step is, not at the left edge.
   follow(0, true);
+  // While the diagram is wider than its canvas, a line under it says the rest is a swipe away.
+  if (canvas && 'ResizeObserver' in window) {
+    const hint = document.createElement('p');
+    hint.className = 'dg-hint';
+    hint.textContent = en ? 'Swipe sideways to see the whole diagram' : '左右滑動看完整圖';
+    canvas.after(hint);
+    new ResizeObserver(() => (hint.hidden = canvas.scrollWidth <= canvas.clientWidth + 1)).observe(canvas);
+  }
 
   // Play once, the first time the diagram scrolls into view.
   if (!reduce && 'IntersectionObserver' in window) {

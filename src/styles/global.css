@@ -199,6 +199,7 @@ pre.mermaid { margin: 0 0 1.1em; padding: 16px; background: var(--surface); bord
 .dg.is-live { display: flex; flex-direction: column; }
 .dg.is-live .dg-says { order: 1; display: grid; list-style: none; padding-left: 16px; border-top: 0; border-bottom: 1px solid var(--line); }
 .dg.is-live .dg-canvas { order: 2; }
+.dg-hint { order: 3; margin: 0; padding: 2px 12px 8px; font: 0.75rem var(--label); color: var(--muted); text-align: right; }
 .dg.is-live .dg-says li { grid-area: 1 / 1; visibility: hidden; }
 .dg.is-live .dg-says li.is-now { visibility: visible; }
 .dg-says strong { margin-right: 0.5em; }
