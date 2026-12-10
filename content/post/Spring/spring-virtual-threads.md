@@ -97,7 +97,7 @@ Virtual thread 在以下兩種情況會**釘住（pin）** carrier thread，使 
 1. **`synchronized` 區塊 / 方法內發生阻塞**（只有 JDK 21-23）
 2. **native method 或 FFM 呼叫期間阻塞**（例如 native 程式回呼 Java 後阻塞）
 
-JDK 24 起（JEP 491），virtual thread 在 `synchronized` 內阻塞時可以卸載，第 1 點不再成立；第 2 點仍然存在。另一種較少見的情況是等其他執行緒完成類別初始化（例如兩條 virtual thread 同時第一次用到同一個類別），JDK 24、25 仍會 pin，JDK 26 起多數情況可以卸載（JDK-8369238）。
+JDK 24 起（JEP 491），virtual thread 在 `synchronized` 內阻塞時可以卸載，第 1 點不再成立；第 2 點仍然存在。另一種較少見的情況是等其他執行緒完成類別初始化（例如兩條 virtual thread 同時第一次用到同一個類別），JDK 24、25 仍會 pin，JDK 26 起在常見的初始化路徑上可以卸載（JDK-8369238），其他情況仍會 pin。
 
 ```java
 // 危險：synchronized + 阻塞 I/O = pinning

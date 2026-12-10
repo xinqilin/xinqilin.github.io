@@ -914,10 +914,14 @@ awk '{print "Line " NR ": " $1}' file.txt | head -5
 ```bash
 # 過濾後處理
 grep "ERROR" log.txt | awk '{print $1, $3}'
+awk '/ERROR/ {print $1, $3}' log.txt                 # awk 自己就能過濾，少一個行程
 
 # 多步處理
 cat data.txt | grep -v "^#" | sed 's/,/ /g' | awk '{print $1, $2}'
+awk -F, '!/^#/ {print $1, $2}' data.txt              # 欄位內沒有空白時結果相同，一個 awk 搞定
 ```
+
+過濾、切欄位、簡單加總，awk 一支就夠，不必串 `grep | sed | awk`。邏輯需要多個資料結構、要測試，或輸入是 JSON／帶引號的 CSV 時，就該換 Python、`jq` 或 Miller（`mlr`）這類工具。
 
 ### 2. 與 sort 組合
 

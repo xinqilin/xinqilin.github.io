@@ -121,15 +121,15 @@ proxy.findById(42);  // 觸發 LoggingHandler.invoke
 ## 5. JDK / Spring 真實案例
 
 **Spring `@Transactional` / `@Cacheable` / `@Async`**
-Spring AOP 在 bean 初始化時將其包成代理物件（有 interface 用 JDK Dynamic Proxy，否則用 CGLIB）。呼叫帶有這些標註的方法時，實際執行的是代理的攔截邏輯，再轉交給真實 bean。
+Spring AOP 在 bean 初始化時將其包成代理物件。Spring Framework 本身的規則是有 interface 用 JDK Dynamic Proxy、否則用 CGLIB；但 Spring Boot 的自動設定預設 `spring.aop.proxy-target-class=true`，一律用 CGLIB，設成 `false` 才會在有 interface 時改用 JDK Dynamic Proxy。呼叫帶有這些標註的方法時，實際執行的是代理的攔截邏輯，再轉交給真實 bean。
 
 **CGLIB vs JDK Dynamic Proxy vs ByteBuddy**
 
 | 機制 | 原理 | 限制 | 使用者 |
 |------|------|------|--------|
-| JDK Dynamic Proxy | 實作 interface，反射呼叫 | 目標必須有 interface | Spring AOP（有介面時） |
-| CGLIB | 繼承目標類，子類覆寫方法 | 不能代理 `final` class / method | Spring AOP（無介面時）、Hibernate lazy loading |
-| ByteBuddy | 位元碼操作，生成新類 | 最靈活，設定較複雜 | Mockito、Hibernate（新版） |
+| JDK Dynamic Proxy | 實作 interface，反射呼叫 | 目標必須有 interface | Spring AOP（有介面且 `proxy-target-class=false` 時） |
+| CGLIB | 繼承目標類，子類覆寫方法 | 不能代理 `final` class / method | Spring AOP（Spring Boot 預設，或無介面時） |
+| ByteBuddy | 位元碼操作，生成新類 | 最靈活，設定較複雜 | Mockito、Hibernate 的 lazy loading proxy（舊版 Hibernate 曾用 CGLIB、Javassist） |
 
 **`java.rmi.Remote` 遠端代理**
 RMI stub 就是遠端代理的教科書實作，stub 實作與 remote object 相同的介面，隱藏網路呼叫細節。
@@ -158,7 +158,8 @@ RMI stub 就是遠端代理的教科書實作，stub 實作與 remote object 相
 @Service
 public class MyService {
     @Autowired
-    private MyService self;  // Spring 注入的是代理
+    @Lazy                    // Spring Boot 2.6 起預設禁止循環參照，少了 @Lazy 啟動就會失敗
+    private MyService self;  // 注入延遲解析的代理，第一次呼叫時才取得 MyService 的 AOP 代理
 
     public void outer() { self.inner(); }
 
@@ -174,11 +175,12 @@ public class InnerService {
 }
 ```
 
-動態代理本身仍是 Java 生態的標準做法（Spring AOP、Hibernate、Mockito 都依賴），**N/A — 代理機制本身仍是標準做法**，但 self-invocation 問題有更乾淨的架構解法。
+動態代理本身仍是 Java 生態的標準做法（Spring AOP、Hibernate、Mockito 都依賴），沒有需要被取代的地方；要處理的是 self-invocation，而方案 3 的架構解法最乾淨。
 
 ## 8. 參考資料
 
 - GoF *Design Patterns* (1994), ch. 4 — Proxy
 - Spring Framework docs: AOP Proxying Mechanisms
+- Spring Boot docs: [Aspect-Oriented Programming](https://docs.spring.io/spring-boot/reference/features/aop.html)（`spring.aop.proxy-target-class` 預設 `true`）
 - Baeldung: [Introduction to Spring AOP](https://www.baeldung.com/spring-aop)
 - Baeldung: [Self-Invocation in Spring](https://www.baeldung.com/spring-aop-self-invocation)

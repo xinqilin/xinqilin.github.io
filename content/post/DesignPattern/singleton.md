@@ -83,7 +83,7 @@ public final class RegistryService {
 
 依賴類別載入機制（class loader 保證 `<clinit>` 的原子性），不需要 `synchronized`，也不需要 `volatile`。`Holder` 在 `getInstance()` 第一次被呼叫時才初始化，所以同樣是延遲建立；選它的理由不在延遲，而在 enum 不能繼承其他類別（隱含繼承 `Enum`），需要單例繼承某個父類別，或要以一般類別的 API 對外提供時，才用 Holder。
 
-**Double-Checked Locking（初始化帶副作用時）**
+**Double-Checked Locking（初始化可能失敗、需要重試時）**
 
 ```java
 public final class HeavyResource {
@@ -108,6 +108,8 @@ public final class HeavyResource {
 ```
 
 `volatile` 不可省略：它禁止 JIT 將物件發布前的部分初始化指令重排到 `instance = ...` 之後。
+
+選 DCL 而不是 Holder 的理由：Holder 的建立寫在 `<clinit>`，一旦拋出例外，這個類別就被標記為初始化失敗，之後每次存取都是 `NoClassDefFoundError`，再也沒有重試的機會（JLS 12.4.2）；DCL 的建構子失敗時 `instance` 仍是 `null`，下一次呼叫會重試。建立時需要執行期才知道的參數，或要能在測試中重設實例時，也只能用 DCL 這類寫法。
 
 ## 5. JDK / Spring 真實案例
 

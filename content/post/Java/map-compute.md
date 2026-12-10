@@ -911,6 +911,8 @@ public class HighPerformanceStats {
 
 ## 效能分析與優化
 
+> 下面兩段用 `System.nanoTime()` 迴圈與 `System.gc()` 前後的記憶體差來比較，只能看出大概的方向：JIT 暖機、死碼消除與 GC 時機都會讓數字失真，`System.gc()` 也只是建議 JVM 回收。要做決定的數字，請用 [JMH](https://github.com/openjdk/jmh) 量測。
+
 ### 1. 效能比較測試
 
 ```java
@@ -1561,7 +1563,8 @@ public class CommonPitfalls {
         
         ConcurrentHashMap<String, String> map = new ConcurrentHashMap<>();
         map.put("key1", "value1");
-        map.put("key2", null); // ConcurrentHashMap 不允許 null 值，這會拋出異常
+        // ❌ ConcurrentHashMap 不允許 null：map.put("key2", null) 會拋 NullPointerException。
+        // compute 系列的函數回傳 null 代表「移除這個 Key」，不會存入 null。
         
         // ✅ 正確做法：避免 null 值
         map.compute("key3", (key, value) -> {
@@ -1583,7 +1586,7 @@ public class CommonPitfalls {
         demonstrateExpensiveOperationPitfall();
         demonstrateRecursiveModificationPitfall();
         demonstrateExceptionHandlingPitfall();
-        // demonstrateNullHandlingPitfall(); // 會拋出異常
+        demonstrateNullHandlingPitfall();
     }
 }
 ```
@@ -1608,12 +1611,12 @@ Java Map 的計算方法為開發者提供了強大的工具來進行高效的�
 2. **避免耗時操作**：在計算函數中避免執行耗時的 I/O 或網路操作
 3. **異常處理**：計算函數拋出例外時 Map 不會被改動，讓例外傳到呼叫端處理，不要在函數內吞掉
 4. **執行緒安全**：配合 ConcurrentHashMap 實現高效的併發操作
-5. **效能考量**：合理使用這些方法可以顯著提升效能
+5. **效能考量**：省下的主要是重複的查找；實際差異要用 JMH 量測，不要靠手寫迴圈計時
 
 ### 關鍵優勢
 
 - **原子性**（僅限 ConcurrentHashMap）：避免 Check-Then-Act 競態條件
-- **效能提升**：減少重複的 Map 查找操作
+- **減少查找**：讀取、計算、寫入在一次呼叫內完成，不必先 `get` 再 `put`
 - **程式碼簡潔**：使用 Lambda 表達式簡化邏輯
 - **執行緒安全**：與併發集合完美配合
 

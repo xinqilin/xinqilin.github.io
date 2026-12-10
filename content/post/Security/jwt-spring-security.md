@@ -903,11 +903,12 @@ public class AuthController {
     }
     
     /**
-     * 登出（可選：加入黑名單機制）
+     * 登出：Access Token 放在 Authorization，Refresh Token 放在 X-Refresh-Token，兩個都撤銷
      */
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@RequestHeader("Authorization") String token) {
-        authenticationService.logout(token);
+    public ResponseEntity<Void> logout(@RequestHeader("Authorization") String token,
+                                       @RequestHeader(value = "X-Refresh-Token", required = false) String refreshToken) {
+        authenticationService.logout(token, refreshToken);
         return ResponseEntity.ok().build();
     }
     
@@ -993,7 +994,9 @@ public class AuthenticationService {
             refreshToken.substring(7) : refreshToken;
         
         // 簽章、過期時間與 token_use 都要對：Access Token 不能拿來換新 token
-        if (!jwtUtil.validateToken(token) || !jwtUtil.isRefreshToken(token)) {
+        // 登出時撤銷的 Refresh Token 也不能再用
+        if (!jwtUtil.validateToken(token) || !jwtUtil.isRefreshToken(token)
+                || tokenBlacklistService.isTokenBlacklisted(jwtUtil.extractJti(token))) {
             throw new RuntimeException("無效的刷新 Token");
         }
         
@@ -1006,13 +1009,18 @@ public class AuthenticationService {
     }
     
     /**
-     * 登出並將 Token 的 jti 加入黑名單
+     * 登出並將 Access Token 與 Refresh Token 的 jti 加入黑名單
+     * 只撤銷 Access Token 的話，留在用戶端（或被偷走）的 Refresh Token 在 7 天內仍能換出新的 Access Token
      */
-    public void logout(String token) {
+    public void logout(String token, String refreshToken) {
         String jwtToken = token.startsWith("Bearer ") ? 
             token.substring(7) : token;
         
         tokenBlacklistService.blacklistToken(jwtUtil.extractJti(jwtToken), jwtUtil.extractExpiration(jwtToken));
+        
+        if (refreshToken != null && jwtUtil.validateToken(refreshToken) && jwtUtil.isRefreshToken(refreshToken)) {
+            tokenBlacklistService.blacklistToken(jwtUtil.extractJti(refreshToken), jwtUtil.extractExpiration(refreshToken));
+        }
     }
     
     /**

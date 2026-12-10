@@ -252,7 +252,7 @@ Several teams at a company share one production account. Finance wants to split 
 - A. The tag has not been activated as a cost allocation tag
 - B. Cost Explorer does not support tags
 - C. CloudTrail must be turned on first
-- D. Each team must have its own Organizations
+- D. Each team must have its own organization in AWS Organizations
 
 <details>
 <summary>Answer and explanation</summary>

@@ -1,7 +1,7 @@
 ---
 title: "Issuing Your Own JWTs with Spring Security: Token Generation, Verification Filter, and Refresh Tokens"
 description: "Implementing JWT issuing and verification yourself with Spring Security: token generation, a verification filter, refresh tokens, and security configuration, plus the limits of this approach that matter in 2026."
-sourceHash: "6a29ef973440"
+sourceHash: "003ab4f2ab71"
 ---
 
 > **Written in 2021**: this post shows how to issue and verify JWTs yourself, and the frontend example keeps the token in `localStorage`, where any XSS can steal it. For new projects, have the API verify tokens issued by an IdP with Spring Security's OAuth2 Resource Server, and use a BFF for web apps that handle personal data or payments; for the trade-offs see [Authentication: Sessions, Tokens, and OAuth 2.0/OIDC](/en/post/systemdesign/authentication-session-token-oidc/) in the System Design series. For algorithm attacks and key rotation of JWTs see [JWT, JWS, and JWK Explained](/en/post/security/jose-jwt-jwk/), and for binding a token to a key see [DPoP in Practice](/en/post/security/dpop-proof-of-possession/).
@@ -895,11 +895,12 @@ public class AuthController {
     }
     
     /**
-     * Logout (optional: add a blacklist mechanism)
+     * Logout: the access token in Authorization, the refresh token in X-Refresh-Token; both are revoked
      */
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@RequestHeader("Authorization") String token) {
-        authenticationService.logout(token);
+    public ResponseEntity<Void> logout(@RequestHeader("Authorization") String token,
+                                       @RequestHeader(value = "X-Refresh-Token", required = false) String refreshToken) {
+        authenticationService.logout(token, refreshToken);
         return ResponseEntity.ok().build();
     }
     
@@ -985,7 +986,9 @@ public class AuthenticationService {
             refreshToken.substring(7) : refreshToken;
         
         // The signature, expiry and token_use must all be right: an access token cannot be exchanged for new tokens
-        if (!jwtUtil.validateToken(token) || !jwtUtil.isRefreshToken(token)) {
+        // A refresh token revoked at logout cannot be used either
+        if (!jwtUtil.validateToken(token) || !jwtUtil.isRefreshToken(token)
+                || tokenBlacklistService.isTokenBlacklisted(jwtUtil.extractJti(token))) {
             throw new RuntimeException("Invalid refresh token");
         }
         
@@ -998,13 +1001,18 @@ public class AuthenticationService {
     }
     
     /**
-     * Log out and add the token's jti to the blacklist
+     * Log out and add the jti of both the access token and the refresh token to the blacklist
+     * Revoking only the access token would leave the refresh token (kept by the client, or stolen) able to mint new access tokens for 7 days
      */
-    public void logout(String token) {
+    public void logout(String token, String refreshToken) {
         String jwtToken = token.startsWith("Bearer ") ? 
             token.substring(7) : token;
         
         tokenBlacklistService.blacklistToken(jwtUtil.extractJti(jwtToken), jwtUtil.extractExpiration(jwtToken));
+        
+        if (refreshToken != null && jwtUtil.validateToken(refreshToken) && jwtUtil.isRefreshToken(refreshToken)) {
+            tokenBlacklistService.blacklistToken(jwtUtil.extractJti(refreshToken), jwtUtil.extractExpiration(refreshToken));
+        }
     }
     
     /**
