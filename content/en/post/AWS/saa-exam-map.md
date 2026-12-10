@@ -1,7 +1,7 @@
 ---
 title: "The SAA-C03 Map: How the Exam Works, How to Read a Question, and Regions, Availability Zones, and the Shared Responsibility Model"
 description: "AWS SAA series Part 0: the series map and the logistics platform's AWS starting point. Covers SAA-C03 question types, scoring, and the four domains, finding the answer in a question's constraints, and Regions, Availability Zones, edge locations, and shared responsibility."
-sourceHash: "8c44ebcf4e52"
+sourceHash: "12b2837d4e81"
 ---
 
 > **AWS SAA series** Part 0 (map) | Next: [Identity and Multiple Accounts](/en/post/aws/iam-multi-account/)
@@ -24,7 +24,7 @@ Every post has the same five sections:
 
 | Part | Topic | Posts |
 |---|---|---|
-| 0 Map | The exam, reading questions, and global infrastructure | This post |
+| 0 Introduction | The exam, reading questions, and global infrastructure | This post |
 | 1 Security | Identity, encryption, and protection | [1-1 Identity and Multiple Accounts](/en/post/aws/iam-multi-account/), [1-2 Encryption and Secrets](/en/post/aws/kms-encryption-secrets/), [1-3 Edge Protection and Threat Detection](/en/post/aws/edge-protection-threat-detection/) |
 | 2 Networking | VPC, DNS, and the edge | [2-1 VPC](/en/post/aws/vpc-networking/), [2-2 DNS, Edge, and Hybrid Connectivity](/en/post/aws/dns-edge-hybrid/) |
 | 3 Compute | From virtual machines to serverless | [3-1 EC2, Auto Scaling, and Load Balancing](/en/post/aws/ec2-autoscaling-elb/), [3-2 Containers and Serverless](/en/post/aws/containers-serverless/) |

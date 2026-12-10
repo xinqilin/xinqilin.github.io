@@ -28,7 +28,7 @@ tags: ["AWS", "SAA-C03", "AWS Certification", "Availability Zone", "Well-Archite
 
 | Part | 主題 | 文章 |
 |---|---|---|
-| 0 地圖 | 考試、讀題與全球基礎設施 | 本篇 |
+| 0 導讀 | 考試、讀題與全球基礎設施 | 本篇 |
 | 1 安全 | 身分、加密與防護 | [1-1 身分與多帳號](/post/aws/iam-multi-account/)、[1-2 加密與機密](/post/aws/kms-encryption-secrets/)、[1-3 邊界防護與威脅偵測](/post/aws/edge-protection-threat-detection/) |
 | 2 網路 | VPC、DNS 與邊緣 | [2-1 VPC](/post/aws/vpc-networking/)、[2-2 DNS、邊緣與混合連線](/post/aws/dns-edge-hybrid/) |
 | 3 運算 | 從虛擬機器到無伺服器 | [3-1 EC2、Auto Scaling 與負載平衡](/post/aws/ec2-autoscaling-elb/)、[3-2 容器與無伺服器](/post/aws/containers-serverless/) |

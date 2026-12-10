@@ -17,7 +17,7 @@ Interview path (preparing for system design interviews):
 6. [5-2 Message Queues](/en/post/systemdesign/message-queue/)
 7. [5-4 Idempotency Keys](/en/post/systemdesign/idempotency-key/)
 8. [6-4 Rate Limiting](/en/post/systemdesign/rate-limiting/)
-9. With more time, three follow-up topics that come up often: [4-1 Replication Lag](/en/post/systemdesign/replication-lag/), [3-4 Transactions and Isolation Levels](/en/post/systemdesign/transaction-isolation/), and [4-7 Distributed Locks](/en/post/systemdesign/distributed-lock/)
+9. With more time, these follow-up topics come up often: [3-2 Indexes and B+Trees](/en/post/systemdesign/index-btree/), [3-4 Transactions and Isolation Levels](/en/post/systemdesign/transaction-isolation/), [4-1 Replication Lag](/en/post/systemdesign/replication-lag/), [4-5 CAP and PACELC](/en/post/systemdesign/cap-pacelc/), and [4-7 Distributed Locks](/en/post/systemdesign/distributed-lock/)
 10. The practice problems in Part 9, starting with [9-1 URL Shortener](/en/post/systemdesign/url-shortener/)
 
 The "Comparing options" section of each post is your material for explaining trade-offs in an interview.

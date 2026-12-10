@@ -17,7 +17,7 @@ description: "System Design 系列：從一個 request 的旅程與容量估算�
 6. [5-2 Message Queue](/post/systemdesign/message-queue/)
 7. [5-4 冪等性與 Idempotency Key](/post/systemdesign/idempotency-key/)
 8. [6-4 Rate Limiting](/post/systemdesign/rate-limiting/)
-9. 時間夠再補三個常被追問的主題：[4-1 Replication Lag](/post/systemdesign/replication-lag/)、[3-4 交易與隔離等級](/post/systemdesign/transaction-isolation/)、[4-7 分散式鎖](/post/systemdesign/distributed-lock/)
+9. 時間夠再補這幾個常被追問的主題：[3-2 Index 與 B+Tree](/post/systemdesign/index-btree/)、[3-4 交易與隔離等級](/post/systemdesign/transaction-isolation/)、[4-1 Replication Lag](/post/systemdesign/replication-lag/)、[4-5 CAP 與 PACELC](/post/systemdesign/cap-pacelc/)、[4-7 分散式鎖](/post/systemdesign/distributed-lock/)
 10. Part 9 的實戰題，從 [9-1 URL Shortener](/post/systemdesign/url-shortener/) 開始
 
 每篇的「方案比較」一節，就是面試時說明取捨的材料。

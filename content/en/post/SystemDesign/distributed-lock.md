@@ -1,7 +1,7 @@
 ---
 title: "Distributed Locks and Fencing Tokens: The Lock Expires, and the Holder Does Not Know"
 description: "System Design series Part 4-7: why lease locks fail in GC pauses and failover; Redis, Redlock, databases, etcd compared; fencing tokens and idempotency keys for payouts."
-sourceHash: "6afd7340176f"
+sourceHash: "71486ca9e806"
 ---
 
 > **System Design series** Part 4-7 | Previous: [Consensus and Raft](/en/post/systemdesign/consensus-raft/) | Next: [REST, gRPC, and GraphQL](/en/post/systemdesign/rest-grpc-graphql/) | [Series map](/en/post/systemdesign/system-design-thinking/#series-map)
@@ -93,7 +93,7 @@ Pauses have many causes: GC stop-the-world, a virtual machine being migrated or 
 
 The intuitive fix is "check once more that you still hold the lock before writing", but it does not help: **the pause can happen after the check and before the write**. As long as "check" and "write" are two steps, there is a gap between them.
 
-Libraries such as Redisson have a watchdog that keeps extending the lease while the holder is alive, so that a long job does not let the lock expire. But the watchdog is also a thread in the same JVM: **during a GC pause it stops too**, so it cannot solve this problem.
+Libraries such as Redisson have a watchdog that keeps extending the lease while the holder is alive, so that a long job does not let the lock expire; it only runs when the lock is acquired without a `leaseTime`, so the example below, which passes 30 minutes, simply expires after 30 minutes. But the watchdog is also a thread in the same JVM: **during a GC pause it stops too**, so it cannot solve this problem.
 
 ### Efficiency locks and correctness locks
 

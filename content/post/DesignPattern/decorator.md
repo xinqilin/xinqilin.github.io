@@ -123,6 +123,8 @@ HttpClient client = new LoggingHttpClient(
 client.get("https://api.example.com/users");
 ```
 
+疊加的順序就是行為：`Logging(Retry(Simple))` 只記錄一次呼叫，看不到中間失敗的幾次；換成 `Retry(Logging(Simple))` 才會每次嘗試都留下紀錄。另外，`RetryHttpClient` 對任何 `RuntimeException` 立刻重試，只適合 GET 這類冪等的呼叫；對 POST 重試可能重複送出訂單，退避與冪等性的取捨見 [Timeout、Retry、Backoff 與 Jitter](/post/systemdesign/timeout-retry-backoff/)。
+
 ## 5. JDK / Spring 真實案例
 
 **`java.io` 串流**：`BufferedInputStream(new FileInputStream("file.txt"))` 是最經典的 Decorator 應用。`InputStream` 是 Component，`FilterInputStream` 是 Decorator 基類，`BufferedInputStream`、`GZIPInputStream`、`CipherInputStream` 都是 ConcreteDecorator。

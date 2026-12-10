@@ -1,7 +1,7 @@
 ---
 title: "Trade-offs in Data Systems: The DDIA Series Map, and How to Describe Performance, Reliability, and Scalability"
 description: "DDIA series Part 0: the series map and logistics platform setup, four trade-offs (operational vs analytical, system of record vs derived data, cloud vs self-managed, single machine vs distributed), and describing requirements with percentiles and load."
-sourceHash: "10cbc86b6422"
+sourceHash: "92d489652b74"
 ---
 
 > **DDIA series** Part 0 (map) | Next: [Storage and Retrieval](/en/post/ddia/storage-retrieval/)
@@ -24,7 +24,7 @@ Every post has the same five sections:
 
 | Part | Topic | Posts |
 |---|---|---|
-| 0 Map | Trade-offs and non-functional requirements | This post |
+| 0 Introduction | Trade-offs and non-functional requirements | This post |
 | 1 Single machine | Data on one machine | [1-1 Storage and Retrieval](/en/post/ddia/storage-retrieval/), [1-2 Data Models and Query Languages](/en/post/ddia/data-models/), [1-3 Encoding and Evolution](/en/post/ddia/encoding-evolution/) |
 | 2 Multiple machines | One copy of data on many machines | [2-1 Replication](/en/post/ddia/replication/), [2-2 Sharding](/en/post/ddia/sharding/) |
 | 3 Concurrency | Many people changing data at the same time | [3-1 Transactions and Isolation Levels](/en/post/ddia/transactions-isolation/), [3-2 Distributed Transactions](/en/post/ddia/distributed-transactions/) |

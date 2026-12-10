@@ -1,7 +1,7 @@
 ---
 title: "Issuing Your Own JWTs with Spring Security: Token Generation, Verification Filter, and Refresh Tokens"
 description: "Implementing JWT issuing and verification yourself with Spring Security: token generation, a verification filter, refresh tokens, and security configuration, plus the limits of this approach that matter in 2026."
-sourceHash: "9e2a24f8fa48"
+sourceHash: "6e29cece2a2d"
 ---
 
 > **Written in 2021**: this post shows how to issue and verify JWTs yourself, and the frontend example keeps the token in `localStorage`, where any XSS can steal it. For new projects, have the API verify tokens issued by an IdP with Spring Security's OAuth2 Resource Server, and use a BFF for web apps that handle personal data or payments; for the trade-offs see [Authentication: Sessions, Tokens, and OAuth 2.0/OIDC](/en/post/systemdesign/authentication-session-token-oidc/) in the System Design series. For algorithm attacks and key rotation of JWTs see [JWT, JWS, and JWK Explained](/en/post/security/jose-jwt-jwk/), and for binding a token to a key see [DPoP in Practice](/en/post/security/dpop-proof-of-possession/).
@@ -1079,7 +1079,7 @@ public class KeyGenerator {
 }
 ```
 
-### 2. Token blacklist service
+### 2. Token blacklist service (logout and revocation)
 
 ```java
 package com.example.jwt.service;

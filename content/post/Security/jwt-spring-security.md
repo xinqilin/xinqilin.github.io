@@ -1087,7 +1087,7 @@ public class KeyGenerator {
 }
 ```
 
-### 2. Token 黑名單服務
+### 2. Token 黑名單服務（登出與撤銷）
 
 ```java
 package com.example.jwt.service;

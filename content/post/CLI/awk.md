@@ -573,17 +573,19 @@ END {
 ### 4. 文件格式轉換
 
 ```bash
-# JSON 簡單生成
+# JSON 簡單生成（值沒有跳脫引號，只適合示範；真實資料用 jq 產生）
 awk -F, '
 BEGIN { print "{" }
 NR>1 {
+    printf "%s", sep                  # 第二筆起先補上逗號與換行
+    sep = ",\n"
     printf "  \"%s\": {\n", $1
     printf "    \"name\": \"%s\",\n", $2
     printf "    \"age\": %d,\n", $3
     printf "    \"city\": \"%s\"\n", $4
-    printf "  }%s\n", (NR<total_lines ? "," : "")
+    printf "  }"
 }
-END { print "}" }' data.csv
+END { print "\n}" }' data.csv
 
 # HTML 表格生成
 awk -F, '

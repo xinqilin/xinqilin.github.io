@@ -265,6 +265,8 @@ public int findTheCity(int n, int[][] edges, int distanceThreshold) {
     └── 單源 → Dijkstra（最常用）
 ```
 
+有負權重、要全對最短路、V 又太大不能用 Floyd-Warshall 時，用 Johnson 演算法：先跑一次 Bellman-Ford 求出每個節點的位能，把所有邊權重調整成非負，再對每個節點跑一次 Dijkstra，總共 O(VE log V)。
+
 ---
 
 ## 常見錯誤
