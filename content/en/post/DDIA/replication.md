@@ -1,7 +1,7 @@
 ---
 title: "Replication: Single-Leader, Multi-Leader, and Leaderless, Failover Traps, and Concurrent Writes"
 description: "DDIA series Part 2-1: starting from a failover that lost acknowledged scans, this post compares single-leader, multi-leader, and leaderless replication, and covers sync versus async, replication log formats, failover traps, quorum limits, and detecting concurrent writes."
-sourceHash: "d721c02f9183"
+sourceHash: "de7b2480f70f"
 ---
 
 > **DDIA series** Part 2-1 | Previous: [Encoding and Evolution](/en/post/ddia/encoding-evolution/) | Next: [Sharding](/en/post/ddia/sharding/) | [Series map](/en/post/ddia/data-system-tradeoffs/#series-map)
@@ -89,7 +89,7 @@ The steps are: decide that the leader has failed (usually by timeout), choose a 
 |---|---|---|---|
 | Statement | SQL statements | `NOW()`, `RAND()`, and `LIMIT` without `ORDER BY` can give different results on a replica | MySQL's `STATEMENT` format |
 | Physical WAL | Byte changes to disk pages | Tied to the storage format, so replication cannot cross major versions | PostgreSQL streaming replication |
-| Logical (row-based) | Each row inserted, updated, or deleted | Excludes schema changes; PostgreSQL sequences do not keep up in real time | MySQL's `ROW` format (the default), PostgreSQL logical replication |
+| Logical (row-based) | Each row inserted, updated, or deleted | PostgreSQL logical replication excludes schema changes, and its sequences do not keep up in real time; MySQL's `ROW` format still logs DDL as statements | MySQL's `ROW` format (the default), PostgreSQL logical replication |
 
 The logical log is decoupled from the storage format, so it can replicate across major versions and can also be read by external systems; that is the CDC (change data capture) of Part 5.
 

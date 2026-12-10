@@ -18,11 +18,15 @@ Java 8 引入了多個強大的 Map 計算方法，這些方法把讀取-計算-
 
 ### 核心計算方法
 
-- **putIfAbsent**：條件式插入，僅在 Key 不存在時插入值
-- **compute**：基於 Key 和現有 Value 計算新值
-- **computeIfAbsent**：Key 不存在時執行計算並插入
-- **computeIfPresent**：Key 存在時執行計算並更新
-- **merge**：合併現有值與新值
+| 方法 | 適用場景 | 執行條件 | 回傳值 |
+|------|----------|----------|--------|
+| putIfAbsent | 條件式插入 | Key 不存在或值為 null | 現有值或 null |
+| compute | 無條件計算 | 總是執行 | 計算結果 |
+| computeIfAbsent | 延遲初始化 | Key 不存在或值為 null | 計算結果或現有值 |
+| computeIfPresent | 條件式更新 | Key 存在且值不為 null | 計算結果或 null |
+| merge | 值合併 | Key 不存在（或值為 null）時直接存入給定的值；已有值時才執行合併函數 | 合併結果（函數回傳 null 則移除該 Key） |
+
+compute 系列的函數回傳 `null` 時不會存入 `null`：已有的對應會被移除，沒有的就不建立。
 
 ### 優勢與特點
 
@@ -1593,17 +1597,7 @@ public class CommonPitfalls {
 
 ## 總結
 
-Java Map 的計算方法為開發者提供了強大的工具來進行高效的資料操作：
-
-### 方法特性總結
-
-| 方法 | 適用場景 | 執行條件 | 回傳值 |
-|------|----------|----------|--------|
-| putIfAbsent | 條件式插入 | Key 不存在 | 現有值或 null |
-| compute | 無條件計算 | 總是執行 | 計算結果 |
-| computeIfAbsent | 延遲初始化 | Key 不存在或值為 null | 計算結果或現有值 |
-| computeIfPresent | 條件式更新 | Key 存在且值不為 null | 計算結果或 null |
-| merge | 值合併 | Key 不存在（或值為 null）時直接存入給定的值；已有值時才執行合併函數 | 合併結果（函數回傳 null 則移除該 Key） |
+Java Map 的計算方法為開發者提供了強大的工具來進行高效的資料操作（五個方法的差異見開頭「核心計算方法」的比較表）：
 
 ### 最佳實踐要點
 

@@ -903,7 +903,7 @@ public class AuthController {
     }
     
     /**
-     * 登出：Access Token 放在 Authorization，Refresh Token 放在 X-Refresh-Token，兩個都撤銷
+     * 登出：Access Token 放在 Authorization，Refresh Token 直接放在 X-Refresh-Token（不加 Bearer），兩個都撤銷
      */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestHeader("Authorization") String token,
@@ -1016,7 +1016,10 @@ public class AuthenticationService {
         String jwtToken = token.startsWith("Bearer ") ? 
             token.substring(7) : token;
         
-        tokenBlacklistService.blacklistToken(jwtUtil.extractJti(jwtToken), jwtUtil.extractExpiration(jwtToken));
+        // 已過期的 Access Token 不必（也無法）解析，跳過
+        if (jwtUtil.validateToken(jwtToken)) {
+            tokenBlacklistService.blacklistToken(jwtUtil.extractJti(jwtToken), jwtUtil.extractExpiration(jwtToken));
+        }
         
         if (refreshToken != null && jwtUtil.validateToken(refreshToken) && jwtUtil.isRefreshToken(refreshToken)) {
             tokenBlacklistService.blacklistToken(jwtUtil.extractJti(refreshToken), jwtUtil.extractExpiration(refreshToken));
@@ -1269,7 +1272,18 @@ class AuthService {
         }
     }
     
-    logout() {
+    async logout() {
+        const refreshToken = localStorage.getItem('refreshToken');
+        if (this.token) {
+            // 請後端撤銷兩個 token；請求失敗也照樣清掉本機的 token
+            await fetch(`${this.baseURL}/auth/logout`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${this.token}`,
+                    ...(refreshToken ? { 'X-Refresh-Token': refreshToken } : {})
+                }
+            }).catch(() => {});
+        }
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
         this.token = null;
@@ -1551,7 +1565,7 @@ ResponseCookie cookie = ResponseCookie.from("refresh_token", refreshToken)
     .secure(true)
     .sameSite("Strict")
     .maxAge(Duration.ofDays(7))
-    .path("/auth/refresh")
+    .path("/api/auth/refresh")   // 只在呼叫 refresh 端點時送出
     .build();
 response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 ```

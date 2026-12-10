@@ -1,7 +1,7 @@
 ---
 title: "Messaging and Streaming: SQS Visibility Timeout and DLQ, SNS Fan-out, EventBridge, Kinesis, and MSK and Amazon MQ"
 description: "AWS SAA series Part 6-1: starting from a delivery notification sent three times, this post covers the SQS visibility timeout, FIFO queues, and DLQ, SNS fan-out, EventBridge, Kinesis and Firehose, and MSK and Amazon MQ for existing Kafka and JMS applications."
-sourceHash: "4f81fd58da19"
+sourceHash: "87023e7ecc4e"
 ---
 
 > **AWS SAA series** Part 6-1 | Previous: [DynamoDB and Caching](/en/post/aws/dynamodb-caching/) | [Series map](/en/post/aws/saa-exam-map/#series-map)
@@ -198,7 +198,7 @@ A shopping site's web tier receives an order and synchronously calls the back en
 - A. The web tier sends orders to an SQS queue, and the back end takes them from the queue and processes them, scaling automatically with queue length
 - B. The web tier publishes orders to an SNS topic, and the back end subscribes with an HTTP endpoint
 - C. Use larger back-end instances
-- D. The web tier writes orders to Kinesis Data Firehose
+- D. The web tier writes orders to Amazon Data Firehose
 
 <details>
 <summary>Answer and explanation</summary>

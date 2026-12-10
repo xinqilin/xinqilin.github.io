@@ -4,7 +4,7 @@ author: Bill.Lin
 date: 2018-08-07T22:37:08+08:00
 draft: false
 tags: ["Design Pattern", "Behavioral", "Chain of Responsibility"]
-description: "責任鏈模式讓請求沿處理者鏈傳遞，每個處理者自行決定處理或往下傳，避免發送者與接收者耦合。附 Java 範例、Servlet Filter、Spring 攔截器與 ClassLoader 案例，以及用函式組合取代繼承式鏈。"
+description: "責任鏈模式讓請求沿處理者鏈傳遞，每個處理者自行決定處理或往下傳，避免發送者與接收者耦合。附 Java 範例、Servlet Filter、Spring 攔截器與 ClassLoader 案例，以及用處理者清單取代繼承式鏈。"
 categories: ["DesignPattern"]
 aliases:
   - /post/DesignPattern/ChainOfResponsibility/
@@ -108,9 +108,11 @@ chain.approve(50_000);  // Director approved: 50000
 
 **ClassLoader 親委派**：`ClassLoader.loadClass()` 先委派給 parent，parent 找不到才自己載入，這就是責任鏈的「先傳再自處理」變體。
 
-**Servlet FilterChain**：`javax.servlet.Filter.doFilter(request, response, chain)` 呼叫 `chain.doFilter()` 把控制權傳到下一個 Filter，Spring Security 整個過濾器堆疊就是此模式的實作。
+**Servlet FilterChain**：`jakarta.servlet.Filter.doFilter(request, response, chain)`（Servlet 5 之前的套件是 `javax.servlet`）呼叫 `chain.doFilter()` 把控制權傳到下一個 Filter，Spring Security 整個過濾器堆疊就是此模式的實作。
 
 **Spring HandlerInterceptor**：`preHandle()` 回傳 `false` 即中斷鏈，`true` 則繼續傳遞，等同於有條件的責任鏈。
+
+這些案例其實是兩種變體。簽核範例是「第一個能處理的勝出」：處理了就停，其餘節點不會碰到請求。`FilterChain` 和 `HandlerInterceptor` 則是「每一節都處理，再決定要不要往下傳」，適合記錄、驗證這類橫切關注點。後者最常見的錯誤是在某個 Filter 裡忘了呼叫 `chain.doFilter()`：請求停在那裡，後面的 Filter 和 Controller 都不會執行，使用者只拿到一個空白的 200 回應。
 
 ## 6. 與相近 Pattern 的差異
 
@@ -122,19 +124,23 @@ chain.approve(50_000);  // Director approved: 50000
 
 ## 7. 現代 Java 取代方案
 
-可用函數式組合替代繼承式鏈：
+處理者不需要彼此持有 `next`，可以改成一個依序嘗試的清單：每個處理者能處理就回傳結果，不能就回傳 `Optional.empty()`，第一個有結果的就停下。
 
 ```java
-// 用 UnaryOperator 鏈組裝管道
-UnaryOperator<String> trim    = String::trim;
-UnaryOperator<String> lower   = String::toLowerCase;
-UnaryOperator<String> noBlank = s -> s.replaceAll("\\s+", "_");
+List<Function<Long, Optional<String>>> approvers = List.of(
+    amount -> amount <= 1_000  ? Optional.of("TeamLead approved: " + amount) : Optional.empty(),
+    amount -> amount <= 10_000 ? Optional.of("Manager approved: " + amount)  : Optional.empty(),
+    amount -> Optional.of("Director approved: " + amount)
+);
 
-UnaryOperator<String> pipeline = trim.andThen(lower).andThen(noBlank);
-System.out.println(pipeline.apply("  Hello World  ")); // hello_world
+String result = approvers.stream()
+        .map(approver -> approver.apply(5_000L))
+        .flatMap(Optional::stream)
+        .findFirst()   // Stream 是惰性的：Manager 處理後就停，Director 不會被呼叫
+        .orElseThrow(() -> new IllegalStateException("No approver"));
 ```
 
-`Filter` 使用 `Predicate.and()` / `or()` 也是同一精神。傳統繼承式責任鏈在需要 `undo`、狀態保存或動態插拔節點時仍是標準做法。
+順序與成員都放在清單裡，可以由設定或執行期決定，處理者之間也不必互相知道。要注意的是，用 `Function.andThen` 串起來的是管線（pipeline）：每一節都會執行，不能中途停下或拒絕，那比較接近 Decorator，不是責任鏈。
 
 ## 8. 參考資料
 

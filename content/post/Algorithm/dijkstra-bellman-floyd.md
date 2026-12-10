@@ -32,11 +32,10 @@ tags: ["Algorithm", "Graph", "Shortest Path", "Dijkstra", "LeetCode"]
 
 ```java
 public int[] dijkstra(int n, int[][] edges, int src) {
-    // 建立鄰接表
+    // 建立鄰接表（有向：只加 u → v；無向圖呼叫前要把每條邊反向再加一次）
     Map<Integer, List<int[]>> graph = new HashMap<>();
     for (int[] e : edges) {
         graph.computeIfAbsent(e[0], k -> new ArrayList<>()).add(new int[]{e[1], e[2]});
-        graph.computeIfAbsent(e[1], k -> new ArrayList<>()).add(new int[]{e[0], e[2]});
     }
 
     int[] dist = new int[n];
@@ -72,7 +71,7 @@ public int[] dijkstra(int n, int[][] edges, int src) {
 
 ### 相關 LeetCode
 
-- **743 Network Delay Time**：單源最短路，到達所有節點的最長距離。
+- **743 Network Delay Time**：單源最短路，到達所有節點的最長距離。題目的邊是有向的，直接用上面的 `dijkstra()`。
 
 ```java
 // LC 743 核心
@@ -168,9 +167,9 @@ public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
 
 ```java
 public int[][] floydWarshall(int n, int[][] edges) {
+    final int INF = Integer.MAX_VALUE / 2;  // 不可達；兩個 INF 相加也不會 overflow
     int[][] dp = new int[n][n];
-    // 初始化：不可達設為大數（避免加法 overflow，用 MAX_VALUE/2）
-    for (int[] row : dp) Arrays.fill(row, Integer.MAX_VALUE / 2);
+    for (int[] row : dp) Arrays.fill(row, INF);
     for (int i = 0; i < n; i++) dp[i][i] = 0;
     for (int[] e : edges) {
         // 有向圖：只設一個方向
@@ -180,8 +179,10 @@ public int[][] floydWarshall(int n, int[][] edges) {
     // k 是中間節點（枚舉順序：k 必須在最外層）
     for (int k = 0; k < n; k++) {
         for (int i = 0; i < n; i++) {
+            if (dp[i][k] == INF) continue;
             for (int j = 0; j < n; j++) {
-                if (dp[i][k] + dp[k][j] < dp[i][j]) {
+                // 有負權重時，「不可達 + 負邊」會算出略小於 INF 的值，被誤當成可達，所以 INF 不參與 relax
+                if (dp[k][j] != INF && dp[i][k] + dp[k][j] < dp[i][j]) {
                     dp[i][j] = dp[i][k] + dp[k][j];
                 }
             }
@@ -209,7 +210,14 @@ public int[][] floydWarshall(int n, int[][] edges) {
 
 ```java
 public int findTheCity(int n, int[][] edges, int distanceThreshold) {
-    int[][] dist = floydWarshall(n, edges);
+    // 這題是無向圖，floydWarshall() 是有向的：每條邊兩個方向都要加
+    int[][] both = new int[edges.length * 2][];
+    for (int i = 0; i < edges.length; i++) {
+        int[] e = edges[i];
+        both[2 * i] = e;
+        both[2 * i + 1] = new int[]{e[1], e[0], e[2]};
+    }
+    int[][] dist = floydWarshall(n, both);
     int ans = -1, minCount = n + 1;
     for (int i = 0; i < n; i++) {
         int count = 0;
@@ -265,7 +273,9 @@ public int findTheCity(int n, int[][] edges, int distanceThreshold) {
 
 **Bellman-Ford 忘記複製前一輪陣列**：在限制 relax 次數（如 LC 787）的場景中，必須基於上一輪的 dist 更新，否則一輪內的連鎖更新會讓路徑超過 K 跳。
 
-**Floyd-Warshall 初始化用 `Integer.MAX_VALUE`**：加法 overflow。`MAX_VALUE / 2` 是安全值，足夠大且不 overflow。
+**Floyd-Warshall 初始化用 `Integer.MAX_VALUE`**：兩個不可達相加就 overflow。改用 `MAX_VALUE / 2` 只解決 overflow；有負權重時還要讓 INF 不參與 relax，否則「不可達 + 負邊」會算出比 INF 小的值，被當成可達。
+
+**有向、無向搞混**：題目是無向圖時每條邊要加兩個方向（LC 1334），有向圖只加一個（LC 743）。共用同一個最短路函式時，最容易在這裡出錯。
 
 ## 延伸閱讀
 

@@ -1,7 +1,7 @@
 ---
 title: "How to Think About System Design: Requirements, Estimates, Trade-offs, and HLD/LLD"
 description: "System Design series intro: clarify requirements, estimate load, find the real bottleneck, and record the trade-off in an ADR for an event sign-up system. Includes the series map."
-sourceHash: "768096305d97"
+sourceHash: "b0ef8c4990c5"
 ---
 
 > **System Design series** Part 0 (introduction) | Next: [The Journey of an HTTP Request](/en/post/systemdesign/request-lifecycle/)
@@ -37,6 +37,7 @@ How to read this series:
 
 - **Prerequisites**: you have built a web API with Spring Boot and used MySQL; you do not need to know Redis or message queues yet
 - **Beginner path**: Part 0 → Part 1 → Part 2 → the first four posts of Part 3 (up to 3-4 Transactions and Isolation Levels) → 6-2 Timeouts and Retries and 6-3 Circuit Breakers → any problem from Part 9, of which 9-1 URL Shortener is the easiest start. Specialized topics such as Bloom filters, full-text search, and Geohash can wait until you need them
+- **Interview path**: preparing for a system design interview? Follow the interview path on the [System Design category page](/en/post/systemdesign/): 10 steps, from capacity estimates to the Part 9 practice problems
 - **Length**: 51 posts, about 11 to 28 minutes each. The threat modeling in the second half of this post can also wait until you have read Part 8
 - **Versions**: code examples target Spring Boot 4.1; the Redis examples in 2-1 and 2-3 are written for Boot 3.x, with the Boot 4 differences noted in the text
 - **Related**: the [Agent series](/en/post/agent/what-is-an-agent/) uses an on-call incident assistant to show how an LLM agent copes with the timeouts, retries, and observability covered here; the JPA and connection pool implementations are in the [Database category](/en/post/database/)

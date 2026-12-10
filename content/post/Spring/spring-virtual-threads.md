@@ -140,24 +140,24 @@ jfr print --events jdk.VirtualThreadPinned /tmp/pin.jfr
 
 ---
 
-## 陷阱二：ThreadLocal 洩漏
+## 陷阱二：把 ThreadLocal 當快取
 
 ### 問題描述
 
-傳統 Platform Thread Pool 中，`ThreadLocal` 值在 thread 歸還到 pool 後若未清除，下一個請求可能讀到舊值。Virtual threads 雖然更輕量，但每條 virtual thread 仍有自己的 `ThreadLocal` map，若無限制地建立 virtual thread 並存放大物件，同樣有記憶體問題。
+Platform thread pool 裡的 thread 會被重複使用，`ThreadLocal` 沒清掉，下一個請求就可能讀到上一個請求的值。Virtual thread 不會被放進 pool 重複使用：每個任務一條新的 thread，結束後連同它的 `ThreadLocal` 一起被回收，所以「讀到舊值」在 virtual thread 上不會發生。
+
+真正的問題是數量。`ThreadLocal` 常被拿來當每條 thread 的快取，例如昂貴又不是執行緒安全的 `SimpleDateFormat`：在 200 條 thread 的 pool 裡只建 200 份、一直重用；換成每個請求一條 virtual thread，每個請求都會新建一份、用一次就丟，快取完全失效，同時存在幾萬條 thread 時還會有幾萬份。`InheritableThreadLocal` 在建立子 thread 時會複製一份，成本也跟著 thread 數放大。
 
 ```java
-// 不好的寫法：每條 virtual thread 都把 UserContext 放進 ThreadLocal
-ThreadLocal<UserContext> USER_CTX = new ThreadLocal<>();
+// 不適合 virtual thread：把 ThreadLocal 當成每條 thread 的快取，每個請求都新建一份
+private static final ThreadLocal<SimpleDateFormat> FORMAT =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd"));
 
-// 正確做法：用完必須清除
-USER_CTX.set(ctx);
-try {
-    doWork();
-} finally {
-    USER_CTX.remove(); // 必須
-}
+// 改用不可變、可以共用的物件
+private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 ```
+
+請求範圍的資料（例如 `UserContext`）放在 `ThreadLocal` 仍然可以；同一段程式碼也可能跑在 platform thread pool 上，所以照樣在 `finally` 裡 `remove()`。新程式碼可以改用下面的 `ScopedValue`。
 
 ### ScopedValue（Java 25 正式）
 
@@ -292,7 +292,7 @@ management:
 - **啟用只需一行 yaml**，對現有同步程式碼幾乎零改動。
 - **JDK 21-23 要注意 pinning**：盤點程式碼中 `synchronized` + I/O 的組合，替換為 `ReentrantLock`；JDK 24 起只剩 native／FFM 呼叫會 pin。
 - **瓶頸會移到連線池**：Tomcat 不再限流，用 `Semaphore` 或連線池大小控制對下游的並行數。
-- **ThreadLocal 要清除**，或遷移到 `ScopedValue`（Java 25 正式）。
+- **不要拿 ThreadLocal 當每條 thread 的快取**：請求範圍的資料用完清除，新程式碼改用 `ScopedValue`（Java 25 正式）。
 - CPU 密集任務繼續用 `ForkJoinPool` 或專用 platform thread pool，不要混用。
 
 ## 參考資料
@@ -300,6 +300,7 @@ management:
 - [JEP 444: Virtual Threads](https://openjdk.org/jeps/444)
 - [JEP 491: Synchronize Virtual Threads without Pinning](https://openjdk.org/jeps/491)
 - [JEP 506: Scoped Values](https://openjdk.org/jeps/506)
+- [Oracle Java SE 21 Core Libraries: Virtual Threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)（Don't Cache Expensive Reusable Objects in Thread-Local Variables）
 - [JDK-8369238: Allow virtual thread preemption on some common class initialization paths](https://bugs.openjdk.org/browse/JDK-8369238)
 - [Spring Boot Reference: Virtual threads](https://docs.spring.io/spring-boot/reference/features/spring-application.html)
 - [Spring Boot Reference: Task Execution and Scheduling](https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html)

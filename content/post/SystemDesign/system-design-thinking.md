@@ -41,6 +41,7 @@ tags: ["System Design", "Architecture", "Trade-off", "HLD", "LLD", "ADR"]
 
 - **預備知識**：寫過 Spring Boot 的 Web API、用過 MySQL；Redis、訊息佇列這類元件不需要先會
 - **新手路線**：Part 0 → Part 1 → Part 2 → Part 3 的前四篇（到 3-4 交易與隔離等級）→ 6-2 Timeout/Retry 與 6-3 Circuit Breaker → Part 9 任選一題，9-1 URL Shortener 最適合入門。Bloom Filter、全文搜尋、Geohash 這類專門的題目，等需要時再讀
+- **面試路線**：準備系統設計面試，照 [System Design 分類頁](/post/systemdesign/)上的面試路線讀，10 步，從容量估算到 Part 9 的實戰題
 - **長度**：51 篇，每篇約 8 到 23 分鐘。本篇後半的威脅建模，讀完 Part 8 再回來看也可以
 - **版本**：程式範例以 Spring Boot 4.1 為準；2-1 與 2-3 的 Redis 範例以 Boot 3.x 寫成，Boot 4 不同的地方在文中標出
 - **相關系列**：[Agent 系列](/post/agent/what-is-an-agent/)用 on-call 事故助手的情境，談 LLM agent 怎麼面對這裡的逾時、重試與可觀測性；JPA 與連線池的實作在 [Database 分類](/post/database/)

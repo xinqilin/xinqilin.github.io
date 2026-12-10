@@ -1,7 +1,7 @@
 ---
 title: "Spring Boot 3 + Virtual Threads in Practice"
 description: "How Project Loom virtual threads work, how to enable them in Spring Boot 3.2 and later, the pinning problem and the ThreadLocal trap with the ReentrantLock and ScopedValue fixes, and how to monitor virtual threads with jcmd and Micrometer."
-sourceHash: "e3170c5fca89"
+sourceHash: "199df7d79ccd"
 ---
 
 > Applies to Java 21 and later and Spring Boot 3.2 and later. From JDK 24, `synchronized` no longer causes pinning; each section notes where versions differ.
@@ -134,24 +134,24 @@ jfr print --events jdk.VirtualThreadPinned /tmp/pin.jfr
 
 ---
 
-## Trap 2: ThreadLocal leaks
+## Trap 2: ThreadLocal as a cache
 
 ### The problem
 
-In a traditional platform thread pool, if a `ThreadLocal` value is not cleared before the thread goes back to the pool, the next request may read the stale value. Virtual threads are lighter, but each one still has its own `ThreadLocal` map, so creating virtual threads without limit and storing large objects in them causes the same memory problems.
+In a platform thread pool, threads are reused, so a `ThreadLocal` that is not cleared lets the next request read the previous request's value. Virtual threads are never pooled: each task gets a new thread, and its `ThreadLocal` values are collected with it, so stale values do not happen on virtual threads.
+
+The real problem is the count. A `ThreadLocal` is often used as a per-thread cache, for example for a `SimpleDateFormat`, which is expensive and not thread-safe: a pool of 200 threads builds 200 of them and reuses them; with one virtual thread per request, every request builds a new one and throws it away after one use, so the cache does nothing, and tens of thousands of live threads hold tens of thousands of copies. An `InheritableThreadLocal` is copied into every child thread, so its cost grows with the thread count too.
 
 ```java
-// Bad: every virtual thread puts a UserContext into the ThreadLocal
-ThreadLocal<UserContext> USER_CTX = new ThreadLocal<>();
+// Not suited to virtual threads: a ThreadLocal used as a per-thread cache builds a new copy for every request
+private static final ThreadLocal<SimpleDateFormat> FORMAT =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd"));
 
-// Correct: always clear it after use
-USER_CTX.set(ctx);
-try {
-    doWork();
-} finally {
-    USER_CTX.remove(); // Required
-}
+// Use an immutable object that can be shared instead
+private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 ```
+
+Request-scoped data (such as a `UserContext`) can still live in a `ThreadLocal`; the same code may also run on a platform thread pool, so keep calling `remove()` in a `finally` block. New code can use `ScopedValue` below instead.
 
 ### ScopedValue (final in Java 25)
 
@@ -286,7 +286,7 @@ management:
 - **Enabling takes one line of yaml**, with almost no change to existing synchronous code.
 - **Watch for pinning on JDK 21-23**: audit the code for `synchronized` combined with I/O, and replace it with `ReentrantLock`; from JDK 24 only native/FFM calls pin.
 - **The bottleneck moves to the connection pool**: Tomcat no longer throttles, so limit concurrency toward downstream systems with a `Semaphore` or the pool size.
-- **Clear your ThreadLocals**, or migrate to `ScopedValue` (final in Java 25).
+- **Do not use a ThreadLocal as a per-thread cache**: clear request-scoped data after use, and use `ScopedValue` (final in Java 25) in new code.
 - Keep CPU-bound tasks on `ForkJoinPool` or a dedicated platform thread pool; do not mix them.
 
 ## References
@@ -294,6 +294,7 @@ management:
 - [JEP 444: Virtual Threads](https://openjdk.org/jeps/444)
 - [JEP 491: Synchronize Virtual Threads without Pinning](https://openjdk.org/jeps/491)
 - [JEP 506: Scoped Values](https://openjdk.org/jeps/506)
+- [Oracle Java SE 21 Core Libraries: Virtual Threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html) (Don't Cache Expensive Reusable Objects in Thread-Local Variables)
 - [JDK-8369238: Allow virtual thread preemption on some common class initialization paths](https://bugs.openjdk.org/browse/JDK-8369238)
 - [Spring Boot Reference: Virtual threads](https://docs.spring.io/spring-boot/reference/features/spring-application.html)
 - [Spring Boot Reference: Task Execution and Scheduling](https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html)

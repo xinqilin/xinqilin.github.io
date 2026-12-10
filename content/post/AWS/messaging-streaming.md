@@ -202,7 +202,7 @@ public record PartnerNotifyConsumer(SqsClient sqs, String queueUrl,
 - A. Web 層把訂單送到 SQS 佇列，後端從佇列取出處理，並依佇列長度自動擴展
 - B. Web 層把訂單發布到 SNS topic，後端訂閱 HTTP 端點
 - C. 加大後端的執行個體
-- D. Web 層把訂單寫進 Kinesis Data Firehose
+- D. Web 層把訂單寫進 Amazon Data Firehose
 
 <details>
 <summary>答案與解析</summary>

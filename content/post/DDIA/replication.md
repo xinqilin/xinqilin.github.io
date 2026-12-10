@@ -93,7 +93,7 @@ PostgreSQL 的 `synchronous_commit` 還分等級：`remote_write` 等副本收�
 |---|---|---|---|
 | 語句 | SQL 語句 | `NOW()`、`RAND()`、沒有 `ORDER BY` 的 `LIMIT`，在副本上的結果可能不同 | MySQL 的 `STATEMENT` 格式 |
 | 實體 WAL | 磁碟頁面的位元組變化 | 綁定儲存格式，不同大版本之間不能複製 | PostgreSQL 的 streaming replication |
-| 邏輯（以列為單位） | 每一列的新增、修改、刪除 | 不含 schema 變更；PostgreSQL 的序號不會即時跟上 | MySQL 的 `ROW` 格式（預設）、PostgreSQL 的 logical replication |
+| 邏輯（以列為單位） | 每一列的新增、修改、刪除 | PostgreSQL 的 logical replication 不含 schema 變更，序號也不會即時跟上；MySQL 的 `ROW` 格式仍把 DDL 以語句記錄 | MySQL 的 `ROW` 格式（預設）、PostgreSQL 的 logical replication |
 
 邏輯日誌和儲存格式脫鉤，所以可以跨大版本複製，也可以讓外部系統讀取，這就是 Part 5 的 CDC（change data capture）。
 

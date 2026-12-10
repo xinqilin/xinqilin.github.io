@@ -1125,6 +1125,8 @@ public class CachedUserService {
 }
 ```
 
+這兩個快取在使用者新增、修改後就會過時：分頁的內容與總數都可能變。快取要設 TTL（例如 Redis 的 `spring.cache.redis.time-to-live`），或在寫入的方法上用 `@CacheEvict(value = {"userPages", "userCounts"}, allEntries = true)` 清掉，看資料能接受多舊。
+
 ### 4. 原生 SQL 分頁：資料與總數分開查
 
 `@Query` 只能寫在 repository 介面上，寫在 `@Service` 的方法上不會有任何作用（沒有方法本體也編譯不過）。原生 SQL 分頁時，資料與總數是兩條查詢，總數可以另外快取。在前面的 `UserRepository` 加上兩個方法（上一節的 `countUsersByStatus` 也用到 `countByStatus`）：
@@ -1724,7 +1726,7 @@ public class StreamingService {
 }
 ```
 
-`@QueryHints` 來自 `org.springframework.data.jpa.repository`，`@QueryHint` 來自 `jakarta.persistence`。回傳 `Stream` 的 repository 方法一定要在交易內呼叫，否則 Spring Data 會丟出例外；但 `Stream` 本身不保證 JPA provider 或 JDBC driver 會逐批取回，要不要真的分批取，取決於 fetch size 提示與 driver 的支援。
+`@QueryHints` 來自 `org.springframework.data.jpa.repository`，`@QueryHint` 來自 `jakarta.persistence`。回傳 `Stream` 的 repository 方法一定要在交易內呼叫，否則 Spring Data 會丟出例外；但 `Stream` 本身不保證 JPA provider 或 JDBC driver 會逐批取回，要不要真的分批取，取決於 fetch size 提示與 driver 的支援。 以 MySQL Connector/J 為例，預設會把整個結果集讀進記憶體，fetch size 提示要在連線參數加上 `useCursorFetch=true` 才會依筆數分批取回。
 
 ### 3. 並行問題
 

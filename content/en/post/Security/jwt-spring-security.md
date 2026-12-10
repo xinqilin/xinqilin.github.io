@@ -1,7 +1,7 @@
 ---
 title: "Issuing Your Own JWTs with Spring Security: Token Generation, Verification Filter, and Refresh Tokens"
 description: "Implementing JWT issuing and verification yourself with Spring Security: token generation, a verification filter, refresh tokens, and security configuration, plus the limits of this approach that matter in 2026."
-sourceHash: "003ab4f2ab71"
+sourceHash: "9e2a24f8fa48"
 ---
 
 > **Written in 2021**: this post shows how to issue and verify JWTs yourself, and the frontend example keeps the token in `localStorage`, where any XSS can steal it. For new projects, have the API verify tokens issued by an IdP with Spring Security's OAuth2 Resource Server, and use a BFF for web apps that handle personal data or payments; for the trade-offs see [Authentication: Sessions, Tokens, and OAuth 2.0/OIDC](/en/post/systemdesign/authentication-session-token-oidc/) in the System Design series. For algorithm attacks and key rotation of JWTs see [JWT, JWS, and JWK Explained](/en/post/security/jose-jwt-jwk/), and for binding a token to a key see [DPoP in Practice](/en/post/security/dpop-proof-of-possession/).
@@ -895,7 +895,7 @@ public class AuthController {
     }
     
     /**
-     * Logout: the access token in Authorization, the refresh token in X-Refresh-Token; both are revoked
+     * Logout: the access token in Authorization, the refresh token as is in X-Refresh-Token (no Bearer prefix); both are revoked
      */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestHeader("Authorization") String token,
@@ -1008,7 +1008,10 @@ public class AuthenticationService {
         String jwtToken = token.startsWith("Bearer ") ? 
             token.substring(7) : token;
         
-        tokenBlacklistService.blacklistToken(jwtUtil.extractJti(jwtToken), jwtUtil.extractExpiration(jwtToken));
+        // An expired access token need not (and cannot) be parsed; skip it
+        if (jwtUtil.validateToken(jwtToken)) {
+            tokenBlacklistService.blacklistToken(jwtUtil.extractJti(jwtToken), jwtUtil.extractExpiration(jwtToken));
+        }
         
         if (refreshToken != null && jwtUtil.validateToken(refreshToken) && jwtUtil.isRefreshToken(refreshToken)) {
             tokenBlacklistService.blacklistToken(jwtUtil.extractJti(refreshToken), jwtUtil.extractExpiration(refreshToken));
@@ -1261,7 +1264,18 @@ class AuthService {
         }
     }
     
-    logout() {
+    async logout() {
+        const refreshToken = localStorage.getItem('refreshToken');
+        if (this.token) {
+            // Ask the server to revoke both tokens; clear the local tokens even if the request fails
+            await fetch(`${this.baseURL}/auth/logout`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${this.token}`,
+                    ...(refreshToken ? { 'X-Refresh-Token': refreshToken } : {})
+                }
+            }).catch(() => {});
+        }
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
         this.token = null;
@@ -1543,7 +1557,7 @@ ResponseCookie cookie = ResponseCookie.from("refresh_token", refreshToken)
     .secure(true)
     .sameSite("Strict")
     .maxAge(Duration.ofDays(7))
-    .path("/auth/refresh")
+    .path("/api/auth/refresh")   // sent only to the refresh endpoint
     .build();
 response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 ```

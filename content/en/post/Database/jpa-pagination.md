@@ -1,7 +1,7 @@
 ---
 title: "Spring Data JPA Pageable Pagination: Specification Queries, Slice, and Keyset Deep Paging"
 description: "Implementing pagination with Spring Data JPA Pageable: dynamic queries with Specification, pagination DTOs, and a layered design, plus the performance problem of deep OFFSET paging and how Slice and keyset pagination solve it."
-sourceHash: "cf69b7d78a04"
+sourceHash: "0a1918c1afc0"
 ---
 
 > Applies to: Spring Boot 3 and later (`jakarta.persistence`, Hibernate 6 and later). This is a long post. If you only want to fix pagination performance on large data sets, jump straight to [OFFSET pagination performance and alternatives](#offset-pagination-performance-and-alternatives); for the trap of JOIN FETCH combined with paging, see [Detecting and Fixing JPA N+1 Queries](/en/post/database/jpa-n-plus-1/).
@@ -1117,6 +1117,8 @@ public class CachedUserService {
 }
 ```
 
+Both caches go stale as soon as users are added or updated: the page contents and the total can change. Give them a TTL (for example `spring.cache.redis.time-to-live` with Redis), or clear them on writes with `@CacheEvict(value = {"userPages", "userCounts"}, allEntries = true)`, depending on how stale the data may be.
+
 ### 4. Native SQL pagination: query the rows and the total separately
 
 `@Query` only works on a repository interface; on a method of a `@Service` it does nothing (and without a method body it does not compile). With native SQL pagination, the rows and the total are two queries, and the total can be cached separately. Add two methods to the earlier `UserRepository` (the previous section's `countUsersByStatus` uses `countByStatus` too):
@@ -1716,7 +1718,7 @@ public class StreamingService {
 }
 ```
 
-`@QueryHints` comes from `org.springframework.data.jpa.repository` and `@QueryHint` from `jakarta.persistence`. A repository method that returns a `Stream` must be called inside a transaction, or Spring Data throws an exception. The `Stream` itself does not guarantee that the JPA provider or JDBC driver fetches in batches; whether rows really arrive in batches depends on the fetch-size hint and the driver's support.
+`@QueryHints` comes from `org.springframework.data.jpa.repository` and `@QueryHint` from `jakarta.persistence`. A repository method that returns a `Stream` must be called inside a transaction, or Spring Data throws an exception. The `Stream` itself does not guarantee that the JPA provider or JDBC driver fetches in batches; whether rows really arrive in batches depends on the fetch-size hint and the driver's support. With MySQL Connector/J, for example, the whole result set is read into memory by default, and the fetch size hint only fetches in batches when the connection sets `useCursorFetch=true`.
 
 ### 3. Concurrency problems
 
