@@ -180,8 +180,15 @@ function searchRank(data, query) {
         : [];
     // A category intro keeps its full score when its title holds every query word (a search for the category itself).
     const namesCategory = (index) => words.every((w) => searchVariants(w).some((v) => searchHit(entries[index].title, v).hit));
+    // A query that is exactly a category's name (agent, spring) puts that category first.
+    const typed = query.toLowerCase().replace(/[\s\-_]/g, '');
+    const weigh = (index, score) => {
+        if (!data[index].section) return score;
+        if (entries[index].title.compact === typed) return Infinity;
+        return namesCategory(index) ? score : score * SECTION_WEIGHT;
+    };
     const ranked = (list) => list
-        .map(([index, score]) => [index, data[index].section && !namesCategory(index) ? score * SECTION_WEIGHT : score])
+        .map(([index, score]) => [index, weigh(index, score)])
         .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
     if (whole.size || pieces.length || words.length < 2) return [...ranked([...whole]), ...ranked(pieces)].map(([index]) => data[index]);
 

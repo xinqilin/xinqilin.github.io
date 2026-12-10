@@ -231,8 +231,8 @@ export function plainText(body = '', part: 'all' | 'prose' | 'code' = 'all') {
     // The series nav line (prev / next) and the "read first" line name other posts; indexing them makes searches hit the neighbours.
     .replace(/^> \*\*[^*\n]*(?:系列|series)\*\* Part [^\n]*$/gm, '')
     .replace(/^> (?:建議先讀：|Read first:)[^\n]*$/gm, '')
-    // So does a line linking three or more posts (a series map row, a reading list): it names neighbours, not this post's topic.
-    .replace(/^.*$/gm, (line) => ((line.match(/\]\((?:\/en)?\/post\//g) ?? []).length >= 3 ? '' : line))
+    // So does a line linking three or more posts, or a table row linking two (a series map row, a reading list): it names neighbours, not this post's topic.
+    .replace(/^.*$/gm, (line) => ((line.match(/\]\((?:\/en)?\/post\//g) ?? []).length >= (line.startsWith('|') ? 2 : 3) ? '' : line))
     // A diagram keeps its title, step labels and narration; its layout syntax is not prose.
     .replace(/^```diagram\n([\s\S]*?)^```$/gm, (_, src: string) =>
       src

@@ -30,7 +30,8 @@ function setup(fig: HTMLElement) {
     const box = canvas.getBoundingClientRect();
     const r = steps[i].getBoundingClientRect();
     if (!r.width || (r.left >= box.left && r.right <= box.right)) return;
-    const left = canvas.scrollLeft + r.left - box.left + r.width / 2 - box.width / 2;
+    // Centre a step that fits; a step wider than the canvas starts at its left end, so the story reads from its start.
+    const left = canvas.scrollLeft + r.left - box.left + (r.width < box.width - 16 ? r.width / 2 - box.width / 2 : -8);
     canvas.scrollTo({ left, behavior: instant || reduce ? 'auto' : 'smooth' });
   }
 
