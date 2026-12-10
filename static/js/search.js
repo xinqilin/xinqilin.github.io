@@ -12,6 +12,9 @@
 // are one term. When no entry matches every term, entries matching some of them are listed, most terms first.
 // Ties keep index order.
 const SEARCH_FIELDS = [['title', 8], ['tags', 4], ['headings', 3], ['description', 2], ['content', 1]];
+// Category intros (section: true in the index) list many posts, so they match broad queries; their score
+// is discounted so the posts themselves come first.
+const SECTION_WEIGHT = 0.3;
 const SEARCH_STOP = new Set(['vs', 'vs.', 'versus', 'and', 'or', '和', '與', '跟', '或', '的']);
 const SEARCH_SYNONYMS = [
     ['熔斷', '斷路器', 'circuit breaker'],
@@ -174,7 +177,9 @@ function searchRank(data, query) {
     const pieces = words.some((w) => split(w).length > 1)
         ? [...scores(words.flatMap(split).map((p) => [searchVariants(p), 1]))].filter(([index]) => !whole.has(index))
         : [];
-    const ranked = (list) => list.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    const ranked = (list) => list
+        .map(([index, score]) => [index, data[index].section ? score * SECTION_WEIGHT : score])
+        .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
     if (whole.size || pieces.length || words.length < 2) return [...ranked([...whole]), ...ranked(pieces)].map(([index]) => data[index]);
 
     // Nothing matches every term: list entries that match some, most terms first, and say which terms

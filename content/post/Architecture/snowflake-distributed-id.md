@@ -3,7 +3,7 @@ title: "分散式 ID 生成系統：Snowflake 演算法與實作"
 author: Bill.Lin
 date: 2022-09-13T23:05:38+08:00
 draft: false
-tags: ["Snowflake", "Distributed Systems", "Distributed ID", "Spring Boot", "Microservices", "高併發", "Software Architecture"]
+tags: ["Snowflake", "Distributed Systems", "Distributed ID", "Spring Boot", "Microservices", "High Concurrency", "Software Architecture"]
 description: "Twitter Snowflake 分散式 ID 的組成與產生演算法，包含多種實作方式、Spring Boot 整合、時鐘回撥的處理，以及適用與不適用的場景"
 categories: ["Architecture"]
 aliases:

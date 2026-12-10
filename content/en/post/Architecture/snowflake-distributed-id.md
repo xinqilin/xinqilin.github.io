@@ -1,7 +1,7 @@
 ---
 title: "Distributed ID Generation: The Snowflake Algorithm and Implementation"
 description: "How a Twitter Snowflake distributed ID is laid out and generated, with basic, lock-free, and enterprise Java implementations, Spring Boot, JPA, and Micrometer integration, clock rollback handling, alternatives such as Leaf and UidGenerator, and where it fits."
-sourceHash: "257af858cc05"
+sourceHash: "6d12dd059386"
 ---
 
 > For concepts and how to choose (UUIDv7, Snowflake, or the segment mode), see [Part 4-4 Distributed IDs](/en/post/systemdesign/distributed-id/) in the System Design series; this post covers the implementation details of Snowflake.

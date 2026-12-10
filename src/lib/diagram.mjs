@@ -147,6 +147,9 @@ const textWidth = (s, size) => [...s].reduce((w, c) => w + (/[⺀-￿]/.test(c) 
 
 const PAD = 20;
 const FONT = 13;
+// Minimum rendered width. A figure that fits a phone column (about 350px) at 0.65x, text about 8.5px, may
+// shrink to it; a wider one keeps 560px and scrolls sideways, so its text stays readable.
+const minWidth = (width) => (width * 0.65 <= 350 ? Math.round(width * 0.65) : 560);
 const NOTE_H = 28;
 
 /** Names must fit inside their boxes (about 8 CJK characters). */
@@ -193,7 +196,7 @@ function figure(id, kind, title, width, height, svgBody, says, start) {
     `<span class="dg-controls"><button type="button" data-act="prev">上一步</button><span class="dg-count">${start + 1} / ${says.length}</span>` +
     `<button type="button" data-act="next">下一步</button><button type="button" data-act="play">播放</button></span></figcaption>` +
     // Fills the column but never scales past 1.2x, so small diagrams do not get oversized text.
-    `<div class="dg-canvas"><svg viewBox="0 0 ${width} ${height}" width="${width}" style="max-width:${Math.round(width * 1.2)}px" role="img" aria-labelledby="${id}-t">` +
+    `<div class="dg-canvas"><svg viewBox="0 0 ${width} ${height}" width="${width}" style="max-width:${Math.round(width * 1.2)}px;min-width:${minWidth(width)}px" role="img" aria-labelledby="${id}-t">` +
     `<title id="${id}-t">${esc(title)}</title>${svgBody}</svg></div>` +
     `<ol class="dg-says">${says.map((s, i) => `<li data-n="${String(i + 1).padStart(2, '0')}">${s}</li>`).join('')}</ol></figure>`
   );

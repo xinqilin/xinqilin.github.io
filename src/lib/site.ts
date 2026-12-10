@@ -146,6 +146,7 @@ export const MERGED_TAGS: Record<string, string[]> = {
   'REST': ['REST API'],
   'Distributed Systems': ['分散式系統'],
   'Microservices': ['微服務'],
+  'High Concurrency': ['高併發'],
   'Idempotency': ['Idempotency-Key'],
   'Software Architecture': ['架構設計'],
   'Distributed ID': ['ID生成'],
@@ -340,6 +341,7 @@ export async function searchIndex(lang: Lang) {
       description: s.section!.data.description ?? '',
       content: plainText(s.section!.body),
       permalink: sectionPath(s.name, lang),
+      section: true,
     }));
   const posts = (await getPosts(lang)).map((p) => ({
     title: p.data.title,

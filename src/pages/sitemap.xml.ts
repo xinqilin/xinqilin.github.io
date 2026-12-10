@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { encodePath, formatDate, getPosts, linkedTagSlugs, postPath } from '../lib/site';
+import { encodePath, formatDate, getPosts, getSections, linkedTagSlugs, postPath } from '../lib/site';
 import { pagePaths } from '../lib/routes';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -10,8 +10,10 @@ export const GET: APIRoute = async ({ site }) => {
     const m = path.match(/^(\/en)?\/tags\/(.+)\/$/);
     return m !== null && !linked[m[1] ? 'en' : 'zh'].has(m[2]);
   };
+  // A category without posts yet (an intro and a planned list only) stays out until its first post.
+  const empty = new Set((await getSections()).filter((s) => s.posts.length === 0).map((s) => `/post/${s.id}/`));
   const urls = (await pagePaths())
-    .filter((path) => !thin(path))
+    .filter((path) => !thin(path) && !empty.has(path))
     .map((path) => {
       const date = lastmod.get(path);
       return `<url><loc>${new URL(encodePath(path), site).href}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`;
