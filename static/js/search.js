@@ -1,6 +1,6 @@
 // Search over /index.json, or /en/index.json on English pages (category pages first, then posts newest first).
 // Every word of the query has to match somewhere, directly or through a synonym. Field weights: title 8,
-// tags 4, headings 3, description 2, body 1 (up to 2 when the word repeats). An earlier hit in the title
+// tags 4, headings 3, description 2, body 1 (up to 2 when the word repeats), code blocks 0.5. An earlier hit in the title
 // scores a little higher, and a query of several words scores extra where they appear together.
 // English matches whole words: a word that only starts with the query counts half (4+ letters), and a
 // 5+ letter word also matches across separators, so oncall finds on-call. camelCase, kebab-case and
@@ -11,7 +11,7 @@
 // Connectives such as vs and 與 are dropped, and words that form a phrase in the synonym list (named volume)
 // are one term. When no entry matches every term, entries matching some of them are listed, most terms first.
 // Ties keep index order.
-const SEARCH_FIELDS = [['title', 8], ['tags', 4], ['headings', 3], ['description', 2], ['content', 1]];
+const SEARCH_FIELDS = [['title', 8], ['tags', 4], ['headings', 3], ['description', 2], ['content', 1], ['code', 0.5]];
 // Category intros (section: true in the index) list many posts, so they match broad queries; their score
 // is discounted so the posts themselves come first.
 const SECTION_WEIGHT = 0.3;
@@ -137,6 +137,7 @@ function searchRank(data, query) {
                 headings: searchField((item.headings || []).join(' / ')),
                 description: searchField(item.description),
                 content: searchField(item.content),
+                code: searchField(item.code),
             })),
         };
     }
@@ -177,8 +178,10 @@ function searchRank(data, query) {
     const pieces = words.some((w) => split(w).length > 1)
         ? [...scores(words.flatMap(split).map((p) => [searchVariants(p), 1]))].filter(([index]) => !whole.has(index))
         : [];
+    // A category intro keeps its full score when its title holds every query word (a search for the category itself).
+    const namesCategory = (index) => words.every((w) => searchVariants(w).some((v) => searchHit(entries[index].title, v).hit));
     const ranked = (list) => list
-        .map(([index, score]) => [index, data[index].section ? score * SECTION_WEIGHT : score])
+        .map(([index, score]) => [index, data[index].section && !namesCategory(index) ? score * SECTION_WEIGHT : score])
         .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
     if (whole.size || pieces.length || words.length < 2) return [...ranked([...whole]), ...ranked(pieces)].map(([index]) => data[index]);
 

@@ -6,7 +6,7 @@ export const prefix = (lang: Lang) => (lang === 'en' ? '/en' : '');
 
 export const UI = {
   zh: {
-    siteDescription: '技術筆記與開發心得分享',
+    siteDescription: 'Java 後端工程師的技術筆記：System Design、DDIA、AWS SAA 與 LLM Agent 系列，以及 Spring、資料庫與架構的實作筆記',
     nav: { home: '首頁', me: '關於我', posts: '文章', categories: '分類' },
     openMenu: '開啟選單',
     siteNav: '網站導覽',
@@ -17,7 +17,7 @@ export const UI = {
     profile: '個人資料',
     aboutMe: '關於我',
     social: '社群連結',
-    latest: '各分類最新文章',
+    latest: '最新文章（每個分類一篇）',
     allPosts: '全部文章',
     categories: '分類',
     allCategories: '全部分類',
@@ -50,7 +50,7 @@ export const UI = {
     profile: 'Profile',
     aboutMe: 'About me',
     social: 'Social links',
-    latest: 'Latest in each category',
+    latest: 'Latest posts, one per category',
     allPosts: 'All posts',
     categories: 'Categories',
     allCategories: 'All categories',

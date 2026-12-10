@@ -25,13 +25,13 @@ function setup(fig: HTMLElement) {
 
   // On a narrow screen the canvas scrolls sideways (the SVG keeps a minimum width so its text stays
   // readable): bring the current step into view when it is outside.
-  function follow(i: number) {
+  function follow(i: number, instant = false) {
     if (!canvas || canvas.scrollWidth <= canvas.clientWidth) return;
     const box = canvas.getBoundingClientRect();
     const r = steps[i].getBoundingClientRect();
     if (!r.width || (r.left >= box.left && r.right <= box.right)) return;
     const left = canvas.scrollLeft + r.left - box.left + r.width / 2 - box.width / 2;
-    canvas.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
+    canvas.scrollTo({ left, behavior: instant || reduce ? 'auto' : 'smooth' });
   }
 
   function show(i: number, animate: boolean) {
@@ -102,6 +102,8 @@ function setup(fig: HTMLElement) {
   fig.classList.add('is-live');
   fig.querySelector('.dg-says')?.setAttribute('aria-live', 'polite');
   show(start, false);
+  // A wide figure on a phone opens where its first step is, not at the left edge.
+  follow(0, true);
 
   // Play once, the first time the diagram scrolls into view.
   if (!reduce && 'IntersectionObserver' in window) {

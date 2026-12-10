@@ -214,8 +214,11 @@ export function readingMinutes(body = '') {
 export const headingsOf = (body = '') =>
   [...body.replace(/^```[\s\S]*?^```$/gm, '').matchAll(/^#{2,3} (.+)$/gm)].map((m) => plainText(m[1]));
 
-/** Rough plain text for the search index. Code blocks keep every character, so TRANSACTION_READ_COMMITTED or `jq '.[]' | grep` read as written. */
-export function plainText(body = '') {
+/**
+ * Rough plain text for the search index. Code blocks keep every character, so TRANSACTION_READ_COMMITTED or `jq '.[]' | grep` read as written.
+ * part picks the prose, the code blocks, or both; search weighs code below prose.
+ */
+export function plainText(body = '', part: 'all' | 'prose' | 'code' = 'all') {
   const prose = (s: string) => s
     .replace(/^\s*```[^\n]*$/gm, '')   // fences the split below leaves (indented inside a list item)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
@@ -228,6 +231,8 @@ export function plainText(body = '') {
     // The series nav line (prev / next) and the "read first" line name other posts; indexing them makes searches hit the neighbours.
     .replace(/^> \*\*[^*\n]*(?:系列|series)\*\* Part [^\n]*$/gm, '')
     .replace(/^> (?:建議先讀：|Read first:)[^\n]*$/gm, '')
+    // So does a line linking three or more posts (a series map row, a reading list): it names neighbours, not this post's topic.
+    .replace(/^.*$/gm, (line) => ((line.match(/\]\((?:\/en)?\/post\//g) ?? []).length >= 3 ? '' : line))
     // A diagram keeps its title, step labels and narration; its layout syntax is not prose.
     .replace(/^```diagram\n([\s\S]*?)^```$/gm, (_, src: string) =>
       src
@@ -238,7 +243,7 @@ export function plainText(body = '') {
     )
     // Odd pieces are the contents of code blocks.
     .split(/^```[^\n]*\n([\s\S]*?)^```$/m)
-    .map((piece, i) => (i % 2 ? piece : prose(piece)))
+    .map((piece, i) => (i % 2 ? (part === 'prose' ? '' : piece) : part === 'code' ? '' : prose(piece)))
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -339,7 +344,8 @@ export async function searchIndex(lang: Lang) {
       tags: [s.name],
       headings: headingsOf(s.section!.body),
       description: s.section!.data.description ?? '',
-      content: plainText(s.section!.body),
+      content: plainText(s.section!.body, 'prose'),
+      code: plainText(s.section!.body, 'code'),
       permalink: sectionPath(s.name, lang),
       section: true,
     }));
@@ -348,7 +354,8 @@ export async function searchIndex(lang: Lang) {
     tags: p.data.tags,
     headings: headingsOf(p.body),
     description: p.data.description,
-    content: plainText(p.body),
+    content: plainText(p.body, 'prose'),
+    code: plainText(p.body, 'code'),
     permalink: postPath(p),
   }));
   return new Response(JSON.stringify([...sections, ...posts]), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });

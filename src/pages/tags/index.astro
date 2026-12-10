@@ -6,7 +6,7 @@ import { encodePath, getPosts, groupByTag } from '../../lib/site';
 
 const tags = [...groupByTag(await getPosts())].sort((a, b) => b[1].posts.length - a[1].posts.length || a[1].name.localeCompare(b[1].name));
 ---
-<ListPage title="標籤" description={`${tags.length} 個標籤`}>
+<ListPage title="標籤" description={`${tags.filter(([, t]) => t.posts.length > 1).length} 個標籤，另有 ${tags.filter(([, t]) => t.posts.length === 1).length} 個只用在一篇文章`}>
   <div class="tag-cloud">
     {
       tags.map(([slug, t]) => (
