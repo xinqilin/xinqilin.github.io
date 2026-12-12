@@ -1,7 +1,7 @@
 ---
 title: "What Is an Agent: The Line Between Workflow and Agent, and When Not to Use an Agent"
 description: "Agent series Part 0: an on-call incident assistant shows that the difference between a workflow and an agent is who decides the next step. Compares the latency, cost, and compounding errors that autonomy brings, lists when not to use an agent, and includes the series map."
-sourceHash: "3c9e8e0094c4"
+sourceHash: "b722c0c5e8e1"
 ---
 
 > **Agent series** Part 0 (introduction) | Next: [Tool Use](/en/post/agent/tool-use/)
@@ -30,7 +30,7 @@ Every post uses the same structure:
 | 2 Workflow | The flow is hard-coded in the program | [2-1 Prompt Chaining](/en/post/agent/prompt-chaining/), [2-2 Routing](/en/post/agent/routing/), [2-3 Parallelization](/en/post/agent/parallelization/), [2-4 Reflection](/en/post/agent/reflection/) |
 | 3 Autonomous decisions | Let the model decide the next step | [3-1 Planning](/en/post/agent/planning/), [3-2 Goals, Priorities, and Long Tasks](/en/post/agent/goals-long-tasks/), [3-3 Reasoning Techniques](/en/post/agent/reasoning/), [3-4 Learning and Exploration](/en/post/agent/learning-exploration/) |
 | 4 Multi-agent and protocols | When one agent is not enough | [4-1 Multi-Agent Collaboration](/en/post/agent/multi-agent/), [4-2 MCP](/en/post/agent/mcp/), [4-3 A2A](/en/post/agent/a2a/) |
-| 5 Going live | What production demands | [5-1 Exception Handling and Recovery](/en/post/agent/exception-recovery/), [5-2 Human-in-the-Loop](/en/post/agent/human-in-the-loop/), [5-3 Guardrails and Safety](/en/post/agent/guardrails/), [5-4 Evaluation and Observability](/en/post/agent/evaluation-observability/), [5-5 Cost and Resources](/en/post/agent/cost-resources/) |
+| 5 Going live | What production demands | [5-1 Exception Handling and Recovery](/en/post/agent/exception-recovery/), [5-2 Human-in-the-Loop](/en/post/agent/human-in-the-loop/), [5-3 Guardrails and Safety](/en/post/agent/guardrails/), [5-4 Evaluation and Observability](/en/post/agent/evaluation-observability/), [5-5 Cost and Resources](/en/post/agent/cost-resources/), [5-6 Latency](/en/post/agent/latency/) |
 | 6 In practice | Putting the earlier patterns together | [6-1 Dissecting a Coding Agent](/en/post/agent/coding-agent/), [6-2 Designing an On-Call Incident Assistant](/en/post/agent/oncall-assistant-design/) |
 
 A few conventions to know before reading:
@@ -43,7 +43,7 @@ A few conventions to know before reading:
 How to read this series:
 
 - **Prerequisites**: you can write Java and Spring Boot (DI, configuration files, `RestClient`). Having used an LLM API makes it easier, but it is not required
-- **Order**: reading in Part order gives the most complete story. The series has 23 posts, each taking about 11 to 18 minutes. If you only want one post, first read the posts listed under "Read first" at the top of that post; the code in Part 5 reuses many classes from Part 1 and Part 4-1
+- **Order**: reading in Part order gives the most complete story. The series has 24 posts, each taking about 11 to 18 minutes. If you only want one post, first read the posts listed under "Read first" at the top of that post; the code in Part 5 reuses many classes from Part 1 and Part 4-1
 - **When you are short on time**: read Part 0, 1-1, 1-2, 2-2, 5-2, and 5-3 first, and you will have a complete outline of what an agent can do and how to keep it in check
 - **Related series**: the problems the incident assistant deals with are covered in full in Part 6 of the System Design series: [Timeouts, Retries, and Backoff](/en/post/systemdesign/timeout-retry-backoff/), [Circuit Breaker](/en/post/systemdesign/circuit-breaker-bulkhead/), [Observability](/en/post/systemdesign/observability/); for connection pools, see [HikariCP connection pool tuning](/en/post/database/hikaricp-tuning/)
 

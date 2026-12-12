@@ -8,7 +8,7 @@ categories: ["Agent"]
 tags: ["AI Agent", "Cost Optimization", "Prompt Caching", "Spring AI", "Agentic Design Patterns"]
 ---
 
-> **Agent 系列** Part 5-5｜上一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜下一篇：[拆解 coding agent](/post/agent/coding-agent/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 5-5｜上一篇：[評估與可觀測性](/post/agent/evaluation-observability/)｜下一篇：[延遲](/post/agent/latency/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
 > 建議先讀：[Part 3-3 推理技術](/post/agent/reasoning/)、[Part 4-1 多代理協作](/post/agent/multi-agent/)、[Part 5-4 評估與可觀測性](/post/agent/evaluation-observability/)；程式沿用 [Part 1-1 工具使用](/post/agent/tool-use/)與 [Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)的寫法。範例程式依 Spring AI 2.1 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
@@ -309,11 +309,11 @@ void onAlert(Alert alert) {
 - **每小時的花費上限**：`SpendGuard` 擋住新的調查，並通知平台組；進行中的事故不受影響
 - **token 速率的異常告警**：每分鐘的 token 用量超過平常的五倍，就告警給平台組
 
-### 回頭看這一年
+### 省下來的是錢，不是時間
 
-到這裡，事故助手已經有了這個系列談過的所有模式：工具、迴圈、記憶、檢索、串接、路由、平行、反思、規劃、目標、推理、學習、多代理、MCP、A2A、復原、人工核准、護欄、評估、成本控制。每一個都是因為某一次事故才加上去的。
+這一篇的改動都在省錢，沒有一項是為了讓助手變快。快取順帶讓每一輪等第一個 token 的時間短了一些，但值班工程師感受到的等待幾乎沒變：一次調查還是要一分多鐘，結論還是在最後才一次貼出來。
 
-平台組常被別的團隊問：如果從頭做一個 agent，哪些要先做？要回答這個問題，先看一個大家每天都在用、也已經被大量使用的 agent，看它怎麼把這些模式組合起來。下一篇，[拆解 coding agent](/post/agent/coding-agent/)。
+帳單回到正常的兩週後，事故檢討會上的抱怨換了一個：助手變便宜了，但它太慢了。下一篇，[延遲](/post/agent/latency/)。
 
 ## 何時用／何時別用
 

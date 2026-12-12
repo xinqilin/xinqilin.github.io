@@ -8,13 +8,13 @@ categories: ["Agent"]
 tags: ["AI Agent", "Coding Agent", "Claude Code", "Agentic Design Patterns", "Harness"]
 ---
 
-> **Agent 系列** Part 6-1｜上一篇：[成本與資源](/post/agent/cost-resources/)｜下一篇：[設計 on-call 事故助手](/post/agent/oncall-assistant-design/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
+> **Agent 系列** Part 6-1｜上一篇：[延遲](/post/agent/latency/)｜下一篇：[設計 on-call 事故助手](/post/agent/oncall-assistant-design/)｜[系列地圖](/post/agent/what-is-an-agent/#系列地圖)
 >
-> 建議先讀：[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Part 5-3 護欄與安全](/post/agent/guardrails/)。故事接在 [Part 5-5 成本與資源](/post/agent/cost-resources/) 之後，只看概念可以略過。範例程式依 ArchUnit 與 Claude Code 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
+> 建議先讀：[Part 1-2 Agent 迴圈與 ReAct](/post/agent/agent-loop/)、[Part 5-3 護欄與安全](/post/agent/guardrails/)。故事接在 [Part 5-6 延遲](/post/agent/latency/) 之後，只看概念可以略過。範例程式依 ArchUnit 與 Claude Code 的官方文件撰寫，沒有實際執行；平台組與事故助手是貫穿全系列的虛構情境。
 
 ## 情境與問題
 
-[上一篇](/post/agent/cost-resources/)的最後，平台組想回答一個問題：如果從頭做一個 agent，哪些要先做？他們決定先看一個每天都在用的 agent：他們自己開發事故助手時用的 coding agent。剛好，前一週它才出過一次狀況：
+[上一篇](/post/agent/latency/)的最後，平台組想回答一個問題：如果從頭做一個 agent，哪些要先做？他們決定先看一個每天都在用的 agent：他們自己開發事故助手時用的 coding agent。剛好，前一週它才出過一次狀況：
 
 ```diagram
 title: 「測試都通過了」
@@ -48,7 +48,7 @@ note E: review 時才發現 [danger]
 
 Claude Code 的文件這樣描述它的結構：agent 迴圈由兩個部分驅動，負責推理的模型，和負責行動的工具；Claude Code 是包在模型外面的那一層，提供工具並管理模型看到的 context，這一層就是所謂的 **agentic harness**。
 
-這個系列從 [Part 1-1](/post/agent/tool-use/) 到 [Part 5-5](/post/agent/cost-resources/) 談的，幾乎都是 harness 的事：工具怎麼設計、迴圈什麼時候停、context 放什麼、錯誤怎麼復原、什麼時候要人核准、護欄放在哪、怎麼評估、怎麼控制成本。模型決定每一步做什麼，harness 決定它能做什麼、看得到什麼、做錯了怎麼辦。
+這個系列從 [Part 1-1](/post/agent/tool-use/) 到 [Part 5-6](/post/agent/latency/) 談的，幾乎都是 harness 的事：工具怎麼設計、迴圈什麼時候停、context 放什麼、錯誤怎麼復原、什麼時候要人核准、護欄放在哪、怎麼評估、怎麼控制成本與延遲。模型決定每一步做什麼，harness 決定它能做什麼、看得到什麼、做錯了怎麼辦。
 
 ## 核心機制
 

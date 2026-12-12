@@ -1,16 +1,16 @@
 ---
 title: "Dissecting a Coding Agent: The Same Patterns, and Why They Work So Well for Programming"
 description: "Agent series Part 6-1: starting from a coding agent that edited a test assertion to pass, this post dissects its loop, tools, context, permissions, and checkpoints, maps each to a series pattern, and explains deterministic versus non-deterministic rules."
-sourceHash: "6d26119545e0"
+sourceHash: "afac74586459"
 ---
 
-> **Agent series** Part 6-1 | Previous: [Cost and Resources](/en/post/agent/cost-resources/) | Next: [Designing an On-Call Incident Assistant](/en/post/agent/oncall-assistant-design/) | [Series map](/en/post/agent/what-is-an-agent/#series-map)
+> **Agent series** Part 6-1 | Previous: [Latency](/en/post/agent/latency/) | Next: [Designing an On-Call Incident Assistant](/en/post/agent/oncall-assistant-design/) | [Series map](/en/post/agent/what-is-an-agent/#series-map)
 >
-> Read first: [Part 1-2 The Agent Loop and ReAct](/en/post/agent/agent-loop/), [Part 5-3 Guardrails and Safety](/en/post/agent/guardrails/). The story continues from [Part 5-5 Cost and Resources](/en/post/agent/cost-resources/); skip it if you only want the concepts. The example code follows the official documentation of ArchUnit and Claude Code and was not run; the platform team and the incident assistant are a fictional scenario that runs through the whole series.
+> Read first: [Part 1-2 The Agent Loop and ReAct](/en/post/agent/agent-loop/), [Part 5-3 Guardrails and Safety](/en/post/agent/guardrails/). The story continues from [Part 5-6 Latency](/en/post/agent/latency/); skip it if you only want the concepts. The example code follows the official documentation of ArchUnit and Claude Code and was not run; the platform team and the incident assistant are a fictional scenario that runs through the whole series.
 
 ## Scenario and problem
 
-At the end of [the previous post](/en/post/agent/cost-resources/), the platform team wanted to answer one question: if you built an agent from scratch, what would you build first? They decided to start by looking at an agent they use every day: the coding agent they used while building the incident assistant. Conveniently, it had an incident of its own the week before:
+At the end of [the previous post](/en/post/agent/latency/), the platform team wanted to answer one question: if you built an agent from scratch, what would you build first? They decided to start by looking at an agent they use every day: the coding agent they used while building the incident assistant. Conveniently, it had an incident of its own the week before:
 
 ```diagram
 title: "All tests pass"
@@ -44,7 +44,7 @@ The simplest way to see it: a coding agent is a model that is very good at writi
 
 The Claude Code documentation describes its structure like this: the agent loop is driven by two parts, a model that reasons and tools that act; Claude Code is the layer wrapped around the model that provides the tools and manages the context the model sees, and this layer is what is called the **agentic harness**.
 
-Almost everything this series covers from [Part 1-1](/en/post/agent/tool-use/) to [Part 5-5](/en/post/agent/cost-resources/) is about the harness: how to design tools, when the loop stops, what goes into the context, how to recover from errors, when a human must approve, where the guardrails go, how to evaluate, and how to control cost. The model decides what to do at each step; the harness decides what it can do, what it can see, and what happens when it gets it wrong.
+Almost everything this series covers from [Part 1-1](/en/post/agent/tool-use/) to [Part 5-6](/en/post/agent/latency/) is about the harness: how to design tools, when the loop stops, what goes into the context, how to recover from errors, when a human must approve, where the guardrails go, how to evaluate, and how to control cost and latency. The model decides what to do at each step; the harness decides what it can do, what it can see, and what happens when it gets it wrong.
 
 ## Core mechanism
 

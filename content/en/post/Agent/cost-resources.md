@@ -1,10 +1,10 @@
 ---
 title: "Cost and Resources: Measure Where Tokens Go, Then Cut Them with Caching, Model Division of Labor, and Budgets"
 description: "Agent series Part 5-5: starting from an incident that used about 400,000 tokens and doubled the bill, how to measure where tokens go, prompt caching, choosing models by role, sharing evidence, severity-based budgets, and Denial of Wallet."
-sourceHash: "3f4f27f3815d"
+sourceHash: "9cd2b0bffebf"
 ---
 
-> **Agent series** Part 5-5 | Previous: [Evaluation and Observability](/en/post/agent/evaluation-observability/) | Next: [Dissecting a Coding Agent](/en/post/agent/coding-agent/) | [Series map](/en/post/agent/what-is-an-agent/#series-map)
+> **Agent series** Part 5-5 | Previous: [Evaluation and Observability](/en/post/agent/evaluation-observability/) | Next: [Latency](/en/post/agent/latency/) | [Series map](/en/post/agent/what-is-an-agent/#series-map)
 >
 > Read first: [Part 3-3 Reasoning Techniques](/en/post/agent/reasoning/), [Part 4-1 Multi-Agent Collaboration](/en/post/agent/multi-agent/), [Part 5-4 Evaluation and Observability](/en/post/agent/evaluation-observability/). The code follows the style of [Part 1-1 Tool Use](/en/post/agent/tool-use/) and [Part 1-2 The Agent Loop and ReAct](/en/post/agent/agent-loop/). The examples are written from the official Spring AI 2.1 documentation and were not run; the platform team and the incident assistant are a fictional scenario that runs through the whole series.
 
@@ -305,11 +305,11 @@ What the platform team did:
 - **An hourly spending limit**: `SpendGuard` blocks new investigations and notifies the platform team; incidents in progress are unaffected
 - **An anomaly alert on token rate**: if tokens per minute exceed five times normal, alert the platform team
 
-### Looking back over the year
+### What was saved was money, not time
 
-By now the incident assistant has every pattern this series has covered: tools, loop, memory, retrieval, chaining, routing, parallelization, reflection, planning, goals, reasoning, learning, multi-agent, MCP, A2A, recovery, human approval, guardrails, evaluation, cost control. Each one was added because of one particular incident.
+Every change in this post saved money; none of them was meant to make the assistant faster. Caching shortened each round's wait for the first token a little, but the wait the on-call engineer felt barely changed: an investigation still took over a minute, and the conclusion still arrived all at once at the end.
 
-Other teams often ask the platform team: if you built an agent from scratch, what should come first? To answer, we first look at an agent that everyone uses every day and that is already heavily used, and at how it combines these patterns. Next post: [Dissecting a Coding Agent](/en/post/agent/coding-agent/).
+Two weeks after the bill returned to normal, the complaint at the incident review changed: the assistant is cheaper now, but it is too slow. Next post: [Latency](/en/post/agent/latency/).
 
 ## When to use it, and when not to
 

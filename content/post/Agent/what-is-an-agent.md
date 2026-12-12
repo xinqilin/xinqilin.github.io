@@ -34,7 +34,7 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 | 2 Workflow | 流程寫死在程式裡 | [2-1 Prompt Chaining](/post/agent/prompt-chaining/)、[2-2 Routing](/post/agent/routing/)、[2-3 平行化](/post/agent/parallelization/)、[2-4 Reflection](/post/agent/reflection/) |
 | 3 自主決策 | 讓模型決定下一步 | [3-1 Planning](/post/agent/planning/)、[3-2 目標與優先順序](/post/agent/goals-long-tasks/)、[3-3 推理技術](/post/agent/reasoning/)、[3-4 學習與探索](/post/agent/learning-exploration/) |
 | 4 多代理與協定 | 一個 agent 不夠時 | [4-1 多代理協作](/post/agent/multi-agent/)、[4-2 MCP](/post/agent/mcp/)、[4-3 A2A](/post/agent/a2a/) |
-| 5 上線 | 生產環境要面對的事 | [5-1 例外處理與復原](/post/agent/exception-recovery/)、[5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[5-3 護欄與安全](/post/agent/guardrails/)、[5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[5-5 成本與資源](/post/agent/cost-resources/) |
+| 5 上線 | 生產環境要面對的事 | [5-1 例外處理與復原](/post/agent/exception-recovery/)、[5-2 Human-in-the-loop](/post/agent/human-in-the-loop/)、[5-3 護欄與安全](/post/agent/guardrails/)、[5-4 評估與可觀測性](/post/agent/evaluation-observability/)、[5-5 成本與資源](/post/agent/cost-resources/)、[5-6 延遲](/post/agent/latency/) |
 | 6 實戰 | 把前面的模式組起來 | [6-1 拆解 coding agent](/post/agent/coding-agent/)、[6-2 設計 on-call 事故助手](/post/agent/oncall-assistant-design/) |
 
 幾個閱讀前要知道的約定：
@@ -47,7 +47,7 @@ tags: ["AI Agent", "LLM", "Workflow", "Spring AI", "Agentic Design Patterns"]
 怎麼讀這個系列：
 
 - **預備知識**：會寫 Java 與 Spring Boot（DI、設定檔、`RestClient`）。用過 LLM 的 API 會更容易上手，但不是必要
-- **順序**：照 Part 順序讀，故事最完整，全系列 23 篇、每篇約 11 到 18 分鐘。只想看某一篇時，先讀那篇開頭「建議先讀」列的文章；Part 5 的程式大量沿用 Part 1 與 Part 4-1 的類別
+- **順序**：照 Part 順序讀，故事最完整，全系列 24 篇、每篇約 11 到 18 分鐘。只想看某一篇時，先讀那篇開頭「建議先讀」列的文章；Part 5 的程式大量沿用 Part 1 與 Part 4-1 的類別
 - **時間不夠時**：先讀 Part 0、1-1、1-2、2-2、5-2、5-3，對 agent 能做什麼、要怎麼管住它就有完整的輪廓
 - **相關系列**：事故助手處理的那些問題在 System Design 系列的 Part 6 有完整說明：[逾時與重試](/post/systemdesign/timeout-retry-backoff/)、[Circuit Breaker](/post/systemdesign/circuit-breaker-bulkhead/)、[可觀測性](/post/systemdesign/observability/)；連線池見 [HikariCP 連線池調校](/post/database/hikaricp-tuning/)
 
