@@ -68,5 +68,5 @@ git show v1.2.0
 | `git describe` | 能被找到 | 需加 `--tags` 才能找到 |
 | 推薦用途 | Release、版本里程碑 | 個人臨時標記 |
 
-**GitHub Releases 必須使用 annotated tag**（lightweight tag 無法建立 Release）。
+GitHub Release 兩種 tag 都能用；在網頁上建立 Release 時順便產生的新 tag，本身就是 lightweight。需要保留打 tag 的人、日期與說明時，先在本機建立 annotated tag 並推上去，再從這個 tag 建立 Release。
 

@@ -12,15 +12,13 @@ aliases:
 
 ---
 
-## Kotlin lateinit 完整實作指南
-
-### 簡介
+## 簡介
 
 在 Kotlin 開發中，`lateinit` 關鍵字提供了一種延遲初始化屬性的優雅方式，特別適用於依賴注入、Android 開發和 Spring Boot 應用。本文將深入探討 `lateinit` 的工作原理、使用場景、與 `lazy` 的比較，以及在企業級開發中的最佳實踐。
 
-### lateinit 基本概念
+## lateinit 基本概念
 
-#### 核心特性
+### 核心特性
 
 `lateinit` 是 Kotlin 提供的延遲初始化修飾符，允許開發者聲明非空屬性而不需要立即初始化：
 
@@ -42,7 +40,7 @@ class UserService {
 }
 ```
 
-#### 語法規則與限制
+### 語法規則與限制
 
 ```kotlin
 class PropertyRules {
@@ -66,9 +64,9 @@ class PropertyRules {
 }
 ```
 
-### lateinit 詳細機制
+## lateinit 詳細機制
 
-#### 內部實現原理
+### 內部實現原理
 
 ```kotlin
 // Kotlin 編譯後的 Java 等效程式碼
@@ -90,7 +88,7 @@ public class UserService {
 }
 ```
 
-#### 初始化檢查機制
+### 初始化檢查機制
 
 ```kotlin
 class InitializationChecker {
@@ -121,9 +119,9 @@ class InitializationChecker {
 }
 ```
 
-### 企業級應用場景
+## 企業級應用場景
 
-#### 1. Spring Boot 依賴注入
+### 1. Spring Boot 依賴注入
 
 ```kotlin
 @Service
@@ -174,7 +172,7 @@ class UserManagementService {
 }
 ```
 
-#### 2. Android 開發中的應用
+### 2. Android 開發中的應用
 
 ```kotlin
 class MainActivity : AppCompatActivity() {
@@ -239,7 +237,7 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
-#### 3. 配置管理系統
+### 3. 配置管理系統
 
 ```kotlin
 @Component
@@ -341,9 +339,9 @@ class ConfigurationManager {
 }
 ```
 
-### lateinit vs lazy 詳細比較
+## lateinit vs lazy 詳細比較
 
-#### 特性對比表
+### 特性對比表
 
 | 特性 | lateinit | lazy |
 |------|----------|------|
@@ -354,7 +352,7 @@ class ConfigurationManager {
 | 記憶體開銷 | 低 | 略高（Lazy包裝） |
 | 適用場景 | 依賴注入、外部初始化 | 延遲計算、高開銷操作 |
 
-#### 使用場景比較
+### 使用場景比較
 
 ```kotlin
 class ComparisonExample {
@@ -397,9 +395,9 @@ class ComparisonExample {
 }
 ```
 
-### 進階使用模式
+## 進階使用模式
 
-#### 1. 條件初始化模式
+### 1. 條件初始化模式
 
 ```kotlin
 class ConditionalInitialization {
@@ -429,7 +427,7 @@ class ConditionalInitialization {
 }
 ```
 
-#### 2. 初始化鏈模式
+### 2. 初始化鏈模式
 
 ```kotlin
 class InitializationChain {
@@ -492,7 +490,7 @@ class InitializationChain {
 }
 ```
 
-#### 3. 資源管理模式
+### 3. 資源管理模式
 
 ```kotlin
 class ResourceManager : AutoCloseable {
@@ -569,9 +567,9 @@ class ResourceManager : AutoCloseable {
 }
 ```
 
-### 測試策略
+## 測試策略
 
-#### 1. 單元測試模式
+### 1. 單元測試模式
 
 ```kotlin
 class UserServiceTest {
@@ -631,7 +629,7 @@ class UserServiceTest {
 }
 ```
 
-#### 2. 整合測試模式
+### 2. 整合測試模式
 
 ```kotlin
 @SpringBootTest
@@ -676,9 +674,9 @@ class UserServiceIntegrationTest {
 }
 ```
 
-### 效能優化與最佳實踐
+## 效能優化與最佳實踐
 
-#### 1. 記憶體管理
+### 1. 記憶體管理
 
 ```kotlin
 class MemoryOptimizedService {
@@ -727,7 +725,7 @@ class MemoryOptimizedService {
 }
 ```
 
-#### 2. 執行緒安全考量
+### 2. 執行緒安全考量
 
 ```kotlin
 class ThreadSafeService {
@@ -771,9 +769,9 @@ class ThreadSafeService {
 }
 ```
 
-### 常見陷阱與錯誤處理
+## 常見陷阱與錯誤處理
 
-#### 1. 常見錯誤模式
+### 1. 常見錯誤模式
 
 ```kotlin
 class CommonMistakes {
@@ -809,7 +807,7 @@ class CommonMistakes {
 }
 ```
 
-#### 2. 錯誤處理策略
+### 2. 錯誤處理策略
 
 ```kotlin
 class ErrorHandlingService {
@@ -860,9 +858,9 @@ class ErrorHandlingService {
 }
 ```
 
-### 企業級最佳實踐
+## 企業級最佳實踐
 
-#### 1. 初始化驗證框架
+### 1. 初始化驗證框架
 
 ```kotlin
 @Component
@@ -940,7 +938,7 @@ data class ValidationResult(
 }
 ```
 
-#### 2. 監控與診斷
+### 2. 監控與診斷
 
 ```kotlin
 @Component
@@ -1001,9 +999,9 @@ class LateinitMonitor {
 }
 ```
 
-### 效能基準測試
+## 效能基準測試
 
-#### 初始化效能比較
+### 初始化效能比較
 
 ```kotlin
 @BenchmarkMode(Mode.AverageTime)
@@ -1067,25 +1065,6 @@ class LateinitPerformanceBenchmark {
 }
 ```
 
-### 總結
-
-`lateinit` 是 Kotlin 中強大的延遲初始化機制，特別適用於：
-
-1. **依賴注入場景**：Spring Boot、Android 等框架的依賴注入
-2. **外部初始化**：需要在物件創建後由外部程式碼初始化的屬性
-3. **測試場景**：Mock 物件和測試設置
-4. **條件初始化**：根據運行時條件決定是否初始化的屬性
-
-#### 關鍵最佳實踐
-
-1. **總是檢查初始化狀態**：使用 `::property.isInitialized` 進行安全檢查
-2. **提供錯誤處理**：妥善處理 `UninitializedPropertyAccessException`
-3. **文件化初始化需求**：清楚說明何時和如何初始化屬性
-4. **考慮執行緒安全**：在多執行緒環境中使用適當的同步機制
-5. **監控和診斷**：在生產環境中監控初始化狀態和效能
-
-選擇 `lateinit` 還是 `lazy` 取決於具體需求：使用 `lateinit` 進行手動控制的延遲初始化，使用 `lazy` 進行自動的懶加載。正確使用這些機制可以顯著改善應用程式的效能和記憶體使用效率。
-
 ## 踩坑紀錄
 
 ### `lateinit` + Spring 注入
@@ -1112,3 +1091,22 @@ class MyController(private val service: MyService)  // 推薦
 | `lateinit var` | 測試 setUp、Spring 欄位注入 | 執行時若未初始化拋 `UninitializedPropertyAccessException` |
 | `by lazy {}` | 計算代價高的唯讀屬性 | 執行緒安全（預設 `LazyThreadSafetyMode.SYNCHRONIZED`） |
 | nullable `var T? = null` | 真的可選 | 每次使用需要 null check |
+
+## 總結
+
+`lateinit` 是 Kotlin 中強大的延遲初始化機制，特別適用於：
+
+1. **依賴注入場景**：Spring Boot、Android 等框架的依賴注入
+2. **外部初始化**：需要在物件創建後由外部程式碼初始化的屬性
+3. **測試場景**：Mock 物件和測試設置
+4. **條件初始化**：根據運行時條件決定是否初始化的屬性
+
+### 關鍵最佳實踐
+
+1. **總是檢查初始化狀態**：使用 `::property.isInitialized` 進行安全檢查
+2. **提供錯誤處理**：妥善處理 `UninitializedPropertyAccessException`
+3. **文件化初始化需求**：清楚說明何時和如何初始化屬性
+4. **考慮執行緒安全**：在多執行緒環境中使用適當的同步機制
+5. **監控和診斷**：在生產環境中監控初始化狀態和效能
+
+選擇 `lateinit` 還是 `lazy` 取決於具體需求：使用 `lateinit` 進行手動控制的延遲初始化，使用 `lazy` 進行自動的懶加載。正確使用這些機制可以顯著改善應用程式的效能和記憶體使用效率。

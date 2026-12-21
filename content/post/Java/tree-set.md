@@ -12,15 +12,13 @@ aliases:
 
 ---
 
-## Java TreeSet 完整實作指南
-
-### 簡介
+## 簡介
 
 TreeSet 是 Java 集合框架中實現有序集合的核心類別，基於 TreeMap 實現並使用紅黑樹（Red-Black Tree）資料結構。它保證元素的唯一性和有序性，提供了 O(log n) 的時間複雜度進行搜索、插入和刪除操作。本文將深入探討 TreeSet 的內部實現、各種方法使用、效能特性以及在企業級開發中的最佳實踐。
 
-### TreeSet 架構與繼承關係
+## TreeSet 架構與繼承關係
 
-#### 類別繼承結構
+### 類別繼承結構
 
 ```
 Collection<E>
@@ -34,7 +32,7 @@ NavigableSet<E>
 TreeSet<E>
 ```
 
-#### 核心介面關係
+### 核心介面關係
 
 ```java
 // 基本集合介面
@@ -75,9 +73,9 @@ public interface NavigableSet<E> extends SortedSet<E> {
 }
 ```
 
-### TreeSet 核心特性
+## TreeSet 核心特性
 
-#### 1. 基於 TreeMap 的實現
+### 1. 基於 TreeMap 的實現
 
 ```java
 // TreeSet 內部實現
@@ -118,7 +116,7 @@ public class TreeSet<E> extends AbstractSet<E>
 }
 ```
 
-#### 2. 自然排序與自定義比較器
+### 2. 自然排序與自定義比較器
 
 ```java
 // 自然排序 TreeSet
@@ -154,9 +152,9 @@ TreeSet<Person> personSet = new TreeSet<>(
 );
 ```
 
-### SortedSet 介面詳解
+## SortedSet 介面詳解
 
-#### 基本方法實現
+### 基本方法實現
 
 ```java
 public class TreeSetSortedExample {
@@ -216,9 +214,9 @@ public class TreeSetSortedExample {
 }
 ```
 
-### NavigableSet 介面詳解
+## NavigableSet 介面詳解
 
-#### 導航方法實現
+### 導航方法實現
 
 ```java
 public class TreeSetNavigableExample {
@@ -307,9 +305,9 @@ public class TreeSetNavigableExample {
 }
 ```
 
-### 企業級應用實例
+## 企業級應用實例
 
-#### 1. 事件調度系統
+### 1. 事件調度系統
 
 ```java
 public class EventScheduler {
@@ -516,7 +514,7 @@ public class EventScheduler {
 }
 ```
 
-#### 2. 範圍查詢快取系統
+### 2. 範圍查詢快取系統
 
 ```java
 public class RangeQueryCache<T extends Comparable<T>> {
@@ -682,7 +680,7 @@ public class RangeQueryCache<T extends Comparable<T>> {
 }
 ```
 
-#### 3. 分數排名系統
+### 3. 分數排名系統
 
 ```java
 public class LeaderboardSystem {
@@ -900,9 +898,9 @@ public class LeaderboardSystem {
 }
 ```
 
-### 效能分析與優化
+## 效能分析與優化
 
-#### 1. 時間複雜度分析
+### 1. 時間複雜度分析
 
 ```java
 public class TreeSetPerformanceAnalysis {
@@ -1058,7 +1056,7 @@ public class TreeSetPerformanceAnalysis {
 }
 ```
 
-#### 2. 最佳化建議
+### 2. 最佳化建議
 
 ```java
 public class TreeSetOptimizationTips {
@@ -1143,9 +1141,9 @@ public class TreeSetOptimizationTips {
 }
 ```
 
-### 實際應用場景
+## 實際應用場景
 
-#### 1. LeetCode 問題解決
+### 1. LeetCode 問題解決
 
 ```java
 public class TreeSetLeetCodeSolutions {
@@ -1327,7 +1325,7 @@ public class TreeSetLeetCodeSolutions {
 }
 ```
 
-#### 2. 資料結構應用
+### 2. 資料結構應用
 
 ```java
 public class TreeSetDataStructureApplications {
@@ -1486,9 +1484,9 @@ public class TreeSetDataStructureApplications {
 }
 ```
 
-### 最佳實踐與建議
+## 最佳實踐與建議
 
-#### 1. 選擇適當的比較策略
+### 1. 選擇適當的比較策略
 
 ```java
 public class TreeSetBestPractices {
@@ -1564,7 +1562,7 @@ public class TreeSetBestPractices {
 }
 ```
 
-#### 2. 常見錯誤避免
+### 2. 常見錯誤避免
 
 ```java
 public class TreeSetCommonMistakes {
@@ -1635,7 +1633,7 @@ public class TreeSetCommonMistakes {
 }
 ```
 
-### 總結
+## 總結
 
 TreeSet 是 Java 集合框架中功能強大的有序集合實現，基於紅黑樹提供了 O(log n) 的高效操作。通過本文的深入分析，我們了解了：
 

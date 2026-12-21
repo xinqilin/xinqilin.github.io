@@ -844,25 +844,26 @@ public class ThreadSafeComputeExample {
  */
 public class HighPerformanceStats {
     
-    private final ConcurrentHashMap<String, Long> metrics = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, Double> averages = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, Integer> counts = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Stat> stats = new ConcurrentHashMap<>();
+    
+    /** 次數與總和放在同一個不可變的值裡，才能在一次 merge 內一起更新 */
+    private record Stat(int count, double sum) {
+        Stat plus(Stat other) {
+            return new Stat(count + other.count, sum + other.sum);
+        }
+        
+        double average() {
+            return sum / count;
+        }
+    }
     
     /**
      * 記錄指標值並更新平均值
      */
     public void recordMetric(String metricName, double value) {
-        // 原子性更新計數
-        counts.compute(metricName, (k, v) -> v == null ? 1 : v + 1);
-        
-        // 原子性更新平均值
-        averages.compute(metricName, (k, currentAvg) -> {
-            if (currentAvg == null) {
-                return value;
-            }
-            int count = counts.get(metricName);
-            return ((currentAvg * (count - 1)) + value) / count;
-        });
+        // 每個 key 的 merge 是原子的。次數和平均若分別放在兩個 Map，
+        // 兩次更新之間會插進其他執行緒，平均就會用到對不上的次數
+        stats.merge(metricName, new Stat(1, value), Stat::plus);
     }
     
     /**
@@ -878,10 +879,8 @@ public class HighPerformanceStats {
     public Map<String, String> getStatsSummary() {
         Map<String, String> summary = new HashMap<>();
         
-        averages.forEach((metric, avg) -> {
-            int count = counts.getOrDefault(metric, 0);
-            summary.put(metric, String.format("avg=%.2f, count=%d", avg, count));
-        });
+        stats.forEach((metric, stat) ->
+            summary.put(metric, String.format("avg=%.2f, count=%d", stat.average(), stat.count())));
         
         return summary;
     }
@@ -890,8 +889,7 @@ public class HighPerformanceStats {
      * 重置特定指標
      */
     public void resetMetric(String metricName) {
-        averages.remove(metricName);
-        counts.remove(metricName);
+        stats.remove(metricName);
     }
     
     /**
@@ -900,10 +898,9 @@ public class HighPerformanceStats {
     public int cleanupLowActivityMetrics(int minCount) {
         int removed = 0;
         
-        for (String metric : new HashSet<>(counts.keySet())) {
-            Integer count = counts.computeIfPresent(metric, (k, v) -> v >= minCount ? v : null);
-            if (count == null) {
-                averages.remove(metric);
+        for (String metric : new HashSet<>(stats.keySet())) {
+            Stat kept = stats.computeIfPresent(metric, (k, v) -> v.count() >= minCount ? v : null);
+            if (kept == null) {
                 removed++;
             }
         }

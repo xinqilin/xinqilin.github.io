@@ -11,15 +11,13 @@ aliases:
 
 ---
 
-## CQRS (Command Query Responsibility Segregation) 完整實作指南
-
-### 模式概述
+## 模式概述
 
 CQRS (Command Query Responsibility Segregation，命令查詢職責分離) 是一種架構模式，將讀取操作（Query）和寫入操作（Command）分離到不同的模型中。這種分離允許每個模型針對其特定用途進行優化，提高系統的擴展性和效能。
 
-### 核心概念
+## 核心概念
 
-#### 1. CQS 原則基礎
+### 1. CQS 原則基礎
 
 CQS (Command Query Separation) 原則是 CQRS 的理論基礎：
 
@@ -35,7 +33,7 @@ CQS (Command Query Separation) 原則是 CQRS 的理論基礎：
   - 回傳結果
   - 無副作用
 
-#### 2. CQRS 擴展
+### 2. CQRS 擴展
 
 CQRS 將 CQS 原則從方法級別擴展到架構級別：
 
@@ -43,9 +41,9 @@ CQRS 將 CQS 原則從方法級別擴展到架構級別：
 - **讀取模型（Read Model）**：專注於查詢效能和資料展示
 - **分離的資料存儲**：不同的存儲可以針對讀寫操作進行優化
 
-### 傳統 CQRS 實現
+## 傳統 CQRS 實現
 
-#### 1. 基本架構
+### 1. 基本架構
 
 ```java
 // 命令介面
@@ -127,7 +125,7 @@ public class QueryBus {
 }
 ```
 
-#### 2. 用戶管理系統示例
+### 2. 用戶管理系統示例
 
 ```java
 // 用戶實體（寫入模型）
@@ -368,7 +366,7 @@ public class GetUserListQueryHandler implements QueryHandler<GetUserListQuery, P
 }
 ```
 
-#### 3. 事件驅動架構
+### 3. 事件驅動架構
 
 ```java
 // 用戶創建事件
@@ -457,9 +455,9 @@ public class UserViewProjectionHandler {
 }
 ```
 
-### 事件溯源 (Event Sourcing) 整合
+## 事件溯源 (Event Sourcing) 整合
 
-#### 1. 事件存儲
+### 1. 事件存儲
 
 ```java
 // 事件基類
@@ -589,7 +587,7 @@ public class EventStoreService {
 }
 ```
 
-#### 2. 聚合根與事件溯源
+### 2. 聚合根與事件溯源
 
 ```java
 // 聚合根基類
@@ -776,9 +774,9 @@ public class UserDeletedDomainEvent extends DomainEvent {
 }
 ```
 
-### 企業級應用場景
+## 企業級應用場景
 
-#### 1. 電商系統實現
+### 1. 電商系統實現
 
 ```java
 // 訂單聚合根
@@ -974,7 +972,7 @@ public class OrderItemView {
 }
 ```
 
-#### 2. 庫存管理系統
+### 2. 庫存管理系統
 
 ```java
 // 庫存聚合根
@@ -1164,9 +1162,9 @@ public class StockReservedDomainEvent extends DomainEvent {
 }
 ```
 
-### Spring Boot 整合
+## Spring Boot 整合
 
-#### 1. 配置類
+### 1. 配置類
 
 ```java
 @Configuration
@@ -1230,7 +1228,7 @@ public class DatabaseConfiguration {
 }
 ```
 
-#### 2. 控制器實現
+### 2. 控制器實現
 
 ```java
 @RestController
@@ -1345,7 +1343,7 @@ public class UpdateUserRequest {
 }
 ```
 
-#### 3. 測試實現
+### 3. 測試實現
 
 ```java
 @SpringBootTest
@@ -1497,9 +1495,9 @@ class UserControllerTest {
 }
 ```
 
-### 效能優化與最佳實踐
+## 效能優化與最佳實踐
 
-#### 1. 事件處理優化
+### 1. 事件處理優化
 
 ```java
 // 批量事件處理
@@ -1595,7 +1593,7 @@ public class AsyncEventHandler {
 }
 ```
 
-#### 2. 讀寫分離優化
+### 2. 讀寫分離優化
 
 ```java
 // 讀寫分離路由
@@ -1659,7 +1657,7 @@ public class ReadWriteSplittingInterceptor implements HandlerInterceptor {
 }
 ```
 
-### 監控與診斷
+## 監控與診斷
 
 ```java
 // CQRS 監控
@@ -1744,26 +1742,6 @@ public class EventStoreMonitor {
 }
 ```
 
-### 總結
-
-CQRS 是一種強大的架構模式，特別適用於：
-
-1. **高併發系統**：分離讀寫操作，提高系統並行能力
-2. **複雜業務邏輯**：將複雜的業務邏輯與查詢邏輯分離
-3. **事件驅動架構**：與事件溯源結合，建構事件驅動的系統
-4. **可擴展系統**：支援讀寫模型的獨立擴展
-
-#### 關鍵最佳實踐
-
-1. **事件設計**：設計清晰的事件結構和事件版本控制
-2. **最終一致性**：接受並處理最終一致性的挑戰
-3. **監控告警**：實施完善的監控和告警機制
-4. **錯誤處理**：設計健壯的錯誤處理和重試機制
-5. **效能優化**：實施讀寫分離、批量處理等優化策略
-6. **測試策略**：建立全面的測試策略，包括事件重播測試
-
-CQRS 結合事件溯源為企業級應用提供了強大的架構基礎，能夠有效處理複雜的業務場景和高併發需求。正確實施 CQRS 可以大幅提升系統的可維護性、可擴展性和效能。
-
 ## Outbox Pattern（交易一致性）
 
 CQRS 最常見的雙寫問題：Command handler 在同一個 transaction 中寫 DB 又發 Event，網路故障時兩者不一致。
@@ -1807,3 +1785,23 @@ CREATE TABLE outbox_events (
 | Axon Framework | Java 完整 CQRS + Event Sourcing 框架 |
 | Spring Modulith | 模組內部 CQRS，基於 Spring Events + Outbox |
 | Eventuate Tram | 輕量 Outbox + Saga 支援 |
+
+## 總結
+
+CQRS 是一種強大的架構模式，特別適用於：
+
+1. **高併發系統**：分離讀寫操作，提高系統並行能力
+2. **複雜業務邏輯**：將複雜的業務邏輯與查詢邏輯分離
+3. **事件驅動架構**：與事件溯源結合，建構事件驅動的系統
+4. **可擴展系統**：支援讀寫模型的獨立擴展
+
+### 關鍵最佳實踐
+
+1. **事件設計**：設計清晰的事件結構和事件版本控制
+2. **最終一致性**：接受並處理最終一致性的挑戰
+3. **監控告警**：實施完善的監控和告警機制
+4. **錯誤處理**：設計健壯的錯誤處理和重試機制
+5. **效能優化**：實施讀寫分離、批量處理等優化策略
+6. **測試策略**：建立全面的測試策略，包括事件重播測試
+
+CQRS 結合事件溯源為企業級應用提供了強大的架構基礎，能夠有效處理複雜的業務場景和高併發需求。正確實施 CQRS 可以大幅提升系統的可維護性、可擴展性和效能。

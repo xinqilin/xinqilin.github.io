@@ -548,7 +548,6 @@ public class OrderService {
 
 @Service
 @RequiredArgsConstructor
-@EventListener
 public class CustomerService {
     private final CustomerRepository customerRepository;
     
@@ -968,7 +967,7 @@ public class ApplicationStartupListener {
 Spring Boot 2.6+ 預設禁止循環依賴（`spring.main.allow-circular-references=false`）。出現 `UnsatisfiedDependencyException: circular` 時，正確解法是重新設計（拆分介面、引入第三個 bean），而非啟用 `allow-circular-references=true`。
 
 ### `@Autowired` 在 `static` 欄位上無效
-Spring AOP 代理只對 instance 欄位作用。`static` 欄位注入永遠是 `null`。
+`@Autowired` 是由 `AutowiredAnnotationBeanPostProcessor` 在建立每個 bean 時處理的，遇到 `static` 欄位會直接跳過，只留一行 log，欄位維持 `null`。
 
 ## 版本變遷
 

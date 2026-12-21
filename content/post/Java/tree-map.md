@@ -12,15 +12,13 @@ aliases:
 
 ---
 
-## Java TreeMap 完整實作指南
-
-### 簡介
+## 簡介
 
 TreeMap 是 Java 集合框架中實現有序映射的核心類別，基於紅黑樹（Red-Black Tree）資料結構實現。它提供了 O(log n) 的時間複雜度進行搜索、插入和刪除操作，並保證鍵的有序性。本文將深入探討 TreeMap 的內部實現、各種方法使用、效能特性以及在企業級開發中的最佳實踐。
 
-### TreeMap 架構與繼承關係
+## TreeMap 架構與繼承關係
 
-#### 類別繼承結構
+### 類別繼承結構
 
 ```
 Map<K,V>
@@ -32,7 +30,7 @@ NavigableMap<K,V>
 TreeMap<K,V>
 ```
 
-#### 核心介面關係
+### 核心介面關係
 
 ```java
 // 基本映射介面
@@ -76,9 +74,9 @@ public interface NavigableMap<K,V> extends SortedMap<K,V> {
 }
 ```
 
-### TreeMap 核心特性
+## TreeMap 核心特性
 
-#### 1. 紅黑樹實現
+### 1. 紅黑樹實現
 
 ```java
 // TreeMap 內部節點結構
@@ -110,7 +108,7 @@ private transient int modCount = 0;
 private final Comparator<? super K> comparator;
 ```
 
-#### 2. 自然排序與自定義比較器
+### 2. 自然排序與自定義比較器
 
 ```java
 // 自然排序 TreeMap
@@ -136,9 +134,9 @@ TreeMap<Student, String> studentMap = new TreeMap<>(
 );
 ```
 
-### SortedMap 介面詳解
+## SortedMap 介面詳解
 
-#### 基本方法實現
+### 基本方法實現
 
 ```java
 public class TreeMapSortedExample {
@@ -188,9 +186,9 @@ public class TreeMapSortedExample {
 }
 ```
 
-### NavigableMap 介面詳解
+## NavigableMap 介面詳解
 
-#### 導航方法實現
+### 導航方法實現
 
 ```java
 public class TreeMapNavigableExample {
@@ -273,9 +271,9 @@ public class TreeMapNavigableExample {
 }
 ```
 
-### 企業級應用實例
+## 企業級應用實例
 
-#### 1. 時間序列資料管理
+### 1. 時間序列資料管理
 
 ```java
 public class TimeSeriesDataManager {
@@ -379,7 +377,7 @@ public class TimeSeriesDataManager {
 }
 ```
 
-#### 2. 範圍查詢系統
+### 2. 範圍查詢系統
 
 ```java
 public class RangeQuerySystem<T extends Comparable<T>, V> {
@@ -527,7 +525,7 @@ public class RangeQuerySystem<T extends Comparable<T>, V> {
 }
 ```
 
-#### 3. 優先級任務調度器
+### 3. 優先級任務調度器
 
 ```java
 public class PriorityTaskScheduler {
@@ -699,9 +697,9 @@ public class PriorityTaskScheduler {
 }
 ```
 
-### 效能分析與優化
+## 效能分析與優化
 
-#### 1. 時間複雜度分析
+### 1. 時間複雜度分析
 
 ```java
 public class TreeMapPerformanceAnalysis {
@@ -857,7 +855,7 @@ public class TreeMapPerformanceAnalysis {
 }
 ```
 
-#### 2. 最佳化建議
+### 2. 最佳化建議
 
 ```java
 public class TreeMapOptimizationTips {
@@ -867,7 +865,7 @@ public class TreeMapOptimizationTips {
         // 避免在比較器中進行複雜計算
         TreeMap<String, Integer> badExample = new TreeMap<>((s1, s2) -> {
             // 壞例子：每次比較都進行昂貴的計算
-            return expensiveCalculation(s1) - expensiveCalculation(s2);
+            return Integer.compare(expensiveCalculation(s1), expensiveCalculation(s2));
         });
         
         // 好例子：預先計算或使用快取
@@ -875,7 +873,8 @@ public class TreeMapOptimizationTips {
         TreeMap<String, Integer> goodExample = new TreeMap<>((s1, s2) -> {
             int val1 = cache.computeIfAbsent(s1, TreeMapOptimizationTips::expensiveCalculation);
             int val2 = cache.computeIfAbsent(s2, TreeMapOptimizationTips::expensiveCalculation);
-            return val1 - val2;
+            // 不要寫 val1 - val2：一正一負的大數相減會溢位，排序結果就錯了
+            return Integer.compare(val1, val2);
         });
     }
     
@@ -883,7 +882,8 @@ public class TreeMapOptimizationTips {
     public static void batchOperationOptimization() {
         TreeMap<Integer, String> treeMap = new TreeMap<>();
         
-        // 批量插入比單個插入效率更高
+        // 來源是 HashMap 時，putAll 仍是逐筆 put，每筆 O(log n)，只是寫起來比較短。
+        // 只有來源是 SortedMap、排序規則相同、而且目標是空的，才會直接用排好的資料在 O(n) 內建樹
         Map<Integer, String> batchData = new HashMap<>();
         for (int i = 0; i < 1000; i++) {
             batchData.put(i, "value" + i);
@@ -892,7 +892,7 @@ public class TreeMapOptimizationTips {
         
         // 使用子映射進行批量操作
         NavigableMap<Integer, String> subMap = treeMap.subMap(100, true, 200, false);
-        subMap.clear(); // 比逐個刪除效率更高
+        subMap.clear(); // 一行刪掉整段範圍，原本的 treeMap 也會跟著變
     }
     
     // 3. 記憶體優化
@@ -945,9 +945,9 @@ public class TreeMapOptimizationTips {
 }
 ```
 
-### 實際應用場景
+## 實際應用場景
 
-#### 1. LeetCode 問題解決
+### 1. LeetCode 問題解決
 
 ```java
 public class TreeMapLeetCodeSolutions {
@@ -1044,7 +1044,7 @@ public class TreeMapLeetCodeSolutions {
 }
 ```
 
-#### 2. 分佈式系統中的應用
+### 2. 分佈式系統中的應用
 
 ```java
 public class DistributedSystemApplications {
@@ -1129,9 +1129,9 @@ public class DistributedSystemApplications {
 }
 ```
 
-### 最佳實踐與建議
+## 最佳實踐與建議
 
-#### 1. 選擇適當的比較策略
+### 1. 選擇適當的比較策略
 
 ```java
 public class TreeMapBestPractices {
@@ -1186,7 +1186,7 @@ public class TreeMapBestPractices {
     
     // 4. 效能考慮
     public static void performanceConsiderations() {
-        // 預先指定初始容量（TreeMap 沒有初始容量概念，但可以批量插入）
+        // TreeMap 沒有初始容量可以設定
         Map<Integer, String> initialData = new HashMap<>();
         for (int i = 0; i < 1000; i++) {
             initialData.put(i, "value" + i);
@@ -1194,7 +1194,7 @@ public class TreeMapBestPractices {
         
         TreeMap<Integer, String> treeMap = new TreeMap<>(initialData);
         
-        // 避免頻繁的範圍查詢操作
+        // 範圍查詢正是選 TreeMap 的理由：subMap 只建立視圖，不複製資料
         NavigableMap<Integer, String> subMap = treeMap.subMap(100, true, 200, false);
         // 對 subMap 的操作會影響原始 map
     }
@@ -1214,7 +1214,7 @@ public class TreeMapBestPractices {
 }
 ```
 
-#### 2. 常見錯誤避免
+### 2. 常見錯誤避免
 
 ```java
 public class TreeMapCommonMistakes {
@@ -1285,7 +1285,7 @@ public class TreeMapCommonMistakes {
 }
 ```
 
-### 總結
+## 總結
 
 TreeMap 是 Java 集合框架中功能強大的有序映射實現，基於紅黑樹提供了 O(log n) 的高效操作。通過本文的深入分析，我們了解了：
 

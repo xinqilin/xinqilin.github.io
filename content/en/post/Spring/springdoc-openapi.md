@@ -1,7 +1,7 @@
 ---
 title: "springdoc-openapi: Generate Swagger/OpenAPI Documentation in Spring Boot, with Annotations and Security Setup"
 description: "Generate OpenAPI 3 documentation in Spring Boot with springdoc-openapi: choosing a version and dependencies, controller and DTO annotations, security integration, contract tests, custom groups and customizers, and exporting the documentation in CI/CD."
-sourceHash: "84e8c6f2cb27"
+sourceHash: "c6275b961180"
 ---
 
 > **Note**: the old Springfox (`io.springfox:springfox-swagger2`) is no longer maintained, is incompatible with the Spring MVC path matching strategy in Spring Boot 2.6+, and does not support Spring Boot 3. Use `org.springdoc:springdoc-openapi-starter-webmvc-ui` instead (supports OpenAPI 3, compatible with Spring Boot 3).
@@ -1201,18 +1201,24 @@ jobs:
 
 ```dockerfile
 # Dockerfile.docs
-FROM openjdk:17-jdk-slim as builder
+FROM eclipse-temurin:17-jdk AS builder
 
 WORKDIR /app
 COPY . .
 RUN ./mvnw clean package -DskipTests
 
-FROM node:18-alpine as docs-generator
+# Use the full node image (not slim or alpine): it includes curl, which the script needs to wait for the application and download the OpenAPI spec
+FROM node:24 AS docs-generator
+
+# This stage starts app.jar, and openapi-generator is a Java program too, so copy a JRE from the Temurin image
+ENV JAVA_HOME=/opt/java/openjdk
+COPY --from=eclipse-temurin:17-jre $JAVA_HOME $JAVA_HOME
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 WORKDIR /app
 
-# Install the documentation tools
-RUN npm install -g @redocly/openapi-cli widdershins @openapitools/openapi-generator-cli
+# Install the documentation tools (@redocly/openapi-cli was renamed to @redocly/cli)
+RUN npm install -g @redocly/cli widdershins @openapitools/openapi-generator-cli
 
 # Copy the application
 COPY --from=builder /app/target/*.jar app.jar

@@ -296,16 +296,25 @@ apt install -y \
   nodejs \
   npm
 
-# 設定 SSH 服務
-echo 'PermitRootLogin yes' >> /etc/ssh/sshd_config
-echo 'PasswordAuthentication yes' >> /etc/ssh/sshd_config
+# 建立一般使用者，之後用它登入，不開放 root（會互動式要求輸入密碼，sudo 時使用）
+adduser deploy
+usermod -aG sudo deploy
+
+# 放入你的公鑰（把內容換成自己的 .pub）
+install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+echo 'ssh-ed25519 AAAA... you@example.com' > /home/deploy/.ssh/authorized_keys
+chown deploy:deploy /home/deploy/.ssh/authorized_keys
+chmod 600 /home/deploy/.ssh/authorized_keys
+
+# 只允許金鑰登入。sshd 對同一個設定只採用先讀到的值，
+# 而 sshd_config 開頭就會載入 sshd_config.d，所以放在這裡最優先
+cat > /etc/ssh/sshd_config.d/00-hardening.conf <<'EOF'
+PermitRootLogin no
+PasswordAuthentication no
+EOF
 service ssh start
 
-# 建立使用者
-# 安全警告：弱密碼僅供本地開發環境，生產環境應使用 SSH key 認證並禁用 password login
-sudo adduser deploy
-# 會互動式要求輸入密碼（請使用 20+ 字元的隨機密碼）
-usermod -aG sudo developer
+# 從主機連線：ssh -p 2222 deploy@localhost
 ```
 
 ### 容器管理腳本
@@ -588,8 +597,9 @@ sudo nano /etc/ssh/sshd_config
 # 重要 SSH 設定
 Port 22
 PermitRootLogin no
-PasswordAuthentication yes
 PubkeyAuthentication yes
+# 先用 ssh-copy-id 放好金鑰、確認能登入，再關掉密碼登入，否則會把自己鎖在外面
+PasswordAuthentication no
 AllowUsers username
 
 # 重啟 SSH 服務

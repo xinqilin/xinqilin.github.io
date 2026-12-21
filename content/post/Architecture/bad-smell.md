@@ -11,15 +11,13 @@ aliases:
 
 ---
 
-## 程式碼壞味道 (Code Smells) 完整識別與重構指南
-
-### 概述
+## 概述
 
 程式碼壞味道是指程式碼中存在的設計缺陷和結構問題，雖然不會導致程序功能錯誤，但會影響程式碼的可讀性、可維護性和可擴展性。本文將深入探討各種程式碼壞味道的識別方法、重構技巧和預防策略。
 
-### 經典四大軟體設計問題
+## 經典四大軟體設計問題
 
-#### 1. Rigidity (僵化性) - 難以變更
+### 1. Rigidity (僵化性) - 難以變更
 
 **問題描述：**
 系統中存在過多的相依性，導致任何小的變更都需要修改大量相關程式碼。
@@ -126,7 +124,7 @@ public class CustomerTypeDiscountCalculator implements DiscountCalculator {
 }
 ```
 
-#### 2. Fragility (脆弱性) - 容易壞掉
+### 2. Fragility (脆弱性) - 容易壞掉
 
 **問題描述：**
 系統中一個地方的變更會在意外的地方引起問題，特別是在邏輯上不相關的部分。
@@ -259,7 +257,7 @@ public class UserEventHandler {
 }
 ```
 
-#### 3. Immobility (不可移植性) - 難以複用
+### 3. Immobility (不可移植性) - 難以複用
 
 **問題描述：**
 系統中的程式碼與其環境過度耦合，難以在其他項目或模組中重複使用。
@@ -428,7 +426,7 @@ public class FileReportOutput implements ReportOutput {
 }
 ```
 
-#### 4. Viscosity (黏性) - 難以正確修改
+### 4. Viscosity (黏性) - 難以正確修改
 
 **問題描述：**
 正確的修改比錯誤的修改更困難，開發人員傾向於使用臨時解決方案而非正確的設計。
@@ -626,9 +624,9 @@ public class EnvironmentConfigurationSource implements ConfigurationSource {
 }
 ```
 
-### 常見程式碼壞味道類型與重構技巧
+## 常見程式碼壞味道類型與重構技巧
 
-#### 1. Long Method (冗長方法)
+### 1. Long Method (冗長方法)
 
 **問題描述：**
 方法過長，難以理解和維護。
@@ -809,7 +807,7 @@ public class OrderCalculator {
 }
 ```
 
-#### 2. Large Class (巨大類)
+### 2. Large Class (巨大類)
 
 **問題描述：**
 類過大，承擔過多職責。
@@ -1038,7 +1036,7 @@ public class UserPasswordService {
 }
 ```
 
-#### 3. Duplicate Code (重複程式碼)
+### 3. Duplicate Code (重複程式碼)
 
 **問題描述：**
 相同或相似的程式碼在多個地方重複出現。
@@ -1200,9 +1198,9 @@ public class AdminController {
 }
 ```
 
-### 程式碼壞味道檢測工具
+## 程式碼壞味道檢測工具
 
-#### 1. SonarQube 整合
+### 1. SonarQube 整合
 
 ```xml
 <!-- pom.xml -->
@@ -1233,7 +1231,7 @@ public class AdminController {
 </plugin>
 ```
 
-#### 2. PMD 配置
+### 2. PMD 配置
 
 ```xml
 <!-- pmd-ruleset.xml -->
@@ -1254,7 +1252,7 @@ public class AdminController {
 </ruleset>
 ```
 
-#### 3. CheckStyle 配置
+### 3. CheckStyle 配置
 
 ```xml
 <!-- checkstyle.xml -->
@@ -1280,9 +1278,9 @@ public class AdminController {
 </module>
 ```
 
-### 程式碼品質監控
+## 程式碼品質監控
 
-#### 1. 程式碼品質指標
+### 1. 程式碼品質指標
 
 ```java
 @Component
@@ -1314,7 +1312,7 @@ public class CodeQualityMetrics {
 }
 ```
 
-#### 2. 自動化程式碼檢查
+### 2. 自動化程式碼檢查
 
 ```java
 @Component
@@ -1417,28 +1415,6 @@ public class CodeQualityChecker {
 }
 ```
 
-### 總結
-
-程式碼壞味道的識別與重構是提升軟體品質的重要手段：
-
-#### 關鍵最佳實踐
-
-1. **持續監控**：使用自動化工具持續監控程式碼品質
-2. **漸進式重構**：小步驟、高頻率的重構比大規模重構更安全
-3. **測試保護**：在重構前確保有充分的測試覆蓋
-4. **團隊標準**：建立統一的程式碼品質標準和評審流程
-5. **教育培訓**：定期培訓開發人員識別和避免程式碼壞味道
-
-#### 預防策略
-
-1. **設計階段**：在設計階段就考慮程式碼品質
-2. **編碼標準**：制定並遵循編碼標準
-3. **程式碼評審**：實施嚴格的程式碼評審流程
-4. **自動化檢查**：集成自動化程式碼品質檢查工具
-5. **重構文化**：培養持續重構的文化
-
-通過系統性的程式碼壞味道識別與重構，可以大幅提升程式碼品質，降低維護成本，提高開發效率。
-
 ## Fowler 22 Code Smells 速查
 
 Martin Fowler《Refactoring》定義的 22 個 Code Smell：
@@ -1480,3 +1456,25 @@ Martin Fowler《Refactoring》定義的 22 個 Code Smell：
 | Null Return | `S1168` | `NP_NULL_ON_SOME_PATH` |
 | Empty catch | `S1166` | `DE_MIGHT_IGNORE` |
 | Mutable Static | `S2696` | `ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD` |
+
+## 總結
+
+程式碼壞味道的識別與重構是提升軟體品質的重要手段：
+
+### 關鍵最佳實踐
+
+1. **持續監控**：使用自動化工具持續監控程式碼品質
+2. **漸進式重構**：小步驟、高頻率的重構比大規模重構更安全
+3. **測試保護**：在重構前確保有充分的測試覆蓋
+4. **團隊標準**：建立統一的程式碼品質標準和評審流程
+5. **教育培訓**：定期培訓開發人員識別和避免程式碼壞味道
+
+### 預防策略
+
+1. **設計階段**：在設計階段就考慮程式碼品質
+2. **編碼標準**：制定並遵循編碼標準
+3. **程式碼評審**：實施嚴格的程式碼評審流程
+4. **自動化檢查**：集成自動化程式碼品質檢查工具
+5. **重構文化**：培養持續重構的文化
+
+通過系統性的程式碼壞味道識別與重構，可以大幅提升程式碼品質，降低維護成本，提高開發效率。

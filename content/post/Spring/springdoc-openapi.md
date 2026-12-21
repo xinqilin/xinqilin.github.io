@@ -1209,18 +1209,24 @@ jobs:
 
 ```dockerfile
 # Dockerfile.docs
-FROM openjdk:17-jdk-slim as builder
+FROM eclipse-temurin:17-jdk AS builder
 
 WORKDIR /app
 COPY . .
 RUN ./mvnw clean package -DskipTests
 
-FROM node:18-alpine as docs-generator
+# 用完整版的 node 映像（不是 slim 或 alpine）：內建 curl，腳本要用它等待應用程式啟動、下載 OpenAPI 規範
+FROM node:24 AS docs-generator
+
+# 這個階段要啟動 app.jar，openapi-generator 也是 Java 程式，所以從 Temurin 映像複製一份 JRE 進來
+ENV JAVA_HOME=/opt/java/openjdk
+COPY --from=eclipse-temurin:17-jre $JAVA_HOME $JAVA_HOME
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 WORKDIR /app
 
-# 安裝文件生成工具
-RUN npm install -g @redocly/openapi-cli widdershins @openapitools/openapi-generator-cli
+# 安裝文件生成工具（@redocly/openapi-cli 已改名為 @redocly/cli）
+RUN npm install -g @redocly/cli widdershins @openapitools/openapi-generator-cli
 
 # 複製應用程式
 COPY --from=builder /app/target/*.jar app.jar

@@ -137,8 +137,8 @@ Dockerfile 是一個包含一系列指令的文字檔案，Docker 引擎會讀�
 
 ```dockerfile
 # --- 第一階段：建構應用程式 ---
-# 使用一個包含 Java 開發工具包 (JDK) 的映像檔來編譯和打包應用程式
-FROM openjdk:11-jdk-slim AS build
+# 這個映像檔同時有 Maven 與 JDK；只有 JDK 的映像檔裡沒有 mvn 指令
+FROM maven:3.9-eclipse-temurin-21 AS build
 
 # 設定工作目錄
 WORKDIR /app
@@ -158,7 +158,8 @@ RUN mvn clean package -DskipTests
 
 # --- 第二階段：運行應用程式 ---
 # 使用一個輕量級的 Java 運行環境 (JRE) 映像檔來運行應用程式
-FROM openjdk:11-jre-slim
+# （Docker Hub 的 openjdk 映像檔已停止維護，改用 eclipse-temurin）
+FROM eclipse-temurin:21-jre
 
 # 設定環境變數，指定應用程式的 JAR 檔案路徑
 ENV APP_HOME=/app

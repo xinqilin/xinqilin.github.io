@@ -12,11 +12,13 @@ aliases:
 
 ---
 
-> **維護狀態說明**：QueryDSL 4.x 自 2018 年後長期缺乏維護；5.0.0（2022 年）雖遷移至 Jakarta namespace，但開發活躍度仍低。評估新專案時請考量以下替代方案：
+> **維護狀態與漏洞**：原本的 `com.querydsl` 停在 5.1.0，而且有 HQL injection 漏洞 [CVE-2024-49203](https://github.com/advisories/GHSA-6q3q-6v5j-h6vg)，沒有修補版：把使用者輸入的欄位名稱直接交給 `PathBuilder.get()` 再傳進 `orderBy()`，就可能被插入 HQL。本文改用仍在維護的 OpenFeign fork（`io.github.openfeign.querydsl`，6.10.1 起修好），Java 的 package 仍是 `com.querydsl.*`，程式碼不用改。不論用哪個版本，排序欄位都要用白名單對應，寫法見後面的 `createOrderSpecifier`。
+
+評估新專案時，可以比較這些方案：
 
 | 方案 | 適用場景 | 維護狀態 |
 |------|---------|---------|
-| QueryDSL 5.x | 現有專案延續、需要複雜型別安全查詢 | 低度維護 |
+| QueryDSL（OpenFeign fork） | 現有專案延續、需要複雜型別安全查詢 | 社群 fork，持續發版 |
 | Spring Data JPA Specification | 簡單動態查詢，無需額外依賴 | 積極維護 |
 | jOOQ | 複雜 SQL、需要完整 SQL 功能 | 積極維護 |
 | Blaze-Persistence | JPA 進階查詢、Entity View | 積極維護 |
@@ -46,10 +48,24 @@ QueryDSL 是一個強大的 Java 查詢框架，提供類型安全的 SQL 查詢
 
 ```xml
 <properties>
-    <querydsl.version>5.0.0</querydsl.version>
+    <!-- 6.x 搭配 Spring Boot 3（Hibernate 6） -->
+    <querydsl.version>6.12.3</querydsl.version>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
 </properties>
+
+<!-- 版本一律交給 BOM：fork 的修補版只重發有改到的模組（6.12.3 時 querydsl-apt 仍是 6.12），不能共用一個版本號 -->
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.github.openfeign.querydsl</groupId>
+            <artifactId>querydsl-bom</artifactId>
+            <version>${querydsl.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
 
 <dependencies>
     <!-- Spring Boot Starter Data JPA -->
@@ -60,25 +76,22 @@ QueryDSL 是一個強大的 Java 查詢框架，提供類型安全的 SQL 查詢
     
     <!-- QueryDSL JPA -->
     <dependency>
-        <groupId>com.querydsl</groupId>
+        <groupId>io.github.openfeign.querydsl</groupId>
         <artifactId>querydsl-jpa</artifactId>
-        <version>${querydsl.version}</version>
-        <classifier>jakarta</classifier>
     </dependency>
     
     <!-- QueryDSL APT (Annotation Processing Tool) -->
     <dependency>
-        <groupId>com.querydsl</groupId>
+        <groupId>io.github.openfeign.querydsl</groupId>
         <artifactId>querydsl-apt</artifactId>
-        <version>${querydsl.version}</version>
         <classifier>jakarta</classifier>
         <scope>provided</scope>
     </dependency>
     
     <!-- Database Driver -->
     <dependency>
-        <groupId>mysql</groupId>
-        <artifactId>mysql-connector-java</artifactId>
+        <groupId>com.mysql</groupId>
+        <artifactId>mysql-connector-j</artifactId>
         <scope>runtime</scope>
     </dependency>
     
@@ -95,15 +108,16 @@ QueryDSL 是一個強大的 Java 查詢框架，提供類型安全的 SQL 查詢
         <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-compiler-plugin</artifactId>
-            <version>3.11.0</version>
+            <version>3.14.0</version>
             <configuration>
                 <source>17</source>
                 <target>17</target>
+                <!-- 3.12.0 起支援：processor 的版本也從 dependencyManagement 取得 -->
+                <annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>
                 <annotationProcessorPaths>
                     <path>
-                        <groupId>com.querydsl</groupId>
+                        <groupId>io.github.openfeign.querydsl</groupId>
                         <artifactId>querydsl-apt</artifactId>
-                        <version>${querydsl.version}</version>
                         <classifier>jakarta</classifier>
                     </path>
                     <path>
@@ -147,8 +161,8 @@ QueryDSL 是一個強大的 Java 查詢框架，提供類型安全的 SQL 查詢
 
 ```gradle
 plugins {
-    id 'org.springframework.boot' version '3.1.0'
-    id 'io.spring.dependency-management' version '1.1.0'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
 }
 
@@ -158,33 +172,15 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     
     // QueryDSL
-    implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
-    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
+    implementation platform('io.github.openfeign.querydsl:querydsl-bom:6.12.3')
+    annotationProcessor platform('io.github.openfeign.querydsl:querydsl-bom:6.12.3')
+    implementation 'io.github.openfeign.querydsl:querydsl-jpa'
+    annotationProcessor 'io.github.openfeign.querydsl:querydsl-apt::jakarta'
     annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
     annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
     
-    runtimeOnly 'mysql:mysql-connector-java'
+    runtimeOnly 'com.mysql:mysql-connector-j'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-}
-
-// QueryDSL 配置
-def queryDslDir = "$buildDir/generated/querydsl"
-
-querydsl {
-    jpa = true
-    querydslSourcesDir = queryDslDir
-}
-
-sourceSets {
-    main.java.srcDir queryDslDir
-}
-
-configurations {
-    querydsl.extendsFrom compileClasspath
-}
-
-compileQuerydsl {
-    options.annotationProcessorPath = configurations.querydsl
 }
 ```
 
@@ -213,8 +209,10 @@ Gradle 8 建議直接使用標準 `annotationProcessor` configuration，移除�
 
 ```gradle
 dependencies {
-    implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
-    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
+    implementation platform('io.github.openfeign.querydsl:querydsl-bom:6.12.3')
+    annotationProcessor platform('io.github.openfeign.querydsl:querydsl-bom:6.12.3')
+    implementation 'io.github.openfeign.querydsl:querydsl-jpa'
+    annotationProcessor 'io.github.openfeign.querydsl:querydsl-apt::jakarta'
     annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
     annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
 }
@@ -2003,6 +2001,34 @@ public class QueryDSLErrorHandling {
 }
 ```
 
+## 踩坑紀錄
+
+### APT（Annotation Processing）Q-class 生成
+IntelliJ 需到 `Build → Compiler → Annotation Processors` 啟用 APT。Gradle 需加：
+```groovy
+annotationProcessor platform("io.github.openfeign.querydsl:querydsl-bom:${queryDslVersion}")
+annotationProcessor 'io.github.openfeign.querydsl:querydsl-apt::jakarta'
+annotationProcessor "jakarta.persistence:jakarta.persistence-api"
+```
+每次 Entity 變更需重新執行 `compileJava` 才能更新 Q-class。
+
+## 版本變遷
+
+| 版本 | 變更 |
+|------|------|
+| QueryDSL 4.x | 支援 `javax.persistence` |
+| QueryDSL 5.x | 加上 `jakarta` classifier，可搭配 `jakarta.persistence`；停在 5.1.0 |
+| OpenFeign fork 6.x | 只支援 `jakarta.*`，6.10.1 修掉 CVE-2024-49203 |
+
+## 替代方案比較
+
+| 方案 | 適用 | 特點 |
+|------|------|------|
+| QueryDSL（OpenFeign fork） | 複雜動態查詢 | API 成熟，由社群 fork 維護 |
+| Spring Data `Specification` | 中等複雜度 | 無程式碼生成，內建支援 |
+| jOOQ | 複雜 SQL + 型別安全 | SQL-first，非 ORM |
+| Blaze-Persistence | 視窗函數、CTE | QueryDSL 相容，功能更強 |
+
 ## 總結
 
 QueryDSL 是一個功能強大的類型安全查詢框架，為 Java 開發者提供了高效的動態查詢解決方案：
@@ -2032,32 +2058,3 @@ QueryDSL 是一個功能強大的類型安全查詢框架，為 Java 開發者�
 5. **測試覆蓋**：充分的單元測試和整合測試
 
 通過掌握 QueryDSL 的使用技巧和最佳實踐，可以大幅提升 Java 應用程式的查詢效率和開發體驗，建構出高效能、可維護的資料存取層。
-
-## 踩坑紀錄
-
-### APT（Annotation Processing）Q-class 生成
-IntelliJ 需到 `Build → Compiler → Annotation Processors` 啟用 APT。Gradle 需加：
-```groovy
-annotationProcessor "com.querydsl:querydsl-apt:${queryDslVersion}:jpa"
-annotationProcessor "jakarta.persistence:jakarta.persistence-api"
-```
-每次 Entity 變更需重新執行 `compileJava` 才能更新 Q-class。
-
-### 維護狀態
-QueryDSL 5.x 更新非常緩慢（最後活躍 2021）。若遇到 Hibernate 6 / Spring Boot 3 整合問題，可評估以下替代品：
-
-## 版本變遷
-
-| 版本 | 變更 |
-|------|------|
-| QueryDSL 4.x | 支援 `javax.persistence` |
-| QueryDSL 5.x | 遷移至 `jakarta.persistence`，Spring Boot 3 需要此版 |
-
-## 替代方案比較
-
-| 方案 | 適用 | 特點 |
-|------|------|------|
-| QueryDSL | 複雜動態查詢 | 最成熟但維護放緩 |
-| Spring Data `Specification` | 中等複雜度 | 無程式碼生成，內建支援 |
-| jOOQ | 複雜 SQL + 型別安全 | SQL-first，非 ORM |
-| Blaze-Persistence | 視窗函數、CTE | QueryDSL 相容，功能更強 |

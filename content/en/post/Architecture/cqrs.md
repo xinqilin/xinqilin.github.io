@@ -1,18 +1,16 @@
 ---
 title: "CQRS: Separate Read and Write Models, Integrate Event Sourcing, and Know When Not to Use It"
 description: "CQRS splits writes (commands) from reads (queries) into separate models, each optimized for its own job. This post implements it in Spring Boot: event sourcing, an outbox for transactional consistency, the user experience of eventual consistency, and when not to use CQRS."
-sourceHash: "ecc310952113"
+sourceHash: "7fe3565c5f09"
 ---
 
-## CQRS (Command Query Responsibility Segregation): a complete implementation guide
-
-### Pattern overview
+## Pattern overview
 
 CQRS (Command Query Responsibility Segregation) is an architectural pattern that separates read operations (Query) from write operations (Command) into different models. The separation lets each model be optimized for its own purpose, which improves the scalability and performance of the system.
 
-### Core concepts
+## Core concepts
 
-#### 1. The CQS principle
+### 1. The CQS principle
 
 The CQS (Command Query Separation) principle is the theoretical basis of CQRS:
 
@@ -28,7 +26,7 @@ The CQS (Command Query Separation) principle is the theoretical basis of CQRS:
   - Returns a result
   - Has no side effects
 
-#### 2. How CQRS extends CQS
+### 2. How CQRS extends CQS
 
 CQRS extends the CQS principle from the method level to the architecture level:
 
@@ -36,9 +34,9 @@ CQRS extends the CQS principle from the method level to the architecture level:
 - **Read Model**: focuses on query performance and data presentation
 - **Separate data stores**: each store can be optimized for reads or writes
 
-### Traditional CQRS implementation
+## Traditional CQRS implementation
 
-#### 1. Basic architecture
+### 1. Basic architecture
 
 ```java
 // Command interface
@@ -120,7 +118,7 @@ public class QueryBus {
 }
 ```
 
-#### 2. Example: a user management system
+### 2. Example: a user management system
 
 ```java
 // User entity (write model)
@@ -361,7 +359,7 @@ public class GetUserListQueryHandler implements QueryHandler<GetUserListQuery, P
 }
 ```
 
-#### 3. Event-driven architecture
+### 3. Event-driven architecture
 
 ```java
 // User-created event
@@ -450,9 +448,9 @@ public class UserViewProjectionHandler {
 }
 ```
 
-### Event Sourcing integration
+## Event Sourcing integration
 
-#### 1. Event store
+### 1. Event store
 
 ```java
 // Event base class
@@ -582,7 +580,7 @@ public class EventStoreService {
 }
 ```
 
-#### 2. Aggregate roots and event sourcing
+### 2. Aggregate roots and event sourcing
 
 ```java
 // Aggregate root base class
@@ -769,9 +767,9 @@ public class UserDeletedDomainEvent extends DomainEvent {
 }
 ```
 
-### Enterprise scenarios
+## Enterprise scenarios
 
-#### 1. E-commerce system
+### 1. E-commerce system
 
 ```java
 // Order aggregate root
@@ -967,7 +965,7 @@ public class OrderItemView {
 }
 ```
 
-#### 2. Inventory management system
+### 2. Inventory management system
 
 ```java
 // Inventory aggregate root
@@ -1157,9 +1155,9 @@ public class StockReservedDomainEvent extends DomainEvent {
 }
 ```
 
-### Spring Boot integration
+## Spring Boot integration
 
-#### 1. Configuration classes
+### 1. Configuration classes
 
 ```java
 @Configuration
@@ -1223,7 +1221,7 @@ public class DatabaseConfiguration {
 }
 ```
 
-#### 2. Controller
+### 2. Controller
 
 ```java
 @RestController
@@ -1338,7 +1336,7 @@ public class UpdateUserRequest {
 }
 ```
 
-#### 3. Tests
+### 3. Tests
 
 ```java
 @SpringBootTest
@@ -1490,9 +1488,9 @@ class UserControllerTest {
 }
 ```
 
-### Performance optimization and best practices
+## Performance optimization and best practices
 
-#### 1. Event processing
+### 1. Event processing
 
 ```java
 // Batch event processing
@@ -1588,7 +1586,7 @@ public class AsyncEventHandler {
 }
 ```
 
-#### 2. Read/write splitting
+### 2. Read/write splitting
 
 ```java
 // Read/write splitting router
@@ -1652,7 +1650,7 @@ public class ReadWriteSplittingInterceptor implements HandlerInterceptor {
 }
 ```
 
-### Monitoring and diagnostics
+## Monitoring and diagnostics
 
 ```java
 // CQRS monitoring
@@ -1737,26 +1735,6 @@ public class EventStoreMonitor {
 }
 ```
 
-### Summary
-
-CQRS is a powerful architectural pattern, especially suited to:
-
-1. **High-concurrency systems**: separating reads from writes increases the system's parallelism
-2. **Complex business logic**: separates complex business logic from query logic
-3. **Event-driven architecture**: combined with event sourcing, it lets you build event-driven systems
-4. **Scalable systems**: supports scaling the read and write models independently
-
-#### Key best practices
-
-1. **Event design**: design a clear event structure and event versioning
-2. **Eventual consistency**: accept it and deal with the challenges it brings
-3. **Monitoring and alerting**: put solid monitoring and alerting in place
-4. **Error handling**: design robust error handling and retry mechanisms
-5. **Performance optimization**: apply optimizations such as read/write splitting and batch processing
-6. **Testing strategy**: build a comprehensive testing strategy, including event replay tests
-
-CQRS combined with event sourcing gives enterprise applications a strong architectural foundation that can handle complex business scenarios and high-concurrency demands. Implemented correctly, CQRS can greatly improve a system's maintainability, scalability, and performance.
-
 ## Outbox pattern (transactional consistency)
 
 The most common dual-write problem in CQRS: a command handler writes to the DB and publishes an event in the same transaction, and when the network fails the two disagree.
@@ -1800,3 +1778,23 @@ A user who queries right after sending a command may see stale data (the read mo
 | Axon Framework | A complete CQRS + Event Sourcing framework for Java |
 | Spring Modulith | In-module CQRS, based on Spring Events + Outbox |
 | Eventuate Tram | Lightweight Outbox + Saga support |
+
+## Summary
+
+CQRS is a powerful architectural pattern, especially suited to:
+
+1. **High-concurrency systems**: separating reads from writes increases the system's parallelism
+2. **Complex business logic**: separates complex business logic from query logic
+3. **Event-driven architecture**: combined with event sourcing, it lets you build event-driven systems
+4. **Scalable systems**: supports scaling the read and write models independently
+
+### Key best practices
+
+1. **Event design**: design a clear event structure and event versioning
+2. **Eventual consistency**: accept it and deal with the challenges it brings
+3. **Monitoring and alerting**: put solid monitoring and alerting in place
+4. **Error handling**: design robust error handling and retry mechanisms
+5. **Performance optimization**: apply optimizations such as read/write splitting and batch processing
+6. **Testing strategy**: build a comprehensive testing strategy, including event replay tests
+
+CQRS combined with event sourcing gives enterprise applications a strong architectural foundation that can handle complex business scenarios and high-concurrency demands. Implemented correctly, CQRS can greatly improve a system's maintainability, scalability, and performance.

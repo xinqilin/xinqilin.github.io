@@ -233,31 +233,19 @@ public static <K, V extends Comparable<V>> Map<K, V> sortByValueUsingTreeMap(Map
 /**
  * 處理重複 Value 的 TreeMap 排序
  */
-public static <K, V extends Comparable<V>> Map<K, V> sortByValueWithDuplicates(Map<K, V> map) {
-    // 使用 TreeMap，Key 為複合鍵：Value + 原始Key
-    TreeMap<String, Map.Entry<K, V>> sortedTreeMap = new TreeMap<>((key1, key2) -> {
-        String[] parts1 = key1.split("###");
-        String[] parts2 = key2.split("###");
-        
-        @SuppressWarnings("unchecked")
-        V value1 = (V) parts1[0];
-        @SuppressWarnings("unchecked") 
-        V value2 = (V) parts2[0];
-        
-        int valueComparison = value2.compareTo(value1); // 降序
-        if (valueComparison != 0) {
-            return valueComparison;
-        }
-        return parts1[1].compareTo(parts2[1]); // 按原始 Key 排序
-    });
+public static <K extends Comparable<K>, V extends Comparable<V>> Map<K, V> sortByValueWithDuplicates(Map<K, V> map) {
+    // 直接拿 Entry 當 key：先比 Value（降序），相同時再比原始 Key。
+    // 不要把 Value 和 Key 接成字串再比：數字會照字典序排，降序時 20 會排在 100 前面
+    TreeMap<Map.Entry<K, V>, V> sortedTreeMap = new TreeMap<>(
+        Map.Entry.<K, V>comparingByValue().reversed()
+            .thenComparing(Map.Entry.<K, V>comparingByKey()));
     
     for (Map.Entry<K, V> entry : map.entrySet()) {
-        String compositeKey = entry.getValue() + "###" + entry.getKey();
-        sortedTreeMap.put(compositeKey, entry);
+        sortedTreeMap.put(entry, entry.getValue());
     }
     
     Map<K, V> result = new LinkedHashMap<>();
-    for (Map.Entry<K, V> entry : sortedTreeMap.values()) {
+    for (Map.Entry<K, V> entry : sortedTreeMap.keySet()) {
         result.put(entry.getKey(), entry.getValue());
     }
     

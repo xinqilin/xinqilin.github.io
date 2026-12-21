@@ -12,15 +12,13 @@ aliases:
 
 ---
 
-## Side Project 企業級專案配置指南
-
-### 簡介
+## 簡介
 
 在現代軟體開發中，一個良好的專案配置是成功的關鍵。本文將深入介紹如何從零開始建立一個企業級的 Side Project，包含完整的開發環境設定、專案結構規劃、依賴管理、容器化部署、監控系統與 CI/CD 流程。
 
-### 專案結構規劃
+## 專案結構規劃
 
-#### 標準 Maven 專案結構
+### 標準 Maven 專案結構
 
 ```
 project-root/
@@ -81,9 +79,9 @@ project-root/
 └── .gitignore
 ```
 
-### 核心依賴管理
+## 核心依賴管理
 
-#### 完整的 Maven 依賴配置
+### 完整的 Maven 依賴配置
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -96,7 +94,8 @@ project-root/
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.1.5</version>
+        <!-- 3.5 是 3.x 的最後一個 minor，官方免費支援到 2026-06；全新專案請直接評估 4.x -->
+        <version>3.5.16</version>
         <relativePath/>
     </parent>
 
@@ -111,14 +110,10 @@ project-root/
         <java.version>17</java.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <spring-cloud.version>2022.0.4</spring-cloud.version>
-        <springdoc.version>2.2.0</springdoc.version>
+        <!-- 只列 Spring Boot 沒有管理的版本；Jackson、Liquibase、Testcontainers 等交給 parent，自己寫死反而容易不相容 -->
+        <springdoc.version>2.8.17</springdoc.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
-        <testcontainers.version>1.19.0</testcontainers.version>
-        <jackson.version>2.15.2</jackson.version>
         <guava.version>32.1.2-jre</guava.version>
-        <commons-lang3.version>3.13.0</commons-lang3.version>
-        <liquibase.version>4.23.2</liquibase.version>
     </properties>
 
     <dependencies>
@@ -168,7 +163,6 @@ project-root/
             <!-- Spring Boot 3 / MySQL 8.0.31+ 請改用新 artifact -->
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
-            <version>8.3.0</version>
         </dependency>
         
         <dependency>
@@ -181,7 +175,6 @@ project-root/
         <dependency>
             <groupId>org.liquibase</groupId>
             <artifactId>liquibase-core</artifactId>
-            <version>${liquibase.version}</version>
         </dependency>
 
         <!-- Documentation -->
@@ -191,30 +184,10 @@ project-root/
             <version>${springdoc.version}</version>
         </dependency>
 
-        <!-- JSON Processing -->
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-core</artifactId>
-            <version>${jackson.version}</version>
-        </dependency>
-        
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
-        </dependency>
-        
-        <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
-            <version>${jackson.version}</version>
-        </dependency>
-
         <!-- Utilities -->
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
-            <version>${commons-lang3.version}</version>
         </dependency>
         
         <dependency>
@@ -286,23 +259,16 @@ project-root/
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>${testcontainers.version}</version>
             <scope>test</scope>
         </dependency>
         
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>mysql</artifactId>
-            <version>${testcontainers.version}</version>
             <scope>test</scope>
         </dependency>
         
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>redis</artifactId>
-            <version>${testcontainers.version}</version>
-            <scope>test</scope>
-        </dependency>
+        <!-- Testcontainers 沒有官方的 redis 模組，用 GenericContainer 啟動 redis 映像即可 -->
     </dependencies>
 
     <build>
@@ -404,9 +370,9 @@ project-root/
 </project>
 ```
 
-### 應用程式配置
+## 應用程式配置
 
-#### 主要配置檔案 - application.yml
+### 主要配置檔案 - application.yml
 
 ```yaml
 # 應用程式配置
@@ -424,6 +390,7 @@ spring:
     password: ${DB_PASSWORD:password}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
+      auto-commit: false  # 搭配下面的 provider_disables_autocommit
       minimum-idle: 5
       maximum-pool-size: 20
       idle-timeout: 30000
@@ -438,36 +405,25 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: true
         use_sql_comments: true
+        order_inserts: true
+        order_updates: true
         jdbc:
           batch_size: 25
-          order_inserts: true
-          order_updates: true
         connection:
           provider_disables_autocommit: true
         query:
           in_clause_parameter_padding: true
-        cache:
-          use_second_level_cache: true
-          use_query_cache: true
-          region:
-            factory_class: org.hibernate.cache.jcache.JCacheRegionFactory
   
-  # Redis 配置
-  redis:
-    host: ${REDIS_HOST:localhost}
-    port: ${REDIS_PORT:6379}
-    password: ${REDIS_PASSWORD:}
-    database: 0
-    timeout: 10000ms
-    lettuce:
-      pool:
-        max-active: 200
-        max-idle: 20
-        min-idle: 5
-        max-wait: 10000ms
+  # Redis 配置（Spring Boot 3 起在 spring.data.redis，舊的 spring.redis 不會生效）
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 10000ms
   
   # Cache 配置
   cache:
@@ -504,8 +460,8 @@ spring:
 # 伺服器配置
 server:
   port: ${SERVER_PORT:8080}
-  servlet:
-    context-path: /api
+  # 不設 context-path：/api 寫在 controller 的路徑上。requestMatchers 比對的路徑不含 context-path，
+  # 兩邊都有 /api 時，SecurityConfig 的放行規則會對不上，/actuator 也會變成 /api/actuator
   compression:
     enabled: true
     mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
@@ -546,10 +502,11 @@ management:
       enabled: true
     db:
       enabled: true
-  metrics:
-    export:
-      prometheus:
+  prometheus:
+    metrics:
+      export:
         enabled: true
+  metrics:
     tags:
       application: ${spring.application.name}
       environment: ${spring.profiles.active}
@@ -588,7 +545,7 @@ app:
     allowed-extensions: ${ALLOWED_EXTENSIONS:jpg,jpeg,png,gif,pdf,docx,xlsx}
 ```
 
-#### 開發環境配置 - application-dev.yml
+### 開發環境配置 - application-dev.yml
 
 ```yaml
 spring:
@@ -602,9 +559,10 @@ spring:
       ddl-auto: update
     show-sql: true
   
-  redis:
-    host: localhost
-    port: 6379
+  data:
+    redis:
+      host: localhost
+      port: 6379
   
   liquibase:
     enabled: false
@@ -631,7 +589,7 @@ app:
     allowed-origins: "http://localhost:3000,http://localhost:8080"
 ```
 
-#### 生產環境配置 - application-prod.yml
+### 生產環境配置 - application-prod.yml
 
 ```yaml
 spring:
@@ -651,11 +609,13 @@ spring:
       ddl-auto: validate
     show-sql: false
   
-  redis:
-    host: ${REDIS_HOST}
-    port: ${REDIS_PORT}
-    password: ${REDIS_PASSWORD}
-    ssl: true
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+      ssl:
+        enabled: true
   
   liquibase:
     enabled: true
@@ -685,9 +645,9 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
 ```
 
-### 核心配置類別
+## 核心配置類別
 
-#### 主要應用程式配置
+### 主要應用程式配置
 
 ```java
 package com.company.project.config;
@@ -737,54 +697,30 @@ public class AppProperties {
 }
 ```
 
-#### 資料庫配置
+### 資料庫配置
 
 ```java
 package com.company.project.config;
 
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-import javax.sql.DataSource;
-
+// DataSource 不必自己宣告：Spring Boot 會依 spring.datasource.* 建立 HikariDataSource。
+// 自己 new HikariDataSource 只綁 spring.datasource.hikari 時，拿不到寫在 spring.datasource.url 的連線字串，啟動就會失敗
 @Configuration
-@EnableJpaRepositories(basePackages = "com.company.project.repository")
 @EnableJpaAuditing
-@EnableTransactionManagement
 public class DatabaseConfig {
-
-    @Bean
-    @Primary
-    @ConfigurationProperties("spring.datasource.hikari")
-    public HikariConfig hikariConfig() {
-        return new HikariConfig();
-    }
-
-    @Bean
-    @Primary
-    public DataSource dataSource() {
-        return new HikariDataSource(hikariConfig());
-    }
 }
 ```
 
-#### Redis 配置
+### Redis 配置
 
 ```java
 package com.company.project.config;
 
-import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
@@ -799,10 +735,7 @@ import java.time.Duration;
 @EnableCaching
 public class RedisConfig {
 
-    @Bean
-    public RedisConnectionFactory redisConnectionFactory(RedisProperties redisProperties) {
-        return new LettuceConnectionFactory(redisProperties.getHost(), redisProperties.getPort());
-    }
+    // RedisConnectionFactory 用自動配置的那一個，密碼與 SSL 設定才會一起生效
 
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
@@ -833,7 +766,7 @@ public class RedisConfig {
 }
 ```
 
-#### 安全配置
+### 安全配置
 
 ```java
 package com.company.project.config;
@@ -874,6 +807,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**", "/api/public/**").permitAll()
                 .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                // 給內網的 Prometheus 抓取；對外的 nginx 要擋掉 /actuator
+                .requestMatchers("/actuator/prometheus").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -901,7 +836,7 @@ public class SecurityConfig {
 }
 ```
 
-#### OpenAPI 配置
+### OpenAPI 配置
 
 ```java
 package com.company.project.config;
@@ -944,18 +879,21 @@ public class OpenApiConfig {
 }
 ```
 
-### 容器化配置
+## 容器化配置
 
-#### Dockerfile
+### Dockerfile
 
 ```dockerfile
 # Multi-stage build
 FROM eclipse-temurin:17-jdk-alpine AS builder
 
 WORKDIR /app
-COPY pom.xml .
-COPY src ./src
+# 先複製 Maven Wrapper 與 pom.xml 並下載依賴，原始碼變動時才能沿用這一層的快取
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN ./mvnw dependency:go-offline
 
+COPY src ./src
 RUN ./mvnw clean package -DskipTests
 
 FROM eclipse-temurin:17-jre-alpine
@@ -976,9 +914,9 @@ RUN mkdir -p /app/logs /app/uploads && \
 # 切換到非 root 使用者
 USER appuser
 
-# 健康檢查
+# 健康檢查（alpine 映像沒有內建 curl，用 busybox 的 wget）
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-  CMD curl -f http://localhost:8080/actuator/health || exit 1
+  CMD wget -q --spider http://localhost:8080/actuator/health || exit 1
 
 # 暴露埠號
 EXPOSE 8080
@@ -990,11 +928,9 @@ ENV JAVA_OPTS="-Xms512m -Xmx2g -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError -XX:
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
 ```
 
-#### docker-compose.yml
+### docker-compose.yml
 
 ```yaml
-version: '3.8'
-
 services:
   app:
     build: .
@@ -1093,11 +1029,9 @@ networks:
     driver: bridge
 ```
 
-#### 生產環境 docker-compose.prod.yml
+### 生產環境 docker-compose.prod.yml
 
 ```yaml
-version: '3.8'
-
 services:
   app:
     image: your-registry/side-project:latest
@@ -1181,9 +1115,9 @@ networks:
     driver: overlay
 ```
 
-### 監控配置
+## 監控配置
 
-#### logback-spring.xml
+### logback-spring.xml
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -1248,7 +1182,7 @@ networks:
 </configuration>
 ```
 
-#### Prometheus 配置
+### Prometheus 配置
 
 ```yaml
 # docker/prometheus/prometheus.yml
@@ -1263,18 +1197,13 @@ scrape_configs:
     metrics_path: '/actuator/prometheus'
     scrape_interval: 10s
     
-  - job_name: 'mysql'
-    static_configs:
-      - targets: ['mysql:3306']
-    
-  - job_name: 'redis'
-    static_configs:
-      - targets: ['redis:6379']
+  # MySQL 與 Redis 的 3306、6379 不會回傳 Prometheus 格式的指標，
+  # 要另外部署 mysqld_exporter、redis_exporter，再把 target 指到 exporter
 ```
 
-### CI/CD 配置
+## CI/CD 配置
 
-#### GitHub Actions - CI
+### GitHub Actions - CI
 
 ```yaml
 # .github/workflows/ci.yml
@@ -1362,7 +1291,7 @@ jobs:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 ```
 
-#### GitHub Actions - CD
+### GitHub Actions - CD
 
 ```yaml
 # .github/workflows/cd.yml
@@ -1415,14 +1344,14 @@ jobs:
         key: ${{ secrets.SSH_KEY }}
         script: |
           cd /opt/side-project
-          docker-compose pull
-          docker-compose up -d
+          docker compose pull
+          docker compose up -d
           docker system prune -f
 ```
 
-### 部署腳本
+## 部署腳本
 
-#### 建構腳本 - scripts/build.sh
+### 建構腳本 - scripts/build.sh
 
 ```bash
 #!/bin/bash
@@ -1451,7 +1380,7 @@ docker build -t side-project:latest .
 echo "建構完成！"
 ```
 
-#### 部署腳本 - scripts/deploy.sh
+### 部署腳本 - scripts/deploy.sh
 
 ```bash
 #!/bin/bash
@@ -1467,15 +1396,15 @@ echo "部署 Side Project 到 $ENVIRONMENT 環境..."
 case $ENVIRONMENT in
     "dev")
         echo "部署到開發環境..."
-        docker-compose -f docker-compose.yml up -d
+        docker compose -f docker-compose.yml up -d
         ;;
     "staging")
         echo "部署到測試環境..."
-        docker-compose -f docker-compose.staging.yml up -d
+        docker compose -f docker-compose.staging.yml up -d
         ;;
     "prod")
         echo "部署到生產環境..."
-        docker-compose -f docker-compose.prod.yml up -d
+        docker compose -f docker-compose.prod.yml up -d
         ;;
     *)
         echo "未知環境: $ENVIRONMENT"
@@ -1499,9 +1428,9 @@ for i in {1..5}; do
 done
 ```
 
-### 自訂 Banner
+## 自訂 Banner
 
-#### resources/banner.txt
+### resources/banner.txt
 
 ```
    _____ _     _        _____           _           _   
@@ -1513,25 +1442,20 @@ done
                                       _/ |              
                                      |__/               
 
-:: Spring Boot :: (v3.1.5)
+:: Spring Boot ::${spring-boot.formatted-version}
 :: Application Version :: 1.0.0
 :: Environment :: ${spring.profiles.active}
 :: Port :: ${server.port}
 ```
 
-### 最佳實踐與建議
+## 最佳實踐與建議
 
-#### 1. 安全性最佳實踐
+### 1. 安全性最佳實踐
 
 ```yaml
-# 生產環境安全配置
-security:
-  headers:
-    frame-options: DENY
-    content-type-options: nosniff
-    xss-protection: 1; mode=block
-    referrer-policy: strict-origin-when-cross-origin
-  
+# 安全標頭不用設定檔：X-Frame-Options、X-Content-Type-Options 等由 Spring Security 預設加上，
+# 要調整時改 SecurityFilterChain 的 http.headers(...)
+server:
   ssl:
     enabled: true
     key-store: /etc/ssl/keystore.p12
@@ -1539,7 +1463,7 @@ security:
     key-store-type: PKCS12
 ```
 
-#### 2. 效能優化配置
+### 2. 效能優化配置
 
 ```yaml
 # JVM 調優
@@ -1555,26 +1479,19 @@ JAVA_OPTS: >
   -Dspring.profiles.active=prod
 ```
 
-#### 3. 監控與告警
+### 3. 監控與告警
 
 ```yaml
 # 自訂監控指標
 management:
   metrics:
-    export:
-      prometheus:
-        enabled: true
-      cloudwatch:
-        enabled: true
-        namespace: SideProject
-        step: 1m
     distribution:
       percentiles:
         http.server.requests: 0.5, 0.95, 0.99
         spring.data.repository.invocations: 0.5, 0.95, 0.99
 ```
 
-#### 4. 資料庫優化
+### 4. 資料庫優化
 
 ```yaml
 # 資料庫連線池優化
@@ -1589,54 +1506,6 @@ spring:
       leak-detection-threshold: 60000
       connection-test-query: SELECT 1
 ```
-
-## 踩坑紀錄
-
-### Spring Boot 3 Jakarta 遷移
-Spring Boot 3 需要 Java 17+ 且所有 javax.* → jakarta.*。若從 Boot 2.x 升級，常見的 compile error：
-- `javax.persistence.*` → `jakarta.persistence.*`
-- `javax.servlet.*` → `jakarta.servlet.*`
-- `javax.validation.*` → `jakarta.validation.*`
-
-### Testcontainers 整合
-Spring Boot 3.1+ 原生支援 Testcontainers：
-```java
-@SpringBootTest
-@Testcontainers
-class IntegrationTest {
-    @Container
-    static MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.0");
-
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", mysql::getJdbcUrl);
-    }
-}
-```
-
-## 版本變遷
-
-| 版本 | 主要變更 |
-|------|---------|
-| Spring Boot 3.0 | Jakarta EE 10、Java 17 baseline、Hibernate 6 |
-| Spring Boot 3.1 | Testcontainers 原生支援、Docker Compose 支援 |
-| Spring Boot 3.2 | Virtual Threads 自動啟用（`spring.threads.virtual.enabled=true`）、`RestClient` GA |
-| Spring Boot 3.3 | CDS（Class Data Sharing）啟動加速 |
-
-### 總結
-
-本文提供了一個完整的 Side Project 企業級配置指南，包含：
-
-1. **完整的專案結構**：標準化的 Maven 專案結構
-2. **現代化依賴管理**：使用最新的 Spring Boot 3.x 和 Java 17
-3. **多環境配置**：開發、測試、生產環境的完整配置
-4. **安全性配置**：JWT、CORS、OAuth2 等安全機制
-5. **容器化部署**：Docker 和 docker-compose 配置
-6. **監控系統**：Prometheus、Grafana 監控配置
-7. **CI/CD 流程**：GitHub Actions 自動化部署
-8. **最佳實踐**：安全性、效能、監控等方面的建議
-
-這個配置可以作為任何 Side Project 的起點，提供了企業級的可擴展性和可維護性。通過遵循這些最佳實踐，您可以快速建立一個穩定、安全、高效的應用程式。
 
 ## Spring Boot 3 基準需求
 
@@ -1695,3 +1564,27 @@ class UserRepositoryIntegrationTest {
 ```
 
 `@ServiceConnection` 會自動讀取 container 的 JDBC URL / username / password 並覆寫 `spring.datasource.*`，無需手動 `@DynamicPropertySource`。
+
+## 版本變遷
+
+| 版本 | 主要變更 |
+|------|---------|
+| Spring Boot 3.0 | Jakarta EE 10、Java 17 baseline、Hibernate 6 |
+| Spring Boot 3.1 | Testcontainers 原生支援、Docker Compose 支援 |
+| Spring Boot 3.2 | Virtual Threads 支援（要設 `spring.threads.virtual.enabled=true` 才會啟用）、`RestClient` GA |
+| Spring Boot 3.3 | CDS（Class Data Sharing）啟動加速 |
+
+## 總結
+
+本文提供了一個完整的 Side Project 企業級配置指南，包含：
+
+1. **完整的專案結構**：標準化的 Maven 專案結構
+2. **現代化依賴管理**：Spring Boot 3.5 與 Java 17，版本盡量交給 parent 管理
+3. **多環境配置**：開發、測試、生產環境的完整配置
+4. **安全性配置**：JWT、CORS、OAuth2 等安全機制
+5. **容器化部署**：Docker 和 docker-compose 配置
+6. **監控系統**：Prometheus、Grafana 監控配置
+7. **CI/CD 流程**：GitHub Actions 自動化部署
+8. **最佳實踐**：安全性、效能、監控等方面的建議
+
+這個配置可以作為任何 Side Project 的起點，提供了企業級的可擴展性和可維護性。通過遵循這些最佳實踐，您可以快速建立一個穩定、安全、高效的應用程式。

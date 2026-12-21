@@ -12,11 +12,11 @@ aliases:
 
 ---
 
-> **注意**：RestTemplate 自 Spring 5.0 起已進入 **maintenance mode**，Spring 官方建議新專案改用 RestClient（Spring 6.1+）或 WebClient（reactive 場景）。本文保留 RestTemplate 用法作為參考，並在最後提供三種 HTTP client 的選擇建議。
+> **注意**：RestTemplate 自 Spring 5.0 起已進入 **maintenance mode**，Spring 官方建議新專案改用 RestClient（Spring 6.1+）或 WebClient（reactive 場景）。本文保留 RestTemplate 用法作為參考，並在最後提供三種 HTTP client 的選擇建議。範例以 Spring Boot 3.4 以上、Spring 6.2 與 Apache HttpClient 5 為準（Spring 6 起不再支援 HttpClient 4）。
 
 ## 概述
 
-RestTemplate 是 Spring Framework 提供的同步 HTTP 客戶端，用於簡化 RESTful Web 服務的呼叫。雖然在 Spring 5.0 之後被標記為維護模式（推薦使用 WebClient），但在許多現有項目中仍廣泛使用。本文將深入介紹 RestTemplate 的完整使用方法和最佳實踐。
+RestTemplate 是 Spring Framework 提供的同步 HTTP 客戶端，用於簡化 RESTful Web 服務的呼叫。雖然在 Spring 5.0 之後進入維護模式，但在許多現有項目中仍廣泛使用。本文將深入介紹 RestTemplate 的完整使用方法和最佳實踐。
 
 ### 核心特性
 
@@ -47,8 +47,8 @@ RestTemplate 是 Spring Framework 提供的同步 HTTP 客戶端，用於簡化 
     
     <!-- Apache HttpClient（可選，提供更好的連線池支援） -->
     <dependency>
-        <groupId>org.apache.httpcomponents</groupId>
-        <artifactId>httpclient</artifactId>
+        <groupId>org.apache.httpcomponents.client5</groupId>
+        <artifactId>httpclient5</artifactId>
     </dependency>
     
     <!-- OkHttp（可選，現代化的 HTTP 客戶端） -->
@@ -77,9 +77,12 @@ RestTemplate 是 Spring Framework 提供的同步 HTTP 客戶端，用於簡化 
 ```java
 package com.example.resttemplate.config;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -89,7 +92,7 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.web.client.RestTemplate;
 
 import java.time.Duration;
-import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 public class RestTemplateConfig {
@@ -117,8 +120,8 @@ public class RestTemplateConfig {
     @Bean("standardRestTemplate")
     public RestTemplate standardRestTemplate(RestTemplateBuilder builder) {
         return builder
-                .setConnectTimeout(Duration.ofSeconds(5))
-                .setReadTimeout(Duration.ofSeconds(10))
+                .connectTimeout(Duration.ofSeconds(5))
+                .readTimeout(Duration.ofSeconds(10))
                 .additionalMessageConverters(new MappingJackson2HttpMessageConverter())
                 .build();
     }
@@ -128,21 +131,22 @@ public class RestTemplateConfig {
      */
     @Bean("highPerformanceRestTemplate")
     public RestTemplate highPerformanceRestTemplate() {
-        // 連線池管理器
-        PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
-        connectionManager.setMaxTotal(200);          // 最大連接數
-        connectionManager.setDefaultMaxPerRoute(50); // 每個路由的最大連接數
+        // 連線池管理器；HttpClient 5 的連線逾時設在這裡
+        PoolingHttpClientConnectionManager connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
+                .setMaxConnTotal(200)      // 最大連接數
+                .setMaxConnPerRoute(50)    // 每個路由的最大連接數
+                .setDefaultConnectionConfig(ConnectionConfig.custom()
+                        .setConnectTimeout(Timeout.ofSeconds(5))
+                        .build())
+                .build();
         
-        // HttpClient 配置
         HttpClient httpClient = HttpClients.custom()
                 .setConnectionManager(connectionManager)
-                .setConnectionManagerShared(true)
                 .build();
         
         // 請求工廠
         HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
-        factory.setConnectTimeout(5000);
-        factory.setReadTimeout(10000);
+        factory.setReadTimeout(Duration.ofSeconds(10));
         
         return new RestTemplate(factory);
     }
@@ -151,14 +155,21 @@ public class RestTemplateConfig {
      * 帶有自訂配置的 RestTemplate
      */
     @Bean("customRestTemplate")
-    public RestTemplate customRestTemplate() {
-        RestTemplate restTemplate = new RestTemplate();
+    public RestTemplate customRestTemplate(RestTemplateBuilder builder,
+                                           LoggingInterceptor loggingInterceptor,
+                                           AuthenticationInterceptor authenticationInterceptor,
+                                           RetryInterceptor retryInterceptor) {
+        // 直接 new RestTemplate() 沒有逾時，對方不回應時執行緒會一直卡住
+        RestTemplate restTemplate = builder
+                .connectTimeout(Duration.ofSeconds(5))
+                .readTimeout(Duration.ofSeconds(10))
+                .build();
         
         // 添加攔截器
-        restTemplate.setInterceptors(Arrays.asList(
-                new LoggingInterceptor(),
-                new AuthenticationInterceptor(),
-                new RetryInterceptor()
+        restTemplate.setInterceptors(List.of(
+                loggingInterceptor,
+                authenticationInterceptor,
+                retryInterceptor
         ));
         
         // 設置錯誤處理器
@@ -321,7 +332,7 @@ public class RestClientService {
         ResponseEntity<User> response = restTemplate.getForEntity(url, User.class, userId);
         
         // 可以獲取狀態碼、頭部、主體等資訊
-        HttpStatus statusCode = response.getStatusCode();
+        HttpStatusCode statusCode = response.getStatusCode();
         HttpHeaders responseHeaders = response.getHeaders();
         User user = response.getBody();
         
@@ -653,6 +664,7 @@ public class RetryInterceptor implements ClientHttpRequestInterceptor {
                 if (shouldRetry(response) && attempt < maxRetries) {
                     logger.warn("Request failed with status {}, retrying... (attempt {}/{})",
                                response.getStatusCode(), attempt, maxRetries);
+                    response.close(); // 丟棄這次的回應前要關閉，否則連線不會還給連線池
                     
                     // 等待後重試
                     try {
@@ -689,8 +701,8 @@ public class RetryInterceptor implements ClientHttpRequestInterceptor {
     }
     
     private boolean shouldRetry(ClientHttpResponse response) throws IOException {
-        HttpStatus status = response.getStatusCode();
-        return status.is5xxServerError() || status == HttpStatus.REQUEST_TIMEOUT;
+        HttpStatusCode status = response.getStatusCode();
+        return status.is5xxServerError() || status.value() == HttpStatus.REQUEST_TIMEOUT.value();
     }
 }
 ```
@@ -710,59 +722,52 @@ public class CustomResponseErrorHandler implements ResponseErrorHandler {
     
     @Override
     public boolean hasError(ClientHttpResponse response) throws IOException {
-        HttpStatus status = response.getStatusCode();
-        return status.series() == HttpStatus.Series.CLIENT_ERROR ||
-               status.series() == HttpStatus.Series.SERVER_ERROR;
+        return response.getStatusCode().isError();
     }
     
     @Override
-    public void handleError(ClientHttpResponse response) throws IOException {
-        HttpStatus status = response.getStatusCode();
+    public void handleError(URI url, HttpMethod method, ClientHttpResponse response) throws IOException {
+        HttpStatusCode status = response.getStatusCode();
         String responseBody = getResponseBody(response);
         
-        logger.error("HTTP Error: {} - {}, Response: {}", 
-                    status.value(), status.getReasonPhrase(), responseBody);
+        logger.error("HTTP Error: {} {} -> {}, Response: {}", method, url, status, responseBody);
         
-        switch (status.series()) {
-            case CLIENT_ERROR:
-                handleClientError(status, responseBody);
-                break;
-            case SERVER_ERROR:
-                handleServerError(status, responseBody);
-                break;
-            default:
-                throw new RestClientException("Unknown HTTP error: " + status);
+        if (status.is4xxClientError()) {
+            handleClientError(status, responseBody);
+        } else {
+            handleServerError(status, responseBody);
         }
     }
     
-    private void handleClientError(HttpStatus status, String responseBody) {
-        switch (status) {
-            case BAD_REQUEST:
+    // 用數字比對：對方可能回傳 HttpStatus 列舉裡沒有的狀態碼
+    private void handleClientError(HttpStatusCode status, String responseBody) {
+        switch (status.value()) {
+            case 400:
                 throw new BadRequestException("Invalid request: " + responseBody);
-            case UNAUTHORIZED:
+            case 401:
                 throw new UnauthorizedException("Authentication required");
-            case FORBIDDEN:
+            case 403:
                 throw new ForbiddenException("Access denied");
-            case NOT_FOUND:
+            case 404:
                 throw new NotFoundException("Resource not found");
-            case CONFLICT:
+            case 409:
                 throw new ConflictException("Resource conflict: " + responseBody);
-            case TOO_MANY_REQUESTS:
+            case 429:
                 throw new RateLimitException("Rate limit exceeded");
             default:
                 throw new ClientErrorException("Client error: " + status + " - " + responseBody);
         }
     }
     
-    private void handleServerError(HttpStatus status, String responseBody) {
-        switch (status) {
-            case INTERNAL_SERVER_ERROR:
+    private void handleServerError(HttpStatusCode status, String responseBody) {
+        switch (status.value()) {
+            case 500:
                 throw new ServerErrorException("Internal server error: " + responseBody);
-            case BAD_GATEWAY:
+            case 502:
                 throw new BadGatewayException("Bad gateway");
-            case SERVICE_UNAVAILABLE:
+            case 503:
                 throw new ServiceUnavailableException("Service unavailable");
-            case GATEWAY_TIMEOUT:
+            case 504:
                 throw new GatewayTimeoutException("Gateway timeout");
             default:
                 throw new ServerErrorException("Server error: " + status + " - " + responseBody);
@@ -1185,80 +1190,49 @@ public class DataSyncService {
 @Configuration
 public class HighPerformanceRestTemplateConfig {
     
+    /**
+     * 連線池獨立成 bean，才能同時給 HttpClient 與監控使用
+     */
+    @Bean
+    public PoolingHttpClientConnectionManager connectionManager() {
+        return PoolingHttpClientConnectionManagerBuilder.create()
+                .setMaxConnTotal(300)       // 最大連接數
+                .setMaxConnPerRoute(100)    // 每個路由的最大連接數
+                .setDefaultConnectionConfig(ConnectionConfig.custom()
+                        .setConnectTimeout(Timeout.ofSeconds(5))
+                        .setValidateAfterInactivity(TimeValue.ofSeconds(2)) // 閒置超過 2 秒，借出前先檢查
+                        .setTimeToLive(TimeValue.ofMinutes(5))              // 連線最多活 5 分鐘，DNS 變更才會生效
+                        .build())
+                .build();
+    }
+    
     @Bean("pooledRestTemplate")
-    public RestTemplate pooledRestTemplate() {
-        // 連線池管理器配置
-        PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
-        connectionManager.setMaxTotal(300);              // 最大連接數
-        connectionManager.setDefaultMaxPerRoute(100);    // 每個路由的最大連接數
-        connectionManager.setValidateAfterInactivity(2000); // 連接空閒檢查時間
-        
-        // 連線池清理策略
-        connectionManager.closeExpiredConnections();
-        connectionManager.closeIdleConnections(30, TimeUnit.SECONDS);
-        
-        // 請求配置
+    public RestTemplate pooledRestTemplate(PoolingHttpClientConnectionManager connectionManager) {
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectionRequestTimeout(5000)    // 從連線池獲取連接的超時時間
-                .setConnectTimeout(5000)              // 連接超時時間
-                .setSocketTimeout(30000)              // 讀取超時時間
+                .setConnectionRequestTimeout(Timeout.ofSeconds(5))  // 從連線池獲取連接的超時時間
+                .setResponseTimeout(Timeout.ofSeconds(30))          // 等待回應的超時時間
                 .build();
         
-        // HttpClient 配置
         CloseableHttpClient httpClient = HttpClients.custom()
                 .setConnectionManager(connectionManager)
                 .setDefaultRequestConfig(requestConfig)
-                .setRetryHandler(new DefaultHttpRequestRetryHandler(3, true))
-                .setKeepAliveStrategy((response, context) -> 30 * 1000) // 30 秒 keep-alive
+                // 預設只重試冪等的請求；最多 3 次，每次間隔 1 秒
+                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(3, TimeValue.ofSeconds(1)))
+                .evictExpiredConnections()
+                .evictIdleConnections(TimeValue.ofSeconds(30))      // 背景執行緒定期清掉閒置連線
                 .build();
         
-        // 請求工廠
-        HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
-        
-        return new RestTemplate(factory);
+        return new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
     }
     
     /**
-     * 連線池監控
+     * 連線池監控：Micrometer 已有現成的 binder，會註冊上限、使用中、閒置與等待中的連線數。
+     * （較新的 Micrometer 已標為 deprecated，改由 HttpClient 自己的 httpclient5-observation 提供）
      */
-    @Component
-    public class ConnectionPoolMonitor {
-        
-        private final PoolingHttpClientConnectionManager connectionManager;
-        private final MeterRegistry meterRegistry;
-        
-        public ConnectionPoolMonitor(PoolingHttpClientConnectionManager connectionManager,
-                                   MeterRegistry meterRegistry) {
-            this.connectionManager = connectionManager;
-            this.meterRegistry = meterRegistry;
-            
-            // 註冊連線池指標
-            Gauge.builder("http.connections.total")
-                    .description("Total connections in pool")
-                    .register(meterRegistry, this, monitor -> monitor.connectionManager.getTotalStats().getMax());
-            
-            Gauge.builder("http.connections.available")
-                    .description("Available connections in pool")
-                    .register(meterRegistry, this, monitor -> monitor.connectionManager.getTotalStats().getAvailable());
-            
-            Gauge.builder("http.connections.leased")
-                    .description("Leased connections in pool")
-                    .register(meterRegistry, this, monitor -> monitor.connectionManager.getTotalStats().getLeased());
-        }
-        
-        @EventListener
-        @Async
-        public void logConnectionPoolStats(ApplicationReadyEvent event) {
-            ScheduledExecutorService executor = Executors.newScheduledThreadPool(1);
-            executor.scheduleAtFixedRate(this::logStats, 0, 30, TimeUnit.SECONDS);
-        }
-        
-        private void logStats() {
-            PoolStats totalStats = connectionManager.getTotalStats();
-            logger.info("Connection Pool Stats - Total: {}, Available: {}, Leased: {}, Pending: {}",
-                       totalStats.getMax(), totalStats.getAvailable(), 
-                       totalStats.getLeased(), totalStats.getPending());
-        }
+    @Bean
+    public PoolingHttpClientConnectionManagerMetricsBinder connectionPoolMetrics(
+            PoolingHttpClientConnectionManager connectionManager) {
+        return new PoolingHttpClientConnectionManagerMetricsBinder(connectionManager, "rest-template");
     }
 }
 ```
@@ -1322,7 +1296,7 @@ public class MetricsInterceptor implements ClientHttpRequestInterceptor {
     }
     
     private String getOutcome(ClientHttpResponse response) throws IOException {
-        HttpStatus status = response.getStatusCode();
+        HttpStatusCode status = response.getStatusCode();
         if (status.is2xxSuccessful()) {
             return "SUCCESS";
         } else if (status.is4xxClientError()) {
@@ -1590,9 +1564,7 @@ class RestClientIntegrationTest {
     @Autowired
     private TestRestTemplate testRestTemplate;
     
-    @MockBean
-    private RestTemplate restTemplate;
-    
+    // 不要在這裡 mock RestTemplate：這個測試要讓請求真的送到 WireMock
     private WireMockServer wireMockServer;
     
     @BeforeEach
@@ -1746,9 +1718,9 @@ public class ModernRestClientService {
         return webClient.get()
                 .uri("/users/{id}", userId)
                 .retrieve()
-                .onStatus(HttpStatus::is4xxClientError, 
+                .onStatus(HttpStatusCode::is4xxClientError, 
                          response -> Mono.error(new NotFoundException("User not found")))
-                .onStatus(HttpStatus::is5xxServerError,
+                .onStatus(HttpStatusCode::is5xxServerError,
                          response -> Mono.error(new ServerErrorException("Server error")))
                 .bodyToMono(User.class);
     }
@@ -1793,42 +1765,35 @@ public class RestTemplateBestPractices {
      */
     @Bean
     @Primary
-    public RestTemplate productionRestTemplate() {
-        // 1. 使用連線池
-        PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
-        connectionManager.setMaxTotal(200);
-        connectionManager.setDefaultMaxPerRoute(50);
-        connectionManager.setValidateAfterInactivity(2000);
+    public RestTemplate productionRestTemplate(
+            PoolingHttpClientConnectionManager connectionManager, // 1. 使用連線池：沿用「連線池優化」一節的 bean
+            LoggingInterceptor loggingInterceptor,
+            MetricsInterceptor metricsInterceptor,
+            AuthenticationInterceptor authenticationInterceptor) {
         
-        // 2. 配置超時
+        // 2. 配置超時（連線逾時已設在連線池）
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectionRequestTimeout(5000)
-                .setConnectTimeout(5000)
-                .setSocketTimeout(30000)
+                .setConnectionRequestTimeout(Timeout.ofSeconds(5))
+                .setResponseTimeout(Timeout.ofSeconds(30))
                 .build();
-        
-        // 3. 配置重試
-        HttpRequestRetryHandler retryHandler = new DefaultHttpRequestRetryHandler(3, true);
-        
-        // 4. 配置 Keep-Alive
-        ConnectionKeepAliveStrategy keepAliveStrategy = (response, context) -> 30 * 1000;
         
         CloseableHttpClient httpClient = HttpClients.custom()
                 .setConnectionManager(connectionManager)
+                .setConnectionManagerShared(true) // 與 pooledRestTemplate 共用，關閉其中一個 client 時不關連線池
                 .setDefaultRequestConfig(requestConfig)
-                .setRetryHandler(retryHandler)
-                .setKeepAliveStrategy(keepAliveStrategy)
+                // 3. 配置重試
+                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(3, TimeValue.ofSeconds(1)))
+                // 4. 配置 Keep-Alive
+                .setKeepAliveStrategy((response, context) -> TimeValue.ofSeconds(30))
                 .build();
         
-        HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
-        
-        RestTemplate restTemplate = new RestTemplate(factory);
+        RestTemplate restTemplate = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
         
         // 5. 添加攔截器
-        restTemplate.setInterceptors(Arrays.asList(
-                new LoggingInterceptor(),
-                new MetricsInterceptor(meterRegistry),
-                new AuthenticationInterceptor(tokenService)
+        restTemplate.setInterceptors(List.of(
+                loggingInterceptor,
+                metricsInterceptor,
+                authenticationInterceptor
         ));
         
         // 6. 設置錯誤處理器
@@ -1879,6 +1844,20 @@ public class RestTemplateBestPractices {
 
 ### 2. 安全性考量
 
+JVM 預設就會驗證伺服器憑證與主機名稱，一般的公開網站不必另外設定。只有對方使用內部 CA 或自簽憑證時，才需要另外指定信任的 CA。這個 RestTemplate 會只信任清單裡的 CA，所以只拿來呼叫內部服務：
+
+```yaml
+spring:
+  ssl:
+    bundle:
+      pem:
+        internal-api:
+          truststore:
+            certificate: "classpath:internal-ca.crt"
+```
+
+不要為了讓連線「先通」而使用 `TrustStrategy` 永遠回傳 `true` 這類信任所有憑證的寫法。那等於關掉 TLS 的身分驗證，中間人可以讀取並竄改內容，連同下面攔截器加上的 API Key 一起外洩。
+
 ```java
 /**
  * RestTemplate 安全配置
@@ -1887,27 +1866,15 @@ public class RestTemplateBestPractices {
 public class SecureRestTemplateConfig {
     
     /**
-     * HTTPS 配置
+     * HTTPS 配置：只信任 internal-api 這個 bundle 裡的 CA
      */
     @Bean
-    public RestTemplate secureRestTemplate() throws Exception {
-        TrustStrategy acceptingTrustStrategy = (X509Certificate[] chain, String authType) -> true;
-        
-        SSLContext sslContext = org.apache.http.ssl.SSLContexts.custom()
-                .loadTrustMaterial(null, acceptingTrustStrategy)
+    public RestTemplate secureRestTemplate(RestTemplateBuilder builder, SslBundles sslBundles) {
+        return builder
+                .sslBundle(sslBundles.getBundle("internal-api"))
+                .connectTimeout(Duration.ofSeconds(5))
+                .readTimeout(Duration.ofSeconds(10))
                 .build();
-        
-        SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext);
-        
-        CloseableHttpClient httpClient = HttpClients.custom()
-                .setSSLSocketFactory(csf)
-                .build();
-        
-        HttpComponentsClientHttpRequestFactory requestFactory = 
-                new HttpComponentsClientHttpRequestFactory();
-        requestFactory.setHttpClient(httpClient);
-        
-        return new RestTemplate(requestFactory);
     }
     
     /**
@@ -1947,36 +1914,6 @@ public class SecureRestTemplateConfig {
     }
 }
 ```
-
-## 總結
-
-RestTemplate 作為 Spring 生態系統中的經典 HTTP 客戶端，提供了豐富的功能和良好的擴展性：
-
-### 主要優勢
-
-1. **簡單易用**：直觀的 API 設計，易於上手
-2. **功能完整**：支援所有 HTTP 方法和豐富的配置選項
-3. **Spring 整合**：與 Spring 框架完美整合
-4. **擴展性好**：支援攔截器、錯誤處理器等擴展機制
-5. **穩定成熟**：經過長期驗證，穩定可靠
-
-### 適用場景
-
-- **傳統 Spring 應用**：非響應式應用的 HTTP 客戶端需求
-- **微服務通信**：服務間的同步呼叫
-- **第三方 API 整合**：呼叫外部 REST API
-- **遺留系統維護**：現有系統的維護和升級
-
-### 遷移建議
-
-雖然 RestTemplate 在維護模式，但對於以下情況建議遷移到 WebClient：
-
-1. **新項目開發**：使用 WebClient 獲得更好的效能
-2. **高併發需求**：WebClient 的非阻塞特性更適合
-3. **響應式程式設計**：需要響應式流的場景
-4. **效能敏感**：對效能有較高要求的應用
-
-通過合理的配置和最佳實踐，RestTemplate 仍然是一個可靠的 HTTP 客戶端選擇，特別是在現有項目的維護和漸進式升級場景中。
 
 ## Spring HTTP Client 選型指南
 
@@ -2026,3 +1963,32 @@ public class UserApiService {
     }
 }
 ```
+
+## 總結
+
+RestTemplate 作為 Spring 生態系統中的經典 HTTP 客戶端，提供了豐富的功能和良好的擴展性：
+
+### 主要優勢
+
+1. **簡單易用**：直觀的 API 設計，易於上手
+2. **功能完整**：支援所有 HTTP 方法和豐富的配置選項
+3. **Spring 整合**：與 Spring 框架完美整合
+4. **擴展性好**：支援攔截器、錯誤處理器等擴展機制
+5. **穩定成熟**：經過長期驗證，穩定可靠
+
+### 適用場景
+
+- **傳統 Spring 應用**：非響應式應用的 HTTP 客戶端需求
+- **微服務通信**：服務間的同步呼叫
+- **第三方 API 整合**：呼叫外部 REST API
+- **遺留系統維護**：現有系統的維護和升級
+
+### 遷移建議
+
+RestTemplate 已在維護模式，依情況選擇：
+
+1. **新專案、同步呼叫**：用 RestClient，API 比較現代，也能沿用 RestTemplate 的請求工廠與攔截器
+2. **響應式程式、串流**：用 WebClient
+3. **運作正常的既有程式**：可以留著，等到要改動時再換成 RestClient
+
+通過合理的配置和最佳實踐，RestTemplate 仍然是一個可靠的 HTTP 客戶端選擇，特別是在現有項目的維護和漸進式升級場景中。

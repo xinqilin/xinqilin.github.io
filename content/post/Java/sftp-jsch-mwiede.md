@@ -14,15 +14,13 @@ aliases:
 
 > **函式庫選擇說明**：原始 `com.jcraft:jsch` 自 2018 年後已停止維護，存在已知安全漏洞且不支援新版 OpenSSH 演算法。本文使用社群維護的 fork `com.github.mwiede:jsch`，API 完全相容，持續更新安全修補。
 
-## SFTP 企業級工具類實作指南
-
-### 簡介
+## 簡介
 
 在現代企業應用中，安全的文件傳輸是不可或缺的功能。SFTP（SSH File Transfer Protocol）提供了一種安全、可靠的文件傳輸方案。本文將詳細介紹如何在 Spring Boot 中實作企業級的 SFTP 工具類，包含連線池管理、錯誤處理、效能優化等關鍵功能。
 
-### 核心依賴配置
+## 核心依賴配置
 
-#### Maven 依賴
+### Maven 依賴
 
 ```xml
 <dependencies>
@@ -61,7 +59,7 @@ aliases:
 </dependencies>
 ```
 
-#### Gradle 依賴
+### Gradle 依賴
 
 ```groovy
 dependencies {
@@ -82,9 +80,9 @@ dependencies {
 }
 ```
 
-### 配置類別
+## 配置類別
 
-#### SFTP 配置屬性
+### SFTP 配置屬性
 
 ```java
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -136,7 +134,7 @@ public class SftpProperties {
 }
 ```
 
-#### application.yml 配置
+### application.yml 配置
 
 ```yaml
 sftp:
@@ -184,9 +182,9 @@ management:
       application: sftp-service
 ```
 
-### 核心實作類別
+## 核心實作類別
 
-#### SFTP 連線工廠
+### SFTP 連線工廠
 
 ```java
 import com.jcraft.jsch.*;
@@ -301,7 +299,7 @@ public class SftpConnectionFactory extends BasePooledObjectFactory<ChannelSftp> 
 }
 ```
 
-#### SFTP 連線池管理器
+### SFTP 連線池管理器
 
 ```java
 import org.apache.commons.pool2.ObjectPool;
@@ -372,7 +370,7 @@ public class SftpConnectionPoolManager {
 }
 ```
 
-#### 企業級 SFTP 工具類
+### 企業級 SFTP 工具類
 
 ```java
 import com.jcraft.jsch.ChannelSftp;
@@ -732,9 +730,9 @@ public class SftpUtil {
 }
 ```
 
-### 支援類別
+## 支援類別
 
-#### 文件傳輸請求類
+### 文件傳輸請求類
 
 ```java
 import lombok.Data;
@@ -750,7 +748,7 @@ public class FileTransferRequest {
 }
 ```
 
-#### SFTP 文件資訊類
+### SFTP 文件資訊類
 
 ```java
 import lombok.Data;
@@ -764,7 +762,7 @@ public class SftpFileInfo {
 }
 ```
 
-#### 連線池狀態類
+### 連線池狀態類
 
 ```java
 import lombok.Data;
@@ -776,9 +774,9 @@ public class SftpConnectionPoolStatus {
 }
 ```
 
-### 服務層整合
+## 服務層整合
 
-#### SFTP 服務類
+### SFTP 服務類
 
 ```java
 import org.springframework.stereotype.Service;
@@ -916,9 +914,9 @@ public class SftpService {
 }
 ```
 
-### 控制器層
+## 控制器層
 
-#### SFTP 控制器
+### SFTP 控制器
 
 ```java
 import org.springframework.http.HttpStatus;
@@ -1048,9 +1046,9 @@ public class SftpController {
 }
 ```
 
-### 監控與健康檢查
+## 監控與健康檢查
 
-#### SFTP 健康檢查
+### SFTP 健康檢查
 
 ```java
 import org.springframework.boot.actuator.health.Health;
@@ -1091,7 +1089,7 @@ public class SftpHealthIndicator implements HealthIndicator {
 }
 ```
 
-#### 自訂監控端點
+### 自訂監控端點
 
 ```java
 import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
@@ -1129,9 +1127,9 @@ public class SftpEndpoint {
 }
 ```
 
-### 測試
+## 測試
 
-#### 單元測試
+### 單元測試
 
 ```java
 import org.junit.jupiter.api.Test;
@@ -1225,7 +1223,7 @@ class SftpUtilTest {
 }
 ```
 
-#### 整合測試
+### 整合測試
 
 ```java
 import org.junit.jupiter.api.Test;
@@ -1259,9 +1257,9 @@ class SftpIntegrationTest {
 }
 ```
 
-### 最佳實踐
+## 最佳實踐
 
-#### 1. 安全性考慮
+### 1. 安全性考慮
 
 ```yaml
 # 生產環境配置
@@ -1279,7 +1277,7 @@ sftp:
   host-key-algorithms: rsa-sha2-512,rsa-sha2-256
 ```
 
-#### 2. 效能優化
+### 2. 效能優化
 
 ```java
 // 使用批量操作
@@ -1307,7 +1305,7 @@ public class SftpBatchProcessor {
 }
 ```
 
-#### 3. 錯誤處理策略
+### 3. 錯誤處理策略
 
 ```java
 @Component
@@ -1336,20 +1334,6 @@ public class SftpErrorHandler {
     }
 }
 ```
-
-### 總結
-
-本文詳細介紹了企業級 SFTP 工具類的完整實作，包含以下關鍵特性：
-
-1. **連線池管理**：提供高效的連線復用機制
-2. **錯誤處理**：完善的重試機制和錯誤處理策略
-3. **監控機制**：整合 Micrometer 提供完整的監控指標
-4. **安全配置**：支援多種認證方式和安全配置選項
-5. **批量操作**：支援大量文件的並行處理
-6. **健康檢查**：整合 Spring Boot Actuator 提供健康檢查
-7. **測試覆蓋**：提供完整的單元測試和整合測試
-
-這個 SFTP 工具類適用於各種企業級應用場景，能夠穩定、高效地處理文件傳輸任務，同時提供良好的可觀測性和維護性。
 
 ## 安全性注意事項
 
@@ -1381,3 +1365,17 @@ session.setConfig("server_host_key", "ssh-ed25519,ecdsa-sha2-nistp256,rsa-sha2-2
 | Passphrase 保護私鑰 | 即使私鑰洩漏也有二次防護 |
 | 金鑰存放於環境變數或 Vault | 不要將私鑰直接寫入 application.yml |
 | 定期輪換金鑰 | 建議每年或人員異動時輪換 |
+
+## 總結
+
+本文詳細介紹了企業級 SFTP 工具類的完整實作，包含以下關鍵特性：
+
+1. **連線池管理**：提供高效的連線復用機制
+2. **錯誤處理**：完善的重試機制和錯誤處理策略
+3. **監控機制**：整合 Micrometer 提供完整的監控指標
+4. **安全配置**：支援多種認證方式和安全配置選項
+5. **批量操作**：支援大量文件的並行處理
+6. **健康檢查**：整合 Spring Boot Actuator 提供健康檢查
+7. **測試覆蓋**：提供完整的單元測試和整合測試
+
+這個 SFTP 工具類適用於各種企業級應用場景，能夠穩定、高效地處理文件傳輸任務，同時提供良好的可觀測性和維護性。

@@ -1,7 +1,7 @@
 ---
 title: "Distributed ID Generation: The Snowflake Algorithm and Implementation"
 description: "How a Twitter Snowflake distributed ID is laid out and generated, with basic, lock-free, and enterprise Java implementations, Spring Boot, JPA, and Micrometer integration, clock rollback handling, alternatives such as Leaf and UidGenerator, and where it fits."
-sourceHash: "6d12dd059386"
+sourceHash: "ab6a570fc953"
 ---
 
 > For concepts and how to choose (UUIDv7, Snowflake, or the segment mode), see [Part 4-4 Distributed IDs](/en/post/systemdesign/distributed-id/) in the System Design series; this post covers the implementation details of Snowflake.
@@ -2753,6 +2753,29 @@ public class SnowflakeAlertingService {
 }
 ```
 
+## Lessons learned
+
+### Allocating worker IDs on K8s / in containers
+Snowflake needs a unique worker ID (usually 10 bits = 1024 nodes). In container environments, using the last 8 bits of the container IP is a common approach, but note:
+- IPs can collide (across different subnets)
+- A Pod's IP changes after a restart, so two Pods may briefly use the same worker ID at the same time
+
+Recommended approaches:
+1. Allocate worker IDs with Redis `INCR`: a Pod takes a number when it starts
+2. Coordinate worker ID allocation with Zookeeper/etcd
+
+### Snowflake ID vs UUID as an InnoDB primary key
+
+| Property | Snowflake ID | UUIDv4 | UUIDv7 |
+|------|---------|--------|--------|
+| Insert order | Monotonically increasing | Random | Time-ordered |
+| InnoDB B+ Tree insert | Append at the tail, fast | Page splits, slow | Append at the tail, fast |
+| Index fragmentation | Low | High | Low |
+| Readability | Timestamp can be parsed | Not readable | Timestamp can be parsed |
+| Distributed uniqueness | Worker ID needs coordination | No coordination needed | No coordination needed |
+
+**Conclusion**: Snowflake IDs outperform UUIDv4 on MySQL InnoDB; UUIDv7 (RFC 9562, available from JDK 26 as `UUID.ofEpochMillis(...)`; earlier versions need a library) is a better standardized alternative.
+
 ## Summary
 
 The Snowflake algorithm is a classic solution for generating unique IDs in distributed systems, with these strengths:
@@ -2776,29 +2799,6 @@ The Snowflake algorithm is a classic solution for generating unique IDs in distr
 4. **Fault handling**: various failure cases need handling
 
 With the full walkthrough in this post, you should be able to deploy a Snowflake distributed ID generation system in an enterprise project and tune and customize it for your specific needs.
-
-## Lessons learned
-
-### Allocating worker IDs on K8s / in containers
-Snowflake needs a unique worker ID (usually 10 bits = 1024 nodes). In container environments, using the last 8 bits of the container IP is a common approach, but note:
-- IPs can collide (across different subnets)
-- A Pod's IP changes after a restart, so two Pods may briefly use the same worker ID at the same time
-
-Recommended approaches:
-1. Allocate worker IDs with Redis `INCR`: a Pod takes a number when it starts
-2. Coordinate worker ID allocation with Zookeeper/etcd
-
-### Snowflake ID vs UUID as an InnoDB primary key
-
-| Property | Snowflake ID | UUIDv4 | UUIDv7 |
-|------|---------|--------|--------|
-| Insert order | Monotonically increasing | Random | Time-ordered |
-| InnoDB B+ Tree insert | Append at the tail, fast | Page splits, slow | Append at the tail, fast |
-| Index fragmentation | Low | High | Low |
-| Readability | Timestamp can be parsed | Not readable | Timestamp can be parsed |
-| Distributed uniqueness | Worker ID needs coordination | No coordination needed | No coordination needed |
-
-**Conclusion**: Snowflake IDs outperform UUIDv4 on MySQL InnoDB; UUIDv7 (RFC 9562, no native Java support yet) is a better standardized alternative.
 
 ---
 
