@@ -30,7 +30,7 @@ jobs:
       # pnpm version comes from package.json `packageManager`; CI installs with --frozen-lockfile.
       - uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6.1.4
         with:
-          node-version: 24
+          node-version: 26
 
   deploy:
     needs: build
